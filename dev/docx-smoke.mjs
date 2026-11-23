@@ -2,7 +2,7 @@
  * Smoke test for lib/docx.js.
  *
  * Run from the workspace root:
- *   C:\Users\19134\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe dev\docx-smoke.mjs
+ *   node dev/docx-smoke.mjs
  *
  * It builds a document, reads it back, validates it with python-docx, and
  * exercises the template filler (including a placeholder split across runs).
@@ -20,8 +20,7 @@ import { unzip, zip } from '../lib/zip.js'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OUT_DIR = join(HERE, 'out')
 const DOCX_PATH = join(OUT_DIR, 'docx-smoke.docx')
-const PYTHON =
-  'C:\\Users\\19134\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe'
+const PYTHON = process.env.DSH_PYTHON || process.env.PYTHON || 'python'
 
 const checks = []
 function check(label, fn) {

@@ -51,7 +51,9 @@ const HTML_PATH = path.join(OUT_DIR, 'pdf-smoke.html');
 /** Bundled Python shipped with this DSH runtime (overridable for other setups). */
 const PYTHON =
   process.env.DSH_PDF_SMOKE_PYTHON ||
-  'C:\\Users\\19134\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe';
+  process.env.DSH_PYTHON ||
+  process.env.PYTHON ||
+  'python';
 
 const EN_PHRASE = 'PDF extraction smoke test';
 const ZH_PHRASE = '这是中文段落';

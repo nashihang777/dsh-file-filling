@@ -27,7 +27,7 @@ const OUT = join(HERE, 'out')
 const TEMPLATE_PATH = join(OUT, 'xlsx-template.xlsx')
 const FILLED_PATH = join(OUT, 'xlsx-filled.xlsx')
 
-const DEFAULT_PYTHON = 'C:\\Users\\19134\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe'
+const DEFAULT_PYTHON = process.env.DSH_PYTHON || process.env.PYTHON || 'python'
 
 // ---------------------------------------------------------------------------
 // Tiny test harness
