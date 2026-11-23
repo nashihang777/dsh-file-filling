@@ -1,0 +1,8 @@
+- insert:
+    - id: file-filling
+      name: '@local/dsh-file-filling'
+      config:
+        dataDir: ''
+        autoRegisterSkills: true
+        allowAbsolutePath: true
+        modelTimeoutMs: 600000

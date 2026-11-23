@@ -1,0 +1,51 @@
+{
+  "name": "@local/dsh-file-filling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "本地优先的文件填写工作台：可维护的填写档案、按类别维护的填写技能、模板与填写任务、可批改的文件版本与 Skill 经验沉淀。",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "file-filling",
+    "document",
+    "local-first"
+  ],
+  "homepage": "https://github.com/nashihang777/dsh-file-filling#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nashihang777/dsh-file-filling.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nashihang777/dsh-file-filling/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

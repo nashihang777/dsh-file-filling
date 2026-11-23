@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "File filling workbench",
+    "description": "A local-first workbench for recurring document filling: maintain fill-in profiles, category skills, Word/Excel templates and filling tasks; generate DOCX/DOC/PDF versions, mark problems directly on the preview, and let the skill agent turn those marks into new skill versions. Profiles, skills, task history and review marks stay in the local DSH profile database.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,3476 @@
+/**
+ * Client half of the file-filling workbench.
+ *
+ * A full-page main-column panel reached from one icon in the global left rail.
+ * It manages profiles, templates, filling tasks, generated file versions, and
+ * in-page review marks, and renders entirely with host theme tokens.
+ */
+window.__ModuleLoader__.load({
+  id: '@local/dsh-file-filling',
+  factory(require) {
+    const React = require('react')
+    const h = React.createElement
+    const { useState, useEffect, useMemo, useRef, useCallback } = React
+
+    const NS = 'fileFilling'
+    const PANEL_ID = 'file-filling'
+    const API = '/dsh-file-filling/api'
+
+    const zh = {
+      'app.title': '文件填写工作台',
+      'app.subtitle': '本地优先的填写任务 · 档案 · 模板 · 批改沉淀',
+      'app.local': '本地数据库',
+      'app.noNetwork': '数据不出本机',
+      'app.refresh': '刷新',
+      'app.loading': '正在读取本地工作台…',
+      'app.loadError': '无法读取本地工作台',
+      'app.loadErrorBody': '请确认插件已启用，然后刷新页面重试。',
+      'app.retry': '重试',
+      'app.saved': '已保存',
+      'app.failed': '操作失败',
+      'app.copy': '复制',
+      'app.copied': '已复制',
+      'app.version': '版本',
+      'app.current': '当前',
+      'app.none': '暂无',
+      'app.optional': '可选',
+      'app.required': '必填',
+      'app.confirm': '确认',
+      'app.cancel': '取消',
+      'app.close': '关闭',
+      'app.delete': '删除',
+      'app.edit': '编辑',
+      'app.save': '保存',
+      'app.add': '添加',
+      'app.upload': '上传文件',
+      'app.browse': '选择文件',
+      'app.path': '本机路径',
+      'app.download': '下载',
+      'app.preview': '预览',
+      'app.back': '返回',
+      'app.category': '类别',
+      'app.profile': '档案',
+      'app.task': '任务',
+      'app.template': '模板',
+      'app.skill': '技能',
+      'app.settings': '设置',
+      'app.bytes': '字节',
+      'app.unknown': '未知',
+      'tab.tasks': '填写任务',
+      'tab.templates': '模板库',
+      'tab.profiles': '档案',
+      'tab.skills': '技能与类别',
+      'tab.settings': '设置',
+      'tasks.title': '填写任务',
+      'tasks.subtitle': '从任务开始：选档案、加模板与要求、生成、批改、迭代',
+      'tasks.create': '新建填写任务',
+      'tasks.emptyTitle': '还没有填写任务',
+      'tasks.emptyBody': '创建第一个任务：选择 Profile 确定你的角色与背景，再加入模板和填写要求。',
+      'tasks.noneSelected': '从左侧选择一个填写任务',
+      'tasks.currentVersion': '当前 v{n}',
+      'tasks.versions': '{n} 个版本',
+      'tasks.marks': '{n} 条批改',
+      'tasks.lastFailed': '上次生成失败',
+      'tasks.searchPlaceholder': '搜索任务名称、类别或档案',
+      'tasks.noMatch': '没有匹配的任务',
+      'tasks.deleteConfirm': '删除任务后，已生成的文件仍保留在本地，但任务与版本历史会从数据库移除。确认删除？',
+      'tasks.count': '{n} 个任务',
+      'create.title': '新建填写任务',
+      'create.name': '任务名称',
+      'create.namePlaceholder': '例如：2026 年 11 月部门工作月报',
+      'create.category': '任务类别',
+      'create.profile': '填写人档案（Profile）',
+      'create.profileHint': '档案决定填写背景与角色定位，只保存在本地数据库。',
+      'create.noProfile': '还没有档案',
+      'create.noProfileBody': '先创建一个 Profile，再创建任务。',
+      'create.createProfile': '新建档案',
+      'create.submit': '创建任务',
+      'create.nameRequired': '请填写任务名称',
+      'create.profileRequired': '请选择填写人档案',
+      'detail.step1': '选择 Profile',
+      'detail.subtabPrepare': '材料与生成',
+      'detail.subtabReview': '版本与批改',      'detail.step1Desc': '确定填写背景、角色定位和写作风格',
+      'detail.step2': '模板、要求与参考信息',
+      'detail.step2Desc': '主模板决定版式；填写要求与参考文件由智能体解析成要点',
+      'detail.step3': '意向与原则',
+      'detail.step3Desc': '写下目标、原则和补充说明；参考材料在上一栏上传或粘贴',
+      'detail.step4': '生成文件',
+      'detail.step4Desc': '填写智能体按类别 Skill 填写，生成 DOCX、DOC、PDF',
+      'detail.changeProfile': '更换档案',
+      'detail.manageProfiles': '管理档案',
+      'detail.templates': '模板',
+      'detail.primary': '主模板',
+      'detail.setPrimary': '设为主模板',
+      'detail.removeTemplate': '移除模板',
+      'detail.addTemplate': '添加模板',
+      'detail.fromLibrary': '从模板库选择',
+      'detail.uploadTemplate': '上传模板',
+      'detail.requirements': '填写要求',
+      'detail.addRequirement': '上传要求',
+      'detail.pasteRequirement': '粘贴要求',
+      'detail.references': '参考信息',
+      'detail.addReference': '上传参考',
+      'detail.pasteReference': '粘贴内容',
+      'detail.intent': '意向与原则',
+      'detail.intentPlaceholder': '例如：语气正式、只使用 2026 年数据、不超过 3 页、重点写进度和风险…',
+      'detail.principles': '原则（可选）',
+      'detail.notes': '补充说明（可选）',
+      'detail.saveIntent': '保存意向',
+      'detail.intentSaved': '意向已保存',
+      'detail.intentDirty': '有未保存的修改',
+      'detail.noProfileTitle': '还没有选择档案',
+      'detail.noProfileBody': '选择档案后才能生成文件。',
+      'detail.noTemplate': '还没有模板',
+      'detail.noTemplateBody': '上传 Word/Excel 模板，或从模板库选择。没有模板也可以生成标准文档。',
+      'detail.noRequirement': '还没有填写要求',
+      'detail.noRequirementBody': '可以上传要求文件，也可以直接粘贴要点。',
+      'detail.noReference': '还没有参考信息',
+      'detail.noReferenceBody': '上传统计表、往期材料等参考文件，或粘贴关键内容。',
+      'detail.parse': '解析',
+      'detail.parsing': '解析中…',
+      'detail.parseAll': '解析全部',
+      'detail.parsed': '已解析',
+      'detail.localParsed': '本地提取',
+      'detail.parseFailed': '解析失败',
+      'detail.raw': '未解析',
+      'detail.viewParsed': '查看解析',
+      'detail.remove': '移除',
+      'detail.openFile': '下载原文件',
+      'detail.warning': '提取提示',
+      'detail.manual': '粘贴',
+      'detail.savedProfile': '档案已更新，新版本将使用新的背景',
+      'gen.formats': '输出格式',
+      'gen.docx': 'DOCX（默认）',
+      'gen.doc': 'DOC',
+      'gen.pdf': 'PDF',
+      'gen.xlsx': 'XLSX',
+      'gen.button': '生成新版本',
+      'gen.generating': '正在生成…',
+      'gen.cancel': '取消生成',
+      'gen.stage': '阶段',
+      'gen.ready': '上一次生成完成',
+      'gen.failed': '上一次生成失败',
+      'gen.cancelled': '上一次生成已取消',
+      'gen.hint': '生成会调用你在 DSH 中配置的模型；Profile 与材料只保存在本地数据库。',
+      'gen.needProfile': '先选择档案',
+      'gen.done': '已生成 v{n}',
+      'gen.warnings': '生成提示',
+      'gen.retry': '重试转换',
+      'gen.retried': '转换已重试',
+      'gen.failedDetail': '失败原因',
+      'ver.title': '版本历史',
+      'ver.subtitle': '旧版本和文件永久保留，可随时回看与批改',
+      'ver.current': '当前版本',
+      'ver.history': '历史版本',
+      'ver.view': '查看',
+      'ver.backToCurrent': '返回当前版本',
+      'ver.readonly': '历史版本只读；批改标记只属于被批改的版本',
+      'ver.summary': '版本说明',
+      'ver.changes': '修改点',
+      'ver.notes': '待补充',
+      'ver.model': '模型',
+      'ver.marks': '{n} 条批改',
+      'ver.empty': '还没有版本',
+      'ver.emptyBody': '完成前面的材料后点击「生成新版本」。',
+      'ver.download': '下载',
+      'ver.pdfPreview': 'PDF 预览',
+      'ver.files': '文件',
+      'ver.warning': '提示',
+      'ver.noneMissing': '没有缺失格式',
+      'review.title': '批改',
+      'review.desc': '在预览中选中文字，标记问题类型；标记会沉淀为这类任务的 Skill 经验。',
+      'review.selectHint': '选中文字后即可标记',
+      'review.markTitle': '标记问题',
+      'review.category': '问题类型',
+      'review.note': '说明（可选）',
+      'review.notePlaceholder': '例如：这里的数字应为 128 万元，不是 128 元',
+      'review.saveMark': '保存标记',
+      'review.marks': '批改标记',
+      'review.noMarks': '还没有标记',
+      'review.noMarksBody': '在左侧预览中选中一段文字，选择「信息错误」「需要改进」等类型。',
+      'review.markAdded': '已添加标记',
+      'review.deleteMark': '删除标记',
+      'review.deleteConfirm': '删除这条批改标记？',
+      'review.absorbed': '已沉淀',
+      'review.open': '待沉淀',
+      'review.locate': '定位',
+      'review.improveSkill': '沉淀为 Skill',
+      'review.improving': '智能体正在归纳…',
+      'review.proposalTitle': 'Skill 改进建议',
+      'review.proposalDesc': '智能体会把标记归纳为可复用规则；确认后会写入该类别的 Skill 新版本。',
+      'review.proposalSummary': '归纳说明',
+      'review.proposalContent': 'Skill 内容（可编辑）',
+      'review.apply': '应用为 Skill 新版本',
+      'review.applyHint': '旧版本 Skill 会保留，可随时回溯。',
+      'review.applied': '已更新 Skill 到 v{n}',
+      'review.noMarksForSkill': '当前版本没有待沉淀的标记',
+      'review.absorbedAll': '所有标记都已沉淀',
+      'review.quote': '引用',
+      'review.pdfHint': 'PDF 预览使用浏览器阅读器；批改请在文字预览中进行。',
+      'review.noPreview': '这个版本没有可预览的内容',
+      'review.noPreviewBody': '下载文件查看，或重新生成。',
+      'review.textPreview': '文本预览（该格式暂不支持页内批改）',
+      'review.skillCurrent': '当前 Skill v{n}',
+      'review.versionMarks': '版本标记',
+      'review.selectCategory': '选择问题类型',
+      'review.markedAt': '标记于',
+      'templates.title': '模板库',
+      'templates.subtitle': '统一管理 Word/Excel 模板，填写任务从库中引用',
+      'templates.add': '添加模板',
+      'templates.empty': '模板库为空',
+      'templates.emptyBody': '上传常用的 Word/Excel 模板，填写任务可以直接引用。',
+      'templates.kindDocx': 'Word 模板',
+      'templates.kindXlsx': 'Excel 模板',
+      'templates.kindOther': '其他文件',
+      'templates.placeholders': '{n} 个占位符',
+      'templates.size': '大小',
+      'templates.updated': '更新于',
+      'templates.view': '查看',
+      'templates.deleteConfirm': '确认删除模板？使用它的任务需要先移除引用。',
+      'templates.addTitle': '添加模板',
+      'templates.name': '模板名称',
+      'templates.namePlaceholder': '例如：部门月度统计表',
+      'templates.description': '说明（可选）',
+      'templates.descriptionPlaceholder': '这个模板适合什么填写任务',
+      'templates.file': '模板文件',
+      'templates.pathHint': '也可以输入本机绝对路径（由 Host 读取）',
+      'templates.submit': '保存到模板库',
+      'templates.created': '模板已加入模板库',
+      'templates.viewTitle': '模板内容',
+      'templates.noText': '没有可显示的文本',
+      'templates.warning': '提取提示',
+      'templates.uploadHint': '支持 DOCX、XLSX、DOC、PDF、TXT 等，最大 200 MB',
+      'profiles.title': '填写人档案',
+      'profiles.subtitle': '每个档案确定一个角色背景，只保存在本地数据库',
+      'profiles.add': '新建档案',
+      'profiles.empty': '还没有档案',
+      'profiles.emptyBody': '创建你的第一个 Profile：角色、单位、职责和写作风格。',
+      'profiles.name': '档案名称',
+      'profiles.namePlaceholder': '例如：张三 · 综合处',
+      'profiles.role': '角色定位',
+      'profiles.rolePlaceholder': '例如：综合处副主任，负责月度统计与材料汇总',
+      'profiles.organization': '单位/部门',
+      'profiles.background': '背景',
+      'profiles.backgroundPlaceholder': '经历、分管范围、常用口径…',
+      'profiles.responsibilities': '职责范围',
+      'profiles.style': '写作风格',
+      'profiles.stylePlaceholder': '例如：简洁、正式、少用形容词',
+      'profiles.constraints': '约束与禁忌（每行一条）',
+      'profiles.save': '保存档案',
+      'profiles.delete': '删除档案',
+      'profiles.deleteConfirm': '确认删除档案？正在使用它的任务需要先更换档案。',
+      'profiles.usedBy': '{n} 个任务使用',
+      'profiles.createTask': '用此档案新建任务',
+      'profiles.version': 'v{n}',
+      'profiles.saved': '档案已保存',
+      'profiles.created': '档案已创建',
+      'profiles.editorTitle': '新建档案',
+      'profiles.editorEditTitle': '编辑档案',
+      'profiles.nameRequired': '请填写档案名称',
+      'skills.title': '技能与类别',
+      'skills.subtitle': '每类填写任务维护独立 Skill；批改经验写入新版本，历史可回溯',
+      'skills.categories': '任务类别',
+      'skills.skills': '技能',
+      'skills.newSkill': '新建技能',
+      'skills.newCategory': '新建类别',
+      'skills.name': '名称',
+      'skills.description': '描述',
+      'skills.whenToUse': '何时使用',
+      'skills.content': '规范内容',
+      'skills.changelog': '变更说明',
+      'skills.changelogPlaceholder': '这次改了什么、为什么',
+      'skills.save': '保存为新版本',
+      'skills.saved': '已保存为新版本',
+      'skills.history': '历史版本',
+      'skills.restore': '回溯',
+      'skills.restoreConfirm': '把 v{n} 的内容恢复为一个新版本？',
+      'skills.restored': '已回溯',
+      'skills.current': 'v{n}',
+      'skills.registered': '已注册为 DSH Skill',
+      'skills.noContent': '没有内容',
+      'skills.tasks': '{n} 个任务',
+      'skills.categoryName': '类别名称',
+      'skills.selectSkill': '关联 Skill',
+      'skills.createCategory': '创建类别',
+      'skills.deleteCategoryConfirm': '确认删除类别？',
+      'skills.builtin': '内置',
+      'skills.editorTitle': '编辑技能',
+      'skills.newSkillTitle': '新建技能',
+      'skills.newCategoryTitle': '新建类别',
+      'skills.skeleton': '# 新填写规范\n\n## 适用范围\n\n## 填写方法\n\n## 常见错误\n\n## 交付前自检\n',
+      'skills.changed': '技能已更新',
+      'skills.versionHistory': '版本',
+      'skills.categoryCreated': '类别已创建',
+      'skills.skillCreated': '技能已创建',
+      'skills.selectSkillRequired': '请选择关联 Skill',
+      'skills.categoryNameRequired': '请填写类别名称',
+      'settings.title': '设置',
+      'settings.data': '数据位置',
+      'settings.dataHint': '所有档案、Skill、任务、批改与文件变更历史都保存在这里；生成的文件也在本地。',
+      'settings.formats': '默认输出格式',
+      'settings.converter': 'PDF/DOC 转换方式',
+      'settings.converterAuto': '自动（优先 Microsoft Office，其次 LibreOffice）',
+      'settings.converterWord': '仅 Microsoft Office',
+      'settings.converterSoffice': '仅 LibreOffice',
+      'settings.converterOff': '关闭转换',
+      'settings.model': '模型路由',
+      'settings.modelHint': '留空使用 DSH 当前默认模型。',
+      'settings.provider': '提供方',
+      'settings.modelName': '模型',
+      'settings.maxTokens': '单次最大输出 tokens',
+      'settings.autoParse': '添加要求/参考文件后自动解析',
+      'settings.save': '保存设置',
+      'settings.saved': '设置已保存',
+      'settings.converters': '转换器',
+      'settings.officeAvailable': 'Microsoft Office：在当前平台可用时自动尝试',
+      'settings.sofficeAvailable': 'LibreOffice：已检测到',
+      'settings.sofficeMissing': 'LibreOffice：未检测到',
+      'settings.privacy': '隐私',
+      'settings.privacyBody': 'Profile、Skill、任务、批改和变更历史全部存放在本地数据库。只有点击「生成」或「解析」时，相关内容会发送给 DSH 中配置的模型服务；插件不上传其他数据。',
+      'settings.localOnly': '本地接口仅接受本机回环请求',
+      'parsed.title': '解析结果',
+      'parsed.summary': '摘要',
+      'parsed.requirements': '明确要求',
+      'parsed.keyPoints': '关键要点',
+      'parsed.dataPoints': '可用事实与数据',
+      'parsed.style': '格式与口径',
+      'parsed.constraints': '约束',
+      'parsed.risks': '风险与待确认',
+      'parsed.excerpt': '原文摘录',
+      'parsed.provider': '解析模型',
+      'parsed.localNote': '未调用模型，以上为本地规则提取。',
+      'modal.fileTooLarge': '文件超过 200 MB 限制',
+      'modal.noFile': '请选择文件或填写本机路径',
+      'modal.selected': '已选择：{name}',
+      'mark.info-error': '信息错误',
+      'mark.needs-work': '需要改进',
+      'mark.delete': '需要删除',
+      'mark.format': '格式问题',
+      'mark.table': '表格错误',
+      'mark.image': '图片错误',
+      'mark.missing': '内容缺失',
+      'mark.other': '其他',
+      'tone.error': '错误',
+      'tone.warn': '需改进',
+      'tone.info': '提示',
+      'tone.idle': '其他',
+    }
+
+    const en = {
+      'app.title': 'File filling workbench',
+      'app.subtitle': 'Local-first filling tasks, profiles, templates and review memory',
+      'app.local': 'Local database',
+      'app.noNetwork': 'Data stays local',
+      'app.refresh': 'Refresh',
+      'app.loading': 'Reading the local workbench…',
+      'app.loadError': 'Cannot read the local workbench',
+      'app.loadErrorBody': 'Check that the plugin is enabled, then refresh the page.',
+      'app.retry': 'Retry',
+      'app.saved': 'Saved',
+      'app.failed': 'Operation failed',
+      'app.copy': 'Copy',
+      'app.copied': 'Copied',
+      'app.version': 'Version',
+      'app.current': 'Current',
+      'app.none': 'None yet',
+      'app.optional': 'Optional',
+      'app.required': 'Required',
+      'app.confirm': 'Confirm',
+      'app.cancel': 'Cancel',
+      'app.close': 'Close',
+      'app.delete': 'Delete',
+      'app.edit': 'Edit',
+      'app.save': 'Save',
+      'app.add': 'Add',
+      'app.upload': 'Upload file',
+      'app.browse': 'Choose file',
+      'app.path': 'Local path',
+      'app.download': 'Download',
+      'app.preview': 'Preview',
+      'app.back': 'Back',
+      'app.category': 'Category',
+      'app.profile': 'Profile',
+      'app.task': 'Task',
+      'app.template': 'Template',
+      'app.skill': 'Skill',
+      'app.settings': 'Settings',
+      'app.bytes': 'bytes',
+      'app.unknown': 'Unknown',
+      'tab.tasks': 'Filling tasks',
+      'tab.templates': 'Templates',
+      'tab.profiles': 'Profiles',
+      'tab.skills': 'Skills & categories',
+      'tab.settings': 'Settings',
+      'tasks.title': 'Filling tasks',
+      'tasks.subtitle': 'Start from a task: pick a profile, add templates and requirements, generate, review, iterate',
+      'tasks.create': 'New filling task',
+      'tasks.emptyTitle': 'No filling task yet',
+      'tasks.emptyBody': 'Create your first task: choose a profile for your background and role, then add templates and requirements.',
+      'tasks.noneSelected': 'Choose a filling task on the left',
+      'tasks.currentVersion': 'Current v{n}',
+      'tasks.versions': '{n} versions',
+      'tasks.marks': '{n} marks',
+      'tasks.lastFailed': 'Last generation failed',
+      'tasks.searchPlaceholder': 'Search task name, category or profile',
+      'tasks.noMatch': 'No matching task',
+      'tasks.deleteConfirm': 'Deleting the task keeps generated files on disk but removes the task and version history from the database. Delete?',
+      'tasks.count': '{n} tasks',
+      'create.title': 'New filling task',
+      'create.name': 'Task name',
+      'create.namePlaceholder': 'e.g. November 2026 department monthly report',
+      'create.category': 'Category',
+      'create.profile': 'Fill-in profile',
+      'create.profileHint': 'The profile sets the background and role, and stays in the local database.',
+      'create.noProfile': 'No profile yet',
+      'create.noProfileBody': 'Create a profile before creating a task.',
+      'create.createProfile': 'New profile',
+      'create.submit': 'Create task',
+      'create.nameRequired': 'Enter a task name',
+      'create.profileRequired': 'Choose a profile',
+      'detail.step1': 'Choose a profile',
+      'detail.subtabPrepare': 'Materials',
+      'detail.subtabReview': 'Versions & review',
+      'detail.step4DescXlsx': 'The filling agent fills the Excel template and writes XLSX and PDF',
+      'history.title': 'Change history',
+      'history.empty': 'No entry yet',
+      'gen.progress': 'Progress {n}%',
+      'gen.needProfileHint': 'No profile selected: choose one in step 1 or generation will fail',
+      'gen.blocked': 'Choose a profile first',
+      'parse.partial': 'Parsing finished: {ok} succeeded, {failed} failed',
+      'parse.allOk': 'All inputs parsed',
+      'parse.failedDetail': 'Failure',
+      'mark.multiBlock': 'A review mark can only cover text inside one paragraph',
+      'mark.keyboardHint': 'Select text to mark it; with Shift+arrows, select then use Mark selected text',
+      'mark.markSelection': 'Mark selected text',
+      'review.thisVersion': 'This version: {n}',
+      'review.allVersions': 'All versions: {n}',
+      'review.skillTarget': 'Writes into "{name}" v{next} (currently v{current})',
+      'review.showCurrent': 'Compare current skill',
+      'review.hideCurrent': 'Hide current skill',
+      'tasks.created': 'Task created',
+      'templates.placeholdersLabel': 'Placeholders',
+      'templates.removeFromTask': 'Remove template "{name}" from this task? The template stays in the library.',
+      'mode.agent': 'Agent generated',
+      'mode.docx-fill': 'Word template fill',
+      'mode.xlsx-fill': 'Excel template fill',
+      'mode.document': 'Structured document',
+      'errors.skillContent': 'Enter a skill name and at least 50 characters of content',
+      'errors.templateRequired': 'Choose a template file and enter a template name',
+      'errors.pasteEmpty': 'Type some content first',
+      'errors.nameRequired': 'Enter a name',
+      'settings.advanced': 'Model and advanced settings',
+      'settings.advancedHint': 'Leave blank to use the current DSH default model; ordinary filling needs no change.',
+      'modal.closeLabel': 'Close',      'detail.step1Desc': 'Sets the background, role and writing style',
+      'detail.step2': 'Templates, requirements and references',
+      'detail.step2Desc': 'The primary template sets the layout; requirements and reference files are parsed by the agent',
+      'detail.step3': 'Intent and principles',
+      'detail.step3Desc': 'Write goals, principles and extra notes; upload or paste reference material in the previous step',
+      'detail.step4': 'Generate files',
+      'detail.step4Desc': 'The filling agent follows the category skill and writes DOCX, DOC and PDF',
+      'detail.changeProfile': 'Change profile',
+      'detail.manageProfiles': 'Manage profiles',
+      'detail.templates': 'Templates',
+      'detail.primary': 'Primary',
+      'detail.setPrimary': 'Set as primary',
+      'detail.removeTemplate': 'Remove template',
+      'detail.addTemplate': 'Add template',
+      'detail.fromLibrary': 'Choose from library',
+      'detail.uploadTemplate': 'Upload template',
+      'detail.requirements': 'Requirements',
+      'detail.addRequirement': 'Upload requirement',
+      'detail.pasteRequirement': 'Paste requirement',
+      'detail.references': 'References',
+      'detail.addReference': 'Upload reference',
+      'detail.pasteReference': 'Paste content',
+      'detail.intent': 'Intent and principles',
+      'detail.intentPlaceholder': 'e.g. formal tone, only 2026 data, no more than 3 pages, focus on progress and risks…',
+      'detail.principles': 'Principles (optional)',
+      'detail.notes': 'Extra notes (optional)',
+      'detail.saveIntent': 'Save intent',
+      'detail.intentSaved': 'Intent saved',
+      'detail.intentDirty': 'Unsaved changes',
+      'detail.noProfileTitle': 'No profile selected',
+      'detail.noProfileBody': 'Choose a profile before generating files.',
+      'detail.noTemplate': 'No template yet',
+      'detail.noTemplateBody': 'Upload a Word/Excel template or choose one from the library. You can also generate a standard document without a template.',
+      'detail.noRequirement': 'No requirements yet',
+      'detail.noRequirementBody': 'Upload a requirement file or paste the key points.',
+      'detail.noReference': 'No references yet',
+      'detail.noReferenceBody': 'Upload statistics, previous documents or paste key content.',
+      'detail.parse': 'Parse',
+      'detail.parsing': 'Parsing…',
+      'detail.parseAll': 'Parse all',
+      'detail.parsed': 'Parsed',
+      'detail.localParsed': 'Local extract',
+      'detail.parseFailed': 'Parse failed',
+      'detail.raw': 'Not parsed',
+      'detail.viewParsed': 'View result',
+      'detail.remove': 'Remove',
+      'detail.openFile': 'Download original',
+      'detail.warning': 'Extraction note',
+      'detail.manual': 'Pasted',
+      'detail.savedProfile': 'Profile changed; new versions use the new background',
+      'gen.formats': 'Output formats',
+      'gen.docx': 'DOCX (default)',
+      'gen.doc': 'DOC',
+      'gen.pdf': 'PDF',
+      'gen.xlsx': 'XLSX',
+      'gen.button': 'Generate new version',
+      'gen.generating': 'Generating…',
+      'gen.cancel': 'Cancel generation',
+      'gen.stage': 'Stage',
+      'gen.ready': 'Last generation finished',
+      'gen.failed': 'Last generation failed',
+      'gen.cancelled': 'Last generation was cancelled',
+      'gen.hint': 'Generation calls the model configured in DSH; profiles and materials stay in the local database.',
+      'gen.needProfile': 'Choose a profile first',
+      'gen.done': 'Generated v{n}',
+      'gen.warnings': 'Generation notes',
+      'gen.retry': 'Retry conversion',
+      'gen.retried': 'Conversion retried',
+      'gen.failedDetail': 'Reason',
+      'ver.title': 'Version history',
+      'ver.subtitle': 'Old versions and files are kept forever for review and rollback',
+      'ver.current': 'Current version',
+      'ver.history': 'History',
+      'ver.view': 'View',
+      'ver.backToCurrent': 'Back to current',
+      'ver.readonly': 'History versions are read-only; marks belong to the version they reviewed',
+      'ver.summary': 'Summary',
+      'ver.changes': 'Changes',
+      'ver.notes': 'To fill in',
+      'ver.model': 'Model',
+      'ver.marks': '{n} marks',
+      'ver.empty': 'No version yet',
+      'ver.emptyBody': 'Finish the materials above, then choose Generate new version.',
+      'ver.download': 'Download',
+      'ver.pdfPreview': 'PDF preview',
+      'ver.files': 'Files',
+      'ver.warning': 'Notes',
+      'ver.noneMissing': 'No missing format',
+      'review.title': 'Review',
+      'review.desc': 'Select text in the preview, mark the problem type, and the marks become skill experience for this task category.',
+      'review.selectHint': 'Select text to mark it',
+      'review.markTitle': 'Mark a problem',
+      'review.category': 'Problem type',
+      'review.note': 'Note (optional)',
+      'review.notePlaceholder': 'e.g. the amount here should be 1.28 million, not 128',
+      'review.saveMark': 'Save mark',
+      'review.marks': 'Review marks',
+      'review.noMarks': 'No mark yet',
+      'review.noMarksBody': 'Select text in the preview and choose Wrong fact, Needs work, and so on.',
+      'review.markAdded': 'Mark added',
+      'review.deleteMark': 'Delete mark',
+      'review.deleteConfirm': 'Delete this review mark?',
+      'review.absorbed': 'Absorbed',
+      'review.open': 'Pending',
+      'review.locate': 'Locate',
+      'review.improveSkill': 'Absorb into skill',
+      'review.improving': 'The agent is summarizing…',
+      'review.proposalTitle': 'Skill improvement',
+      'review.proposalDesc': 'The agent generalizes the marks into reusable rules; confirm to write a new skill version.',
+      'review.proposalSummary': 'Summary',
+      'review.proposalContent': 'Skill content (editable)',
+      'review.apply': 'Apply as new skill version',
+      'review.applyHint': 'Old skill versions are kept and can be restored.',
+      'review.applied': 'Skill updated to v{n}',
+      'review.noMarksForSkill': 'No pending marks on this version',
+      'review.absorbedAll': 'All marks are absorbed',
+      'review.quote': 'Quote',
+      'review.pdfHint': 'PDF preview uses the browser reader; mark on the text preview.',
+      'review.noPreview': 'This version has no preview',
+      'review.noPreviewBody': 'Download the file or generate again.',
+      'review.textPreview': 'Text preview (this format cannot be marked in-page)',
+      'review.skillCurrent': 'Current skill v{n}',
+      'review.versionMarks': 'Version marks',
+      'review.selectCategory': 'Choose a problem type',
+      'review.markedAt': 'Marked at',
+      'templates.title': 'Template library',
+      'templates.subtitle': 'Manage Word/Excel templates; tasks reference them',
+      'templates.add': 'Add template',
+      'templates.empty': 'The template library is empty',
+      'templates.emptyBody': 'Upload reusable Word/Excel templates, then reference them from filling tasks.',
+      'templates.kindDocx': 'Word template',
+      'templates.kindXlsx': 'Excel template',
+      'templates.kindOther': 'Other file',
+      'templates.placeholders': '{n} placeholders',
+      'templates.size': 'Size',
+      'templates.updated': 'Updated',
+      'templates.view': 'View',
+      'templates.deleteConfirm': 'Delete this template? Tasks using it must remove the reference first.',
+      'templates.addTitle': 'Add template',
+      'templates.name': 'Template name',
+      'templates.namePlaceholder': 'e.g. Department monthly statistics',
+      'templates.description': 'Description (optional)',
+      'templates.descriptionPlaceholder': 'What filling task is this template for?',
+      'templates.file': 'Template file',
+      'templates.pathHint': 'You can also enter an absolute local path (read by the Host)',
+      'templates.submit': 'Save to library',
+      'templates.created': 'Template added to the library',
+      'templates.viewTitle': 'Template content',
+      'templates.noText': 'No displayable text',
+      'templates.warning': 'Extraction note',
+      'templates.uploadHint': 'DOCX, XLSX, DOC, PDF, TXT and more; up to 200 MB',
+      'profiles.title': 'Fill-in profiles',
+      'profiles.subtitle': 'Each profile fixes one background and role, stored only in the local database',
+      'profiles.add': 'New profile',
+      'profiles.empty': 'No profile yet',
+      'profiles.emptyBody': 'Create your first profile: role, organization, responsibilities and writing style.',
+      'profiles.name': 'Profile name',
+      'profiles.namePlaceholder': 'e.g. Zhang San · General office',
+      'profiles.role': 'Role',
+      'profiles.rolePlaceholder': 'e.g. Deputy director, monthly statistics and reporting',
+      'profiles.organization': 'Organization',
+      'profiles.background': 'Background',
+      'profiles.backgroundPlaceholder': 'Experience, scope, common conventions…',
+      'profiles.responsibilities': 'Responsibilities',
+      'profiles.style': 'Writing style',
+      'profiles.stylePlaceholder': 'e.g. concise, formal, few adjectives',
+      'profiles.constraints': 'Constraints (one per line)',
+      'profiles.save': 'Save profile',
+      'profiles.delete': 'Delete profile',
+      'profiles.deleteConfirm': 'Delete this profile? Tasks using it must switch to another profile first.',
+      'profiles.usedBy': 'Used by {n} tasks',
+      'profiles.createTask': 'Create a task with this profile',
+      'profiles.version': 'v{n}',
+      'profiles.saved': 'Profile saved',
+      'profiles.created': 'Profile created',
+      'profiles.editorTitle': 'New profile',
+      'profiles.editorEditTitle': 'Edit profile',
+      'profiles.nameRequired': 'Enter a profile name',
+      'skills.title': 'Skills & categories',
+      'skills.subtitle': 'Each category keeps its own skill; review experience becomes a new version with full history',
+      'skills.categories': 'Task categories',
+      'skills.skills': 'Skills',
+      'skills.newSkill': 'New skill',
+      'skills.newCategory': 'New category',
+      'skills.name': 'Name',
+      'skills.description': 'Description',
+      'skills.whenToUse': 'When to use',
+      'skills.content': 'Skill content',
+      'skills.changelog': 'Change note',
+      'skills.changelogPlaceholder': 'What changed and why',
+      'skills.save': 'Save as new version',
+      'skills.saved': 'Saved as a new version',
+      'skills.history': 'Version history',
+      'skills.restore': 'Restore',
+      'skills.restoreConfirm': 'Restore v{n} as a new version?',
+      'skills.restored': 'Restored',
+      'skills.current': 'v{n}',
+      'skills.registered': 'Registered as a DSH skill',
+      'skills.noContent': 'No content',
+      'skills.tasks': '{n} tasks',
+      'skills.categoryName': 'Category name',
+      'skills.selectSkill': 'Skill',
+      'skills.createCategory': 'Create category',
+      'skills.deleteCategoryConfirm': 'Delete this category?',
+      'skills.builtin': 'Built in',
+      'skills.editorTitle': 'Edit skill',
+      'skills.newSkillTitle': 'New skill',
+      'skills.newCategoryTitle': 'New category',
+      'skills.skeleton': '# New filling standard\n\n## Scope\n\n## How to fill\n\n## Common mistakes\n\n## Pre-delivery check\n',
+      'skills.changed': 'Skill updated',
+      'skills.versionHistory': 'Versions',
+      'skills.categoryCreated': 'Category created',
+      'skills.skillCreated': 'Skill created',
+      'skills.selectSkillRequired': 'Choose a skill',
+      'skills.categoryNameRequired': 'Enter a category name',
+      'settings.title': 'Settings',
+      'settings.data': 'Data location',
+      'settings.dataHint': 'All profiles, skills, tasks, review marks and file history live here; generated files stay local too.',
+      'settings.formats': 'Default output formats',
+      'settings.converter': 'PDF/DOC converter',
+      'settings.converterAuto': 'Auto (Microsoft Office first, then LibreOffice)',
+      'settings.converterWord': 'Microsoft Office only',
+      'settings.converterSoffice': 'LibreOffice only',
+      'settings.converterOff': 'Off',
+      'settings.model': 'Model route',
+      'settings.modelHint': 'Leave blank to use the current DSH default model.',
+      'settings.provider': 'Provider',
+      'settings.modelName': 'Model',
+      'settings.maxTokens': 'Max output tokens per call',
+      'settings.autoParse': 'Parse requirement/reference files right after upload',
+      'settings.save': 'Save settings',
+      'settings.saved': 'Settings saved',
+      'settings.converters': 'Converters',
+      'settings.officeAvailable': 'Microsoft Office: attempted automatically where the platform allows',
+      'settings.sofficeAvailable': 'LibreOffice: detected',
+      'settings.sofficeMissing': 'LibreOffice: not detected',
+      'settings.privacy': 'Privacy',
+      'settings.privacyBody': 'Profiles, skills, tasks, review marks and change history stay in the local database. Only when you press Generate or Parse does the relevant content go to the model provider configured in DSH; the plugin uploads nothing else.',
+      'settings.localOnly': 'The local API accepts loopback requests only',
+      'parsed.title': 'Parse result',
+      'parsed.summary': 'Summary',
+      'parsed.requirements': 'Explicit requirements',
+      'parsed.keyPoints': 'Key points',
+      'parsed.dataPoints': 'Facts and data',
+      'parsed.style': 'Format and conventions',
+      'parsed.constraints': 'Constraints',
+      'parsed.risks': 'Risks and open questions',
+      'parsed.excerpt': 'Source excerpt',
+      'parsed.provider': 'Parsing model',
+      'parsed.localNote': 'No model call was made; this is a local rule-based extract.',
+      'modal.fileTooLarge': 'File exceeds the 200 MB limit',
+      'modal.noFile': 'Choose a file or enter a local path',
+      'modal.selected': 'Selected: {name}',
+      'mark.info-error': 'Wrong fact',
+      'mark.needs-work': 'Needs work',
+      'mark.delete': 'Remove',
+      'mark.format': 'Formatting',
+      'mark.table': 'Table',
+      'mark.image': 'Image',
+      'mark.missing': 'Missing',
+      'mark.other': 'Other',
+      'tone.error': 'Error',
+      'tone.warn': 'Needs work',
+      'tone.info': 'Info',
+      'tone.idle': 'Other',
+    }
+
+    const CSS = `
+.ff-root{
+  --ff-radius:12px;--ff-radius-sm:8px;
+  --ff-border:1px solid var(--dsw-alias-border-l1);
+  --ff-border-strong:1px solid var(--dsw-alias-border-l2);
+  --ff-surface:var(--dsw-alias-bg-layer-1);
+  --ff-surface-2:var(--dsw-alias-bg-layer-2);
+  --ff-tint-brand:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);
+  --ff-tint-brand-strong:color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent);
+  --ff-tint-error:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent);
+  --ff-tint-warn:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 14%,transparent);
+  --ff-tint-success:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent);
+  position:relative;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);font:inherit;font-size:14px;line-height:1.55;
+}
+.ff-root *{box-sizing:border-box}
+.ff-header{flex:0 0 auto;display:flex;flex-direction:column;gap:10px;padding:18px 24px 0;border-bottom:var(--ff-border);background:var(--dsw-alias-bg-base)}
+.ff-headrow{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.ff-logo{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--ff-tint-brand);color:var(--dsw-alias-brand-primary)}
+.ff-headtext{flex:1;min-width:0}
+.ff-title{margin:0;font-size:19px;font-weight:650;line-height:1.35;letter-spacing:-0.01em}
+.ff-sub{margin-top:2px;font-size:13px;color:var(--dsw-alias-label-secondary)}
+.ff-headactions{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
+.ff-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ff-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.ff-tabs::-webkit-scrollbar{display:none}
+.ff-tab{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13.5px;padding:8px 12px 10px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;border-radius:6px 6px 0 0}
+.ff-tab:hover{color:var(--dsw-alias-label-primary);background:var(--ff-surface-2)}
+.ff-tab.is-active{color:var(--dsw-alias-brand-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}
+.ff-tab-count{font-size:11px;min-width:18px;padding:0 5px;border-radius:9px;background:var(--ff-surface-2);color:var(--dsw-alias-label-secondary);text-align:center}
+.ff-content{flex:1;min-height:0;overflow:auto;padding:18px 24px 40px}
+.ff-content-inner{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.ff-btn{appearance:none;font:inherit;font-size:13.5px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:1px solid transparent;padding:8px 12px;cursor:pointer;white-space:nowrap;transition:background .12s ease,border-color .12s ease,opacity .12s ease;color:var(--dsw-alias-label-primary)}
+.ff-btn:disabled{opacity:.5;cursor:not-allowed}
+.ff-btn-primary{background:var(--dsw-alias-brand-primary);color:#fff;border-color:var(--dsw-alias-brand-primary)}
+.ff-btn-primary:hover:not(:disabled){filter:brightness(1.08)}
+.ff-btn-soft{background:var(--ff-surface-2);border-color:var(--dsw-alias-border-l1)}
+.ff-btn-soft:hover:not(:disabled){background:var(--ff-tint-brand)}
+.ff-btn-ghost{background:transparent;color:var(--dsw-alias-label-secondary)}
+.ff-btn-ghost:hover:not(:disabled){background:var(--ff-surface-2);color:var(--dsw-alias-label-primary)}
+.ff-btn-danger{background:transparent;color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-border-l1)}
+.ff-btn-danger:hover:not(:disabled){background:var(--ff-tint-error)}
+.ff-btn-sm{padding:5px 8px;font-size:12.5px;border-radius:6px}
+.ff-btn-lg{padding:10px 16px;font-size:14px}
+.ff-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:1.4;padding:2px 7px;border-radius:999px;background:var(--ff-surface-2);color:var(--dsw-alias-label-secondary);border:1px solid transparent;white-space:nowrap}
+.ff-badge-brand{background:var(--ff-tint-brand);color:var(--dsw-alias-brand-primary)}
+.ff-badge-success{background:var(--ff-tint-success);color:var(--dsw-alias-state-success-primary)}
+.ff-badge-warn{background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary)}
+.ff-badge-error{background:var(--ff-tint-error);color:var(--dsw-alias-state-error-primary)}
+.ff-badge-idle{background:var(--ff-surface-2);color:var(--dsw-alias-label-secondary)}
+.ff-card{background:var(--ff-surface);border:var(--ff-border);border-radius:var(--ff-radius);padding:16px}
+.ff-card-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:10px}
+.ff-card-title{margin:0;font-size:14.5px;font-weight:650;display:flex;align-items:center;gap:8px}
+.ff-card-desc{margin-top:2px;font-size:12.5px;color:var(--dsw-alias-label-secondary)}
+.ff-section-title{font-size:13px;font-weight:650;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.ff-muted{color:var(--dsw-alias-label-secondary)}
+.ff-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.ff-small{font-size:12px}
+.ff-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ff-spacer{flex:1}
+.ff-grid{display:grid;gap:12px}
+.ff-grid-2{grid-template-columns:1fr 1fr}
+.ff-field{display:flex;flex-direction:column;gap:5px}
+.ff-label{font-size:12.5px;font-weight:550;color:var(--dsw-alias-label-secondary)}
+.ff-input,.ff-select,.ff-textarea{width:100%;font:inherit;font-size:13.5px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);border:var(--ff-border);border-radius:8px;padding:8px 10px;outline:none}
+.ff-textarea{resize:vertical;line-height:1.55;min-height:80px}
+.ff-input:focus,.ff-select:focus,.ff-textarea:focus{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px var(--ff-tint-brand)}
+.ff-check{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap}
+.ff-check input{accent-color:var(--dsw-alias-brand-primary);width:14px;height:14px}
+.ff-hint{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.5}
+.ff-empty{border:1px dashed var(--dsw-alias-border-l2);border-radius:var(--ff-radius);padding:28px 20px;text-align:center;color:var(--dsw-alias-label-secondary);background:var(--ff-surface)}
+.ff-empty strong{display:block;color:var(--dsw-alias-label-primary);font-size:14px;margin-bottom:4px}
+.ff-empty .ff-btn{margin-top:12px}
+.ff-icon{display:block;flex:0 0 auto}
+.ff-spin{width:14px;height:14px;border:2px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 30%,transparent);border-top-color:var(--dsw-alias-brand-primary);border-radius:50%;animation:ff-spin .8s linear infinite;display:inline-block;vertical-align:-2px}
+@keyframes ff-spin{to{transform:rotate(360deg)}}
+.ff-task-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.ff-task-list{display:flex;flex-direction:column;gap:6px;position:sticky;top:0}
+.ff-task-item{appearance:none;text-align:left;font:inherit;color:inherit;border:var(--ff-border);background:var(--ff-surface);border-radius:10px;padding:10px 11px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .12s,background .12s}
+.ff-task-item:hover{background:var(--ff-surface-2)}
+.ff-task-item.is-active{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-task-name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-task-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ff-task-detail{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ff-detail-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+.ff-detail-title{margin:0;font-size:18px;font-weight:650;line-height:1.35}
+.ff-anchor-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:var(--ff-border);padding-bottom:8px}
+.ff-anchor{appearance:none;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:var(--ff-border);background:var(--ff-surface);color:var(--dsw-alias-label-secondary);cursor:pointer}
+.ff-anchor:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
+.ff-anchor.is-active{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand);font-weight:600}
+.ff-anchor-target{scroll-margin-top:8px;height:0}
+.ff-step{display:flex;flex-direction:column;gap:10px}
+.ff-step-head{display:flex;align-items:flex-start;gap:10px}
+.ff-step-index{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ff-tint-brand);color:var(--dsw-alias-brand-primary);font-size:12px;font-weight:700}
+.ff-step-index.is-done{background:var(--ff-tint-success);color:var(--dsw-alias-state-success-primary)}
+.ff-step-title{font-size:14px;font-weight:650;margin:0}
+.ff-step-desc{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:1px}
+.ff-chip-list{display:flex;flex-wrap:wrap;gap:6px}
+.ff-chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border:var(--ff-border);border-radius:999px;padding:3px 8px;background:var(--ff-surface-2)}
+.ff-chip.is-primary{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-chip button{border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:0;display:inline-flex}
+.ff-chip button:hover{color:var(--dsw-alias-state-error-primary)}
+.ff-material{display:flex;flex-direction:column;gap:6px;padding:9px 10px;border:var(--ff-border);border-radius:10px;background:var(--ff-surface-2)}
+.ff-material-head{display:flex;align-items:flex-start;gap:8px}
+.ff-material-name{font-size:13px;font-weight:550;word-break:break-word;min-width:0}
+.ff-material-meta{font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ff-material-body{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.55;white-space:pre-wrap;max-height:86px;overflow:hidden}
+.ff-material-actions{display:flex;gap:4px;flex-wrap:wrap}
+.ff-note{font-size:12.5px;color:var(--dsw-alias-label-secondary);background:var(--ff-surface-2);border-radius:8px;padding:8px 10px;line-height:1.55}
+.ff-note-warn{background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary)}
+.ff-note-error{background:var(--ff-tint-error);color:var(--dsw-alias-state-error-primary)}
+.ff-note-success{background:var(--ff-tint-success);color:var(--dsw-alias-state-success-primary)}
+.ff-progress{height:6px;border-radius:99px;background:var(--ff-surface-2);overflow:hidden}
+.ff-progress-bar{height:100%;background:var(--dsw-alias-brand-primary);border-radius:99px;transition:width .3s ease}
+.ff-list{display:flex;flex-direction:column;gap:8px}
+.ff-version{display:flex;flex-direction:column;gap:8px;border:var(--ff-border);border-radius:10px;padding:10px 12px;background:var(--ff-surface)}
+.ff-version.is-current{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px var(--ff-tint-brand)}
+.ff-version-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ff-version-title{font-size:13.5px;font-weight:650}
+.ff-version-summary{font-size:12.5px;color:var(--dsw-alias-label-secondary);line-height:1.5}
+.ff-file-links{display:flex;flex-wrap:wrap;gap:6px}
+.ff-file-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:var(--ff-border);border-radius:6px;padding:3px 7px;color:var(--dsw-alias-label-primary);text-decoration:none;background:var(--ff-surface-2)}
+.ff-file-link:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
+.ff-review-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px;align-items:start}
+.ff-preview-wrap{position:relative;border:var(--ff-border);border-radius:10px;background:var(--dsw-alias-bg-base);overflow:hidden;min-height:380px}
+.ff-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-bottom:var(--ff-border);background:var(--ff-surface-2);position:sticky;top:0;z-index:2}
+.ff-preview-body{padding:18px 20px;max-height:680px;overflow:auto;line-height:1.65}
+.ff-preview-doc{max-width:760px;margin:0 auto;font-family:"宋体",SimSun,serif;font-size:13.5px;color:var(--dsw-alias-label-primary)}
+.ff-preview-doc .ff-p-title{font-family:"黑体",SimHei,sans-serif;font-size:20px;font-weight:700;text-align:center;margin:4px 0 16px;line-height:1.4}
+.ff-preview-doc .ff-p-h1{font-family:"黑体",SimHei,sans-serif;font-size:16px;font-weight:700;margin:16px 0 8px;line-height:1.45}
+.ff-preview-doc .ff-p-h2{font-family:"黑体",SimHei,sans-serif;font-size:14.5px;font-weight:700;margin:12px 0 6px;line-height:1.45}
+.ff-preview-doc .ff-p-h3{font-family:"黑体",SimHei,sans-serif;font-size:13.5px;font-weight:700;margin:10px 0 5px}
+.ff-preview-doc .ff-p-p{margin:0 0 8px;text-indent:2em;white-space:pre-wrap;word-break:break-word}
+.ff-preview-doc .ff-p-quote{margin:6px 1.5em;padding-left:10px;border-left:3px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary)}
+.ff-preview-doc .ff-p-note{font-size:12px;color:var(--dsw-alias-label-secondary);text-indent:0;margin:0 0 8px}
+.ff-preview-doc .ff-p-empty{height:6px}
+.ff-preview-doc .ff-page-break{border-top:1px dashed var(--dsw-alias-border-l2);margin:18px 0;text-align:center;font-size:10px;color:var(--dsw-alias-label-secondary)}
+.ff-preview-doc table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:12px}
+.ff-preview-doc th,.ff-preview-doc td{border:1px solid var(--dsw-alias-border-l2);padding:5px 6px;text-align:left;vertical-align:top;word-break:break-word}
+.ff-preview-doc th{background:var(--ff-surface-2);font-weight:650;text-align:center}
+.ff-block{position:relative;border-radius:3px}
+.ff-block:hover{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 5%,transparent)}
+.ff-hl{border-radius:2px;cursor:pointer;padding:0 1px;box-decoration-break:clone}
+.ff-hl-error{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 24%,transparent);text-decoration:underline;text-decoration-color:var(--dsw-alias-state-error-primary)}
+.ff-hl-warn{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 26%,transparent);text-decoration:underline;text-decoration-color:var(--dsw-alias-state-warn-primary)}
+.ff-hl-info{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 20%,transparent);text-decoration:underline;text-decoration-color:var(--dsw-alias-brand-primary)}
+.ff-hl-idle{background:color-mix(in srgb,var(--dsw-alias-label-secondary) 18%,transparent)}
+.ff-hl.is-selected{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.ff-markbar{position:fixed;z-index:60;transform:translate(-50%,-100%);width:290px;background:var(--dsw-alias-bg-overlay);border:var(--ff-border-strong);border-radius:10px;box-shadow:0 12px 32px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);padding:10px;display:flex;flex-direction:column;gap:8px}
+.ff-markbar-title{font-size:12.5px;font-weight:650}
+.ff-markbar-quote{font-size:11.5px;color:var(--dsw-alias-label-secondary);max-height:52px;overflow:hidden;line-height:1.45;border-left:2px solid var(--dsw-alias-border-l2);padding-left:6px;white-space:pre-wrap}
+.ff-markbar-cats{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ff-markbar-cat{appearance:none;font:inherit;font-size:11.5px;text-align:left;border:var(--ff-border);background:var(--ff-surface);color:var(--dsw-alias-label-primary);border-radius:6px;padding:4px 6px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.ff-markbar-cat:hover{border-color:var(--dsw-alias-brand-primary)}
+.ff-markbar-cat.is-active{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-markbar-row{display:flex;gap:6px;justify-content:flex-end}
+.ff-mark-card{border:var(--ff-border);border-radius:9px;padding:8px 9px;background:var(--ff-surface);display:flex;flex-direction:column;gap:5px}
+.ff-mark-card.is-selected{border-color:var(--dsw-alias-brand-primary)}
+.ff-mark-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ff-mark-quote{font-size:12px;line-height:1.5;background:var(--ff-surface-2);border-radius:5px;padding:4px 6px;white-space:pre-wrap;word-break:break-word;max-height:96px;overflow:hidden}
+.ff-mark-note{font-size:12px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;word-break:break-word}
+.ff-mark-actions{display:flex;gap:4px;flex-wrap:wrap}
+.ff-marks-panel{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;max-height:760px}
+.ff-marks-list{overflow:auto;padding-right:2px;display:flex;flex-direction:column;gap:7px}
+.ff-sheet-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.ff-sheet-tab{font-size:12px;border:var(--ff-border);border-radius:6px;padding:3px 8px;background:var(--ff-surface-2);cursor:pointer;color:var(--dsw-alias-label-secondary)}
+.ff-sheet-tab.is-active{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:24px}
+.ff-modal{width:min(680px,94vw);max-height:88vh;background:var(--dsw-alias-bg-overlay);border:var(--ff-border-strong);border-radius:14px;box-shadow:0 24px 64px color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent);display:flex;flex-direction:column;overflow:hidden}
+.ff-modal.is-wide{width:min(960px,96vw)}
+.ff-modal.is-narrow{width:min(460px,94vw)}
+.ff-modal-head{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 10px;border-bottom:var(--ff-border)}
+.ff-modal-title{margin:0;font-size:15.5px;font-weight:650}
+.ff-modal-sub{font-size:12.5px;color:var(--dsw-alias-label-secondary);margin-top:2px;line-height:1.5}
+.ff-modal-body{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.ff-modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 18px 14px;border-top:var(--ff-border)}
+.ff-modal-close{margin-left:auto}
+.ff-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;background:var(--dsw-alias-bg-overlay);border:var(--ff-border-strong);border-radius:9px;padding:9px 14px;font-size:13px;box-shadow:0 10px 28px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);max-width:min(680px,90vw)}
+.ff-toast.is-error{border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-state-error-primary)}
+.ff-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ff-table th,.ff-table td{border-bottom:var(--ff-border);padding:8px 8px;text-align:left;vertical-align:top}
+.ff-table th{font-size:11.5px;color:var(--dsw-alias-label-secondary);font-weight:550;background:var(--ff-surface-2)}
+.ff-template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ff-template-card{display:flex;flex-direction:column;gap:7px;border:var(--ff-border);border-radius:10px;padding:12px;background:var(--ff-surface)}
+.ff-template-name{font-size:13.5px;font-weight:650;word-break:break-word}
+.ff-template-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ff-profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.ff-profile-card{display:flex;flex-direction:column;gap:7px;border:var(--ff-border);border-radius:10px;padding:12px;background:var(--ff-surface)}
+.ff-profile-name{font-size:14px;font-weight:650}
+.ff-skill-card{display:flex;flex-direction:column;gap:7px;border:var(--ff-border);border-radius:10px;padding:12px;background:var(--ff-surface)}
+.ff-section-head{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}
+.ff-section-head h2{margin:0;font-size:15px;font-weight:650}
+.ff-details{border:var(--ff-border);border-radius:10px;padding:8px 10px;background:var(--ff-surface)}
+.ff-details summary{cursor:pointer;font-size:12.5px;color:var(--dsw-alias-label-secondary);user-select:none}
+.ff-details[open] summary{margin-bottom:8px}
+.ff-pre{white-space:pre-wrap;word-break:break-word;font-size:12.5px;line-height:1.6;background:var(--ff-surface-2);border-radius:8px;padding:10px;max-height:320px;overflow:auto;margin:0}
+.ff-kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 10px;font-size:12.5px}
+.ff-kv dt{color:var(--dsw-alias-label-secondary)}
+.ff-kv dd{margin:0;word-break:break-word}
+.ff-sticky-save{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* The page is a main-column panel, so layout adapts to its own width, not the viewport. */
+.ff-content-inner{container-type:inline-size}
+@container (max-width:900px){
+  .ff-task-layout{grid-template-columns:1fr}
+  .ff-task-list{position:static;flex-direction:row;overflow-x:auto;padding-bottom:2px}
+  .ff-task-item{min-width:220px}
+  .ff-review-grid{grid-template-columns:1fr}
+  .ff-marks-panel{position:static;max-height:none}
+  .ff-grid-2{grid-template-columns:1fr}
+}
+@media (max-width:1060px){
+  .ff-task-layout{grid-template-columns:1fr}
+  .ff-task-list{position:static;flex-direction:row;overflow-x:auto;padding-bottom:2px}
+  .ff-task-item{min-width:220px}
+  .ff-review-grid{grid-template-columns:1fr}
+  .ff-marks-panel{position:static;max-height:none}
+}
+@media (max-width:720px){
+  .ff-content{padding:14px}
+  .ff-header{padding:14px 14px 0}
+  .ff-grid-2{grid-template-columns:1fr}
+  .ff-kv{grid-template-columns:1fr}
+}
+`
+
+    // ------------------------------------------------------------- utilities
+
+    function fill(text, params) {
+      let value = String(text ?? '')
+      for (const [key, replacement] of Object.entries(params ?? {})) {
+        value = value.split(`{${key}}`).join(String(replacement))
+      }
+      return value
+    }
+
+    function formatBytes(bytes) {
+      const value = Number(bytes)
+      if (!Number.isFinite(value) || value <= 0) return '0 B'
+      if (value < 1024) return `${value} B`
+      if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`
+      return `${(value / 1024 / 1024).toFixed(1)} MB`
+    }
+
+    function formatTime(value) {
+      if (typeof value !== 'string' || value === '') return ''
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return value
+      return date.toLocaleString(undefined, {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    }
+
+    async function requestJson(url, options) {
+      const response = await fetch(url, { cache: 'no-store', ...options })
+      let body = null
+      try { body = await response.json() } catch { body = null }
+      if (!response.ok || body?.ok === false) {
+        throw new Error(body?.error ?? `请求失败（HTTP ${response.status}）`)
+      }
+      return body
+    }
+
+    function callAction(type, payload) {
+      return requestJson(`${API}/action`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ type, payload: payload ?? {} }),
+      })
+    }
+
+    function fetchState(taskId) {
+      return requestJson(`${API}/state${taskId ? `?taskId=${encodeURIComponent(taskId)}` : ''}`)
+    }
+
+    function fileUrl(fileId, inline) {
+      return `${API}/file/${encodeURIComponent(fileId)}${inline ? '?inline=1' : ''}`
+    }
+
+    function templateUrl(templateId) {
+      return `${API}/template/${encodeURIComponent(templateId)}`
+    }
+
+    function inputUrl(taskId, inputId) {
+      return `${API}/input/${encodeURIComponent(taskId)}/${encodeURIComponent(inputId)}`
+    }
+
+    // Open-modal stack: only the topmost dialog answers Escape, so a dialog
+    // opened from another dialog (a profile editor over task creation) does not
+    // discard the outer form.
+    let modalStack = []
+
+    const TONES = {
+      'info-error': 'error',
+      'needs-work': 'warn',
+      'delete': 'error',
+      'format': 'warn',
+      'table': 'warn',
+      'image': 'warn',
+      'missing': 'info',
+      'other': 'idle',
+    }
+
+    function categoryTone(category) {
+      return TONES[category] ?? 'idle'
+    }
+
+    function formatKindLabel(kind, t) {
+      if (kind === 'docx') return t('templates.kindDocx')
+      if (kind === 'xlsx') return t('templates.kindXlsx')
+      return t('templates.kindOther')
+    }
+
+    function readFileBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onerror = () => reject(new Error('读取文件失败'))
+        reader.onload = () => resolve(String(reader.result ?? ''))
+        reader.readAsDataURL(file)
+      })
+    }
+
+    function useEscape(enabled, handler) {
+      const handlerRef = useRef(handler)
+      handlerRef.current = handler
+      useEffect(() => {
+        if (!enabled) return undefined
+        const token = {}
+        modalStack.push(token)
+        const listener = (event) => {
+          if (event.key !== 'Escape') return
+          if (modalStack[modalStack.length - 1] !== token) return
+          event.stopPropagation()
+          handlerRef.current()
+        }
+        document.addEventListener('keydown', listener, true)
+        return () => {
+          document.removeEventListener('keydown', listener, true)
+          modalStack = modalStack.filter(item => item !== token)
+        }
+      }, [enabled])
+    }
+
+    // ---------------------------------------------------------------- icons
+
+    function Icon({ name, size = 16 }) {
+      const common = {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 1.7,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        className: 'ff-icon',
+        'aria-hidden': true,
+      }
+      switch (name) {
+        case 'logo':
+          return h('svg', common,
+            h('path', { d: 'M6 3.5h8.2L19 8.3V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z' }),
+            h('path', { d: 'M14 3.5V8.5H19' }),
+            h('path', { d: 'M8 12h6M8 15.2h4M8 8.7h2' }))
+        case 'refresh':
+          return h('svg', common, h('path', { d: 'M20 11a8 8 0 1 0-2.3 5.7' }), h('path', { d: 'M20 4.5V11h-6.2' }))
+        case 'plus':
+          return h('svg', common, h('path', { d: 'M12 5v14M5 12h14' }))
+        case 'upload':
+          return h('svg', common, h('path', { d: 'M12 16V4' }), h('path', { d: 'm7.5 8.5 4.5-4.5 4.5 4.5' }), h('path', { d: 'M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5' }))
+        case 'download':
+          return h('svg', common, h('path', { d: 'M12 4v12' }), h('path', { d: 'm7.5 11.5 4.5 4.5 4.5-4.5' }), h('path', { d: 'M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5' }))
+        case 'trash':
+          return h('svg', common, h('path', { d: 'M4.5 6.5h15' }), h('path', { d: 'M9.5 6.5V4.8a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8v1.7' }), h('path', { d: 'M6.5 6.5 7.4 20a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9l.9-13.5' }), h('path', { d: 'M10 10.5v6M14 10.5v6' }))
+        case 'edit':
+          return h('svg', common, h('path', { d: 'M4.5 19.5h4l10-10a2.1 2.1 0 0 0-3-3l-10 10v3Z' }), h('path', { d: 'm13.8 7.2 3 3' }))
+        case 'check':
+          return h('svg', common, h('path', { d: 'm5 12.5 4.5 4.5L19 7' }))
+        case 'close':
+          return h('svg', common, h('path', { d: 'M6 6l12 12M18 6 6 18' }))
+        case 'file':
+          return h('svg', common, h('path', { d: 'M6 3.5h8.2L19 8.3V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z' }), h('path', { d: 'M14 3.5V8.5H19' }), h('path', { d: 'M8.5 13h7M8.5 16h5' }))
+        case 'folder':
+          return h('svg', common, h('path', { d: 'M3.5 7.5a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-14a1 1 0 0 1-1-1V7.5Z' }))
+        case 'sparkles':
+          return h('svg', common, h('path', { d: 'M12 4.5 13.4 8l3.6 1.4L13.4 11 12 14.5 10.6 11 7 9.4 10.6 8 12 4.5Z' }), h('path', { d: 'M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z' }), h('path', { d: 'M5 15.5l.6 1.5 1.4.6-1.4.6L5 20l-.6-1.8L3 17.6l1.4-.6L5 15.5Z' }))
+        case 'settings':
+          return h('svg', common, h('circle', { cx: 12, cy: 12, r: 3 }), h('path', { d: 'M19.3 13.4a7.7 7.7 0 0 0 0-2.8l2-1.5-2-3.4-2.3 1a7.7 7.7 0 0 0-2.4-1.4L14.2 3h-4.4l-.4 2.3a7.7 7.7 0 0 0-2.4 1.4l-2.3-1-2 3.4 2 1.5a7.7 7.7 0 0 0 0 2.8l-2 1.5 2 3.4 2.3-1a7.7 7.7 0 0 0 2.4 1.4l.4 2.3h4.4l.4-2.3a7.7 7.7 0 0 0 2.4-1.4l2.3 1 2-3.4-2-1.5Z' }))
+        case 'warning':
+          return h('svg', common, h('path', { d: 'M12 4 21 19.5H3L12 4Z' }), h('path', { d: 'M12 9.5v4.5' }), h('circle', { cx: 12, cy: 16.8, r: 0.8, fill: 'currentColor', stroke: 'none' }))
+        case 'star':
+          return h('svg', { ...common, fill: 'currentColor', stroke: 'none' }, h('path', { d: 'm12 3.6 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8L12 3.6Z' }))
+        case 'chevronRight':
+          return h('svg', common, h('path', { d: 'm9.5 6 6 6-6 6' }))
+        case 'chevronDown':
+          return h('svg', common, h('path', { d: 'm6 9.5 6 6 6-6' }))
+        case 'copy':
+          return h('svg', common, h('rect', { x: 8.5, y: 8.5, width: 11.5, height: 11.5, rx: 2 }), h('path', { d: 'M15.5 8.5v-3a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3' }))
+        case 'eye':
+          return h('svg', common, h('path', { d: 'M2.8 12S6.3 5.8 12 5.8 21.2 12 21.2 12 17.7 18.2 12 18.2 2.8 12 2.8 12Z' }), h('circle', { cx: 12, cy: 12, r: 2.8 }))
+        case 'search':
+          return h('svg', common, h('circle', { cx: 11, cy: 11, r: 6.5 }), h('path', { d: 'm16 16 4.5 4.5' }))
+        case 'clock':
+          return h('svg', common, h('circle', { cx: 12, cy: 12, r: 8 }), h('path', { d: 'M12 7.5V12l3 2' }))
+        case 'arrowLeft':
+          return h('svg', common, h('path', { d: 'M19 12H5' }), h('path', { d: 'm10.5 6.5-5.5 5.5 5.5 5.5' }))
+        case 'layers':
+          return h('svg', common, h('path', { d: 'm12 3.5 9 5-9 5-9-5 9-5Z' }), h('path', { d: 'm3 12.5 9 5 9-5' }), h('path', { d: 'm3 16.8 9 5 9-5' }))
+        default:
+          return h('svg', common, h('circle', { cx: 12, cy: 12, r: 8 }))
+      }
+    }
+
+    // ------------------------------------------------------------- primitives
+
+    function Button({ variant = 'soft', size = 'md', icon, children, title, className: extraClass, ...rest }) {
+      const className = ['ff-btn', `ff-btn-${variant}`, size === 'sm' ? 'ff-btn-sm' : size === 'lg' ? 'ff-btn-lg' : '', extraClass]
+        .filter(Boolean).join(' ')
+      return h('button', { type: 'button', className, title: title ?? (typeof children === 'string' ? children : undefined), ...rest },
+        icon ? h(Icon, { name: icon, size: 14 }) : null,
+        children)
+    }
+
+    function Badge({ tone = 'idle', children, title }) {
+      return h('span', { className: `ff-badge ff-badge-${tone}`, title }, children)
+    }
+
+    function Spinner({ label }) {
+      return h('span', { className: 'ff-row' }, h('span', { className: 'ff-spin' }), label ? h('span', { className: 'ff-small ff-muted' }, label) : null)
+    }
+
+    function Field({ label, hint, required, children }) {
+      return h('label', { className: 'ff-field' },
+        h('span', { className: 'ff-label' }, label, required ? h('span', { style: { color: 'var(--dsw-alias-state-error-primary)' } }, ' *') : null),
+        children,
+        hint ? h('span', { className: 'ff-hint' }, hint) : null)
+    }
+
+    function EmptyState({ title, body, action, icon = 'file' }) {
+      return h('div', { className: 'ff-empty' },
+        h('div', { style: { color: 'var(--dsw-alias-label-secondary)', display: 'flex', justifyContent: 'center', marginBottom: 8 } }, h(Icon, { name: icon, size: 26 })),
+        h('strong', null, title),
+        body ? h('div', { className: 'ff-hint' }, body) : null,
+        action ?? null)
+    }
+
+    function Modal({ title, subtitle, onClose, children, footer, size = 'md' }) {
+      useEscape(true, onClose)
+      return h('div', { className: 'ff-overlay', onMouseDown: (event) => { if (event.target === event.currentTarget) onClose() } },
+        h('div', { className: `ff-modal${size === 'wide' ? ' is-wide' : size === 'narrow' ? ' is-narrow' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+          h('div', { className: 'ff-modal-head' },
+            h('div', null,
+              h('h2', { className: 'ff-modal-title' }, title),
+              subtitle ? h('div', { className: 'ff-modal-sub' }, subtitle) : null),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'close', onClick: onClose, title: t('modal.closeLabel'), className: 'ff-modal-close', 'aria-label': t('modal.closeLabel') })),
+          h('div', { className: 'ff-modal-body' }, children),
+          footer ? h('div', { className: 'ff-modal-foot' }, footer) : null))
+    }
+
+    function SectionHead({ title, count, actions }) {
+      return h('div', { className: 'ff-section-head' },
+        h('h2', null, title, count !== undefined && count !== null ? h('span', { className: 'ff-badge ff-badge-idle', style: { marginLeft: 8 } }, count) : null),
+        actions ? h('div', { className: 'ff-row' }, actions) : null)
+    }
+
+    function ConfirmModal({ title, body, confirmText, danger, busy, onConfirm, onClose, t }) {
+      return h(Modal, {
+        title,
+        onClose,
+        size: 'narrow',
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'ok', variant: danger ? 'danger' : 'primary', disabled: busy, onClick: onConfirm }, busy ? h(Spinner) : null, confirmText ?? t('app.confirm')),
+        ],
+      }, h('div', { className: 'ff-hint' }, body))
+    }
+
+    function Toast({ toast }) {
+      if (toast === null) return null
+      return h('div', { className: `ff-toast${toast.tone === 'error' ? ' is-error' : ''}`, role: 'status' }, toast.message)
+    }
+
+    // -------------------------------------------------------------- profile UI
+
+    function ProfileEditorModal({ profile, onClose, onSaved, t }) {
+      const [form, setForm] = useState(() => ({
+        name: profile?.name ?? '',
+        role: profile?.role ?? '',
+        organization: profile?.organization ?? '',
+        background: profile?.background ?? '',
+        responsibilities: profile?.responsibilities ?? '',
+        style: profile?.style ?? '',
+        constraints: (profile?.constraints ?? []).join('\n'),
+      }))
+      const [saving, setSaving] = useState(false)
+      const [error, setError] = useState('')
+      const update = (key) => (event) => setForm(previous => ({ ...previous, [key]: event.target.value }))
+      const submit = async () => {
+        if (form.name.trim() === '') { setError(t('profiles.nameRequired')); return }
+        setSaving(true)
+        setError('')
+        try {
+          const payload = {
+            name: form.name,
+            role: form.role,
+            organization: form.organization,
+            background: form.background,
+            responsibilities: form.responsibilities,
+            style: form.style,
+            constraints: form.constraints.split(/\n+/).map(line => line.trim()).filter(Boolean),
+          }
+          const result = profile === null || profile === undefined
+            ? await callAction('profile.create', payload)
+            : await callAction('profile.update', { profileId: profile.id, ...payload })
+          onSaved?.(result, profile === null || profile === undefined)
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setSaving(false)
+        }
+      }
+      return h(Modal, {
+        title: profile === null || profile === undefined ? t('profiles.editorTitle') : t('profiles.editorEditTitle'),
+        subtitle: t('create.profileHint'),
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'save', variant: 'primary', disabled: saving, onClick: submit }, saving ? h(Spinner) : null, t('profiles.save')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h(Field, { label: t('profiles.name'), required: true }, h('input', { className: 'ff-input', value: form.name, onChange: update('name'), placeholder: t('profiles.namePlaceholder') })),
+      h('div', { className: 'ff-grid ff-grid-2' },
+        h(Field, { label: t('profiles.role') }, h('input', { className: 'ff-input', value: form.role, onChange: update('role'), placeholder: t('profiles.rolePlaceholder') })),
+        h(Field, { label: t('profiles.organization') }, h('input', { className: 'ff-input', value: form.organization, onChange: update('organization') }))),
+      h(Field, { label: t('profiles.background') }, h('textarea', { className: 'ff-textarea', value: form.background, onChange: update('background'), placeholder: t('profiles.backgroundPlaceholder') })),
+      h('div', { className: 'ff-grid ff-grid-2' },
+        h(Field, { label: t('profiles.responsibilities') }, h('textarea', { className: 'ff-textarea', value: form.responsibilities, onChange: update('responsibilities') })),
+        h(Field, { label: t('profiles.style') }, h('textarea', { className: 'ff-textarea', value: form.style, onChange: update('style'), placeholder: t('profiles.stylePlaceholder') }))),
+      h(Field, { label: t('profiles.constraints'), hint: t('detail.intentPlaceholder') }, h('textarea', { className: 'ff-textarea', value: form.constraints, onChange: update('constraints') })))
+    }
+
+    // --------------------------------------------------------------- app shell
+
+    function App({ t }) {
+      const [state, setState] = useState(null)
+      const [loading, setLoading] = useState(true)
+      const [error, setError] = useState('')
+      const [tab, setTab] = useState('tasks')
+      const [selectedTaskId, setSelectedTaskId] = useState(null)
+      const [toast, setToast] = useState(null)
+      const [profileEditor, setProfileEditor] = useState(null)
+      const [liveJob, setLiveJob] = useState(null)
+      const [taskSeed, setTaskSeed] = useState(null)
+      const selectedRef = useRef(null)
+      const toastTimer = useRef(null)
+
+      const notify = useCallback((message, tone = 'info') => {
+        setToast({ message: String(message ?? ''), tone })
+        if (toastTimer.current !== null) clearTimeout(toastTimer.current)
+        toastTimer.current = setTimeout(() => setToast(null), tone === 'error' ? 7000 : 3600)
+      }, [])
+
+      useEffect(() => () => { if (toastTimer.current !== null) clearTimeout(toastTimer.current) }, [])
+
+      const load = useCallback(async (taskId) => {
+        try {
+          const data = await fetchState(taskId)
+          setState(data)
+          setError('')
+          if (typeof data?.task?.id === 'string') {
+            selectedRef.current = data.task.id
+            setSelectedTaskId(data.task.id)
+          }
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        }
+      }, [])
+
+      useEffect(() => {
+        let alive = true
+        ;(async () => {
+          try {
+            const data = await fetchState()
+            if (!alive) return
+            setState(data)
+            const first = data?.tasks?.[0]?.id
+            if (typeof first === 'string') {
+              selectedRef.current = first
+              setSelectedTaskId(first)
+              const full = await fetchState(first)
+              if (alive) setState(full)
+            }
+          } catch (failure) {
+            if (alive) setError(String(failure?.message ?? failure))
+          } finally {
+            if (alive) setLoading(false)
+          }
+        })()
+        return () => { alive = false }
+      }, [])
+
+      const reload = useCallback(() => load(selectedRef.current), [load])
+
+      const selectTask = useCallback(async (taskId) => {
+        selectedRef.current = taskId
+        setSelectedTaskId(taskId)
+        setLiveJob(null)
+        await load(taskId)
+      }, [load])
+
+      const runningJob = state?.task?.jobs?.find(job => job.status === 'running')
+      const runningId = runningJob?.id
+      useEffect(() => {
+        if (typeof runningId !== 'string') return undefined
+        let alive = true
+        const tick = async () => {
+          try {
+            const response = await callAction('job.get', { jobId: runningId })
+            if (!alive) return
+            setLiveJob(response.job)
+            if (response.job.status !== 'running') {
+              alive = false
+              if (response.job.status === 'done') {
+                const number = response.job.result?.versionNumber
+                notify(fill(t('gen.done'), { n: number ?? '' }))
+              } else if (response.job.status === 'cancelled') {
+                notify(t('gen.cancelled'))
+              } else {
+                notify(`${t('gen.failed')}：${response.job.error ?? ''}`, 'error')
+              }
+              setLiveJob(null)
+              await reload()
+            }
+          } catch (failure) {
+            if (alive) notify(String(failure?.message ?? failure), 'error')
+          }
+        }
+        tick()
+        const timer = setInterval(tick, 1500)
+        return () => { alive = false; clearInterval(timer) }
+      }, [runningId, reload, notify, t])
+
+      const openProfileEditor = useCallback((profile) => setProfileEditor({ profile }), [])
+
+      if (loading) {
+        return h('div', { className: 'ff-root' },
+          h('style', null, CSS),
+          h('div', { className: 'ff-header' },
+            h('div', { className: 'ff-headrow' },
+              h('div', { className: 'ff-logo' }, h(Icon, { name: 'logo', size: 20 })),
+              h('div', { className: 'ff-headtext' },
+                h('h1', { className: 'ff-title' }, t('app.title')),
+                h('div', { className: 'ff-sub' }, t('app.subtitle'))))),
+          h('div', { className: 'ff-content' },
+            h('div', { className: 'ff-content-inner' },
+              h(EmptyState, { title: t('app.loading'), icon: 'logo' }))))
+      }
+
+      if (error !== '' || state === null) {
+        return h('div', { className: 'ff-root' },
+          h('style', null, CSS),
+          h('div', { className: 'ff-header' },
+            h('div', { className: 'ff-headrow' },
+              h('div', { className: 'ff-logo' }, h(Icon, { name: 'logo', size: 20 })),
+              h('div', { className: 'ff-headtext' }, h('h1', { className: 'ff-title' }, t('app.title'))))),
+          h('div', { className: 'ff-content' },
+            h('div', { className: 'ff-content-inner' },
+              h(EmptyState, {
+                title: t('app.loadError'),
+                body: `${t('app.loadErrorBody')}${error ? `\n${error}` : ''}`,
+                action: h(Button, { variant: 'primary', onClick: () => window.location.reload() }, t('app.retry')),
+              }))))
+      }
+
+      const tasks = state.tasks ?? []
+      const tabs = [
+        { id: 'tasks', label: t('tab.tasks'), count: tasks.length },
+        { id: 'templates', label: t('tab.templates'), count: (state.templates ?? []).length },
+        { id: 'profiles', label: t('tab.profiles'), count: (state.profiles ?? []).length },
+        { id: 'skills', label: t('tab.skills'), count: (state.skills ?? []).length },
+        { id: 'settings', label: t('tab.settings'), count: null },
+      ]
+
+      return h('div', { className: 'ff-root' },
+        h('style', null, CSS),
+        h('div', { className: 'ff-header' },
+          h('div', { className: 'ff-headrow' },
+            h('div', { className: 'ff-logo' }, h(Icon, { name: 'logo', size: 20 })),
+            h('div', { className: 'ff-headtext' },
+              h('h1', { className: 'ff-title' }, t('app.title')),
+              h('div', { className: 'ff-sub' }, t('app.subtitle'))),
+            h('div', { className: 'ff-headactions' },
+              h('div', { className: 'ff-badges' },
+                h(Badge, { tone: 'brand' }, h(Icon, { name: 'folder', size: 11 }), t('app.local')),
+                h(Badge, { tone: 'idle' }, h(Icon, { name: 'check', size: 11 }), t('app.noNetwork'))),
+              h(Button, { variant: 'ghost', size: 'sm', icon: 'refresh', onClick: reload, title: t('app.refresh') }, t('app.refresh')))),
+          h('div', { className: 'ff-tabs', role: 'tablist' },
+            tabs.map(item => h('button', {
+              key: item.id,
+              type: 'button',
+              role: 'tab',
+              className: `ff-tab${tab === item.id ? ' is-active' : ''}`,
+              'aria-selected': tab === item.id,
+              onClick: () => setTab(item.id),
+            }, item.label, item.count !== null ? h('span', { className: 'ff-tab-count' }, item.count) : null)))),
+        h('div', { className: 'ff-content' },
+          h('div', { className: 'ff-content-inner' },
+            tab === 'tasks' ? h(TasksTab, {
+              state,
+              t,
+              selectedTaskId,
+              onSelectTask: selectTask,
+              reload,
+              notify,
+              openProfileEditor,
+              goProfiles: () => setTab('profiles'),
+              goTemplates: () => setTab('templates'),
+              liveJob,
+              taskSeed,
+              onClearTaskSeed: () => setTaskSeed(null),
+            }) : null,
+            tab === 'templates' ? h(TemplatesTab, { state, t, reload, notify }) : null,
+            tab === 'profiles' ? h(ProfilesTab, {
+              state,
+              t,
+              reload,
+              notify,
+              openProfileEditor,
+              onCreateTask: (profileId) => {
+                setTab('tasks')
+                setTaskSeed({ profileId, nonce: Date.now() })
+              },
+            }) : null,
+            tab === 'skills' ? h(SkillsTab, { state, t, reload, notify }) : null,
+            tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null)),
+        profileEditor !== null ? h(ProfileEditorModal, {
+          profile: profileEditor.profile,
+          t,
+          onClose: () => setProfileEditor(null),
+          onSaved: (_result, created) => {
+            notify(created ? t('profiles.created') : t('profiles.saved'))
+            reload()
+          },
+        }) : null,
+        h(Toast, { toast }))
+    }
+
+    // ------------------------------------------------------------------ tasks
+
+    function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, goTemplates, liveJob, taskSeed, onClearTaskSeed }) {
+      const [creating, setCreating] = useState(false)
+      const [query, setQuery] = useState('')
+      useEffect(() => {
+        if (taskSeed !== null && taskSeed !== undefined) setCreating(true)
+      }, [taskSeed?.nonce])
+      const tasks = state.tasks ?? []
+      const filtered = useMemo(() => {
+        const needle = query.trim().toLowerCase()
+        if (needle === '') return tasks
+        return tasks.filter(task => [task.name, task.categoryName, task.profileName].some(value => String(value ?? '').toLowerCase().includes(needle)))
+      }, [tasks, query])
+      const selected = state.task?.id === selectedTaskId ? state.task : null
+
+      return h('div', { className: 'ff-task-layout' },
+        h('div', { className: 'ff-task-list' },
+          h('div', { className: 'ff-row', style: { gap: 6 } },
+            h('div', { style: { position: 'relative', flex: 1 } },
+              h('input', {
+                className: 'ff-input',
+                value: query,
+                onChange: event => setQuery(event.target.value),
+                placeholder: t('tasks.searchPlaceholder'),
+                style: { paddingLeft: 30 },
+              }),
+              h('span', { style: { position: 'absolute', left: 9, top: 9, color: 'var(--dsw-alias-label-secondary)' } }, h(Icon, { name: 'search', size: 14 }))),
+            h(Button, { variant: 'primary', size: 'sm', icon: 'plus', onClick: () => setCreating(true) }, t('tasks.create'))),
+          filtered.length === 0 ? h('div', { className: 'ff-empty', style: { padding: '18px 12px' } },
+            h('strong', null, tasks.length === 0 ? t('tasks.emptyTitle') : t('tasks.noMatch')),
+            tasks.length === 0 ? h('div', { className: 'ff-hint' }, t('tasks.emptyBody')) : null) : null,
+          filtered.map(task => h('button', {
+            key: task.id,
+            type: 'button',
+            className: `ff-task-item${task.id === selectedTaskId ? ' is-active' : ''}`,
+            onClick: () => onSelectTask(task.id),
+          },
+          h('span', { className: 'ff-task-name' }, task.name),
+          h('span', { className: 'ff-task-meta' },
+            h('span', { className: 'ff-badge ff-badge-idle' }, task.categoryName),
+            task.currentVersionNumber > 0 ? h('span', null, fill(t('tasks.currentVersion'), { n: task.currentVersionNumber })) : h('span', null, t('ver.empty')),
+            task.openMarks > 0 ? h('span', { className: 'ff-badge ff-badge-warn' }, fill(t('tasks.marks'), { n: task.openMarks })) : null),
+          task.lastJob?.status === 'error' ? h('span', { className: 'ff-badge ff-badge-error' }, t('tasks.lastFailed')) : null))),
+        h('div', { className: 'ff-task-detail' },
+          selected === null
+            ? h(EmptyState, {
+              title: tasks.length === 0 ? t('tasks.emptyTitle') : t('tasks.noneSelected'),
+              body: tasks.length === 0 ? t('tasks.emptyBody') : null,
+              action: h(Button, { variant: 'primary', icon: 'plus', onClick: () => setCreating(true) }, t('tasks.create')),
+            })
+            : h(TaskDetail, {
+              state,
+              task: selected,
+              t,
+              reload,
+              notify,
+              openProfileEditor,
+              goProfiles,
+              goTemplates,
+              liveJob,
+            })),
+        creating ? h(TaskCreateModal, {
+          state,
+          t,
+          initialProfileId: taskSeed?.profileId ?? '',
+          onClose: () => { setCreating(false); onClearTaskSeed?.() },
+          onCreated: async (taskId) => {
+            setCreating(false)
+            onClearTaskSeed?.()
+            await onSelectTask(taskId)
+            notify(t('tasks.created'))
+          },
+          openProfileEditor,
+        }) : null)
+    }
+
+    function TaskCreateModal({ state, t, onClose, onCreated, openProfileEditor, initialProfileId }) {
+      const profiles = state.profiles ?? []
+      const categories = state.categories ?? []
+      const [name, setName] = useState('')
+      const [categoryId, setCategoryId] = useState(categories[0]?.id ?? 'general')
+      const [profileId, setProfileId] = useState(initialProfileId || profiles[0]?.id || '')
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      // A profile created from inside this dialog arrives through `state`; keep
+      // the select on a real option so the field never renders blank.
+      useEffect(() => {
+        if (profiles.length === 0) return
+        if (profileId !== '' && profiles.some(item => item.id === profileId)) return
+        const preferred = profiles.find(item => item.id === initialProfileId)
+        setProfileId(preferred?.id ?? profiles[0].id)
+      }, [profiles.length, initialProfileId])
+      const submit = async () => {
+        if (name.trim() === '') { setError(t('create.nameRequired')); return }
+        if (profileId === '') { setError(t('create.profileRequired')); return }
+        setBusy(true)
+        setError('')
+        try {
+          const result = await callAction('task.create', { name, categoryId, profileId })
+          await onCreated(result.taskId)
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: t('create.title'),
+        onClose,
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'ok', variant: 'primary', disabled: busy || profiles.length === 0, onClick: submit }, busy ? h(Spinner) : null, t('create.submit')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      profiles.length === 0 ? h('div', { className: 'ff-note' },
+        h('strong', null, t('create.noProfile')),
+        h('div', { className: 'ff-hint', style: { marginTop: 4 } }, t('create.noProfileBody')),
+        h(Button, { variant: 'primary', size: 'sm', icon: 'plus', style: { marginTop: 8 }, onClick: () => openProfileEditor(null) }, t('create.createProfile'))) : null,
+      h(Field, { label: t('create.name'), required: true }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value), placeholder: t('create.namePlaceholder'), autoFocus: true })),
+      h('div', { className: 'ff-grid ff-grid-2' },
+        h(Field, { label: t('create.category') },
+          h('select', { className: 'ff-select', value: categoryId, onChange: event => setCategoryId(event.target.value) },
+            categories.map(category => h('option', { key: category.id, value: category.id }, category.name)))),
+        h(Field, { label: t('create.profile'), hint: t('create.profileHint') },
+          h('select', { className: 'ff-select', value: profileId, onChange: event => setProfileId(event.target.value) },
+            profiles.length === 0 ? h('option', { value: '' }, t('app.none')) : null,
+            profiles.map(profile => h('option', { key: profile.id, value: profile.id }, profile.name))))))
+    }
+
+    // ------------------------------------------------------------ task detail
+
+    function StepCard({ index, title, desc, done, actions, children, t }) {
+      return h('section', { className: 'ff-card ff-step' },
+        h('div', { className: 'ff-step-head' },
+          h('div', { className: `ff-step-index${done ? ' is-done' : ''}` }, done ? h(Icon, { name: 'check', size: 13 }) : index),
+          h('div', { style: { flex: 1, minWidth: 0 } },
+            h('h3', { className: 'ff-step-title' }, title),
+            desc ? h('div', { className: 'ff-step-desc' }, desc) : null),
+          actions ? h('div', { className: 'ff-row' }, actions) : null),
+        children)
+    }
+
+    function statusBadge(parsed, t) {
+      if (parsed === null || parsed === undefined) return h(Badge, { tone: 'idle' }, t('detail.raw'))
+      if (parsed.status === 'parsed') return h(Badge, { tone: 'success' }, h(Icon, { name: 'sparkles', size: 10 }), t('detail.parsed'))
+      if (parsed.status === 'local') return h(Badge, { tone: 'warn' }, t('detail.localParsed'))
+      if (parsed.status === 'error') return h(Badge, { tone: 'error' }, t('detail.parseFailed'))
+      return h(Badge, { tone: 'idle' }, t('detail.raw'))
+    }
+
+    function InputRow({ input, t, busy, onParse, onView, onRemove, taskId }) {
+      const parsed = input.parsed
+      return h('div', { className: 'ff-material' },
+        h('div', { className: 'ff-material-head' },
+          h('div', { style: { flex: 1, minWidth: 0 } },
+            h('div', { className: 'ff-material-name' }, input.name),
+            h('div', { className: 'ff-material-meta' },
+              statusBadge(parsed, t),
+              input.manual ? h('span', { className: 'ff-badge ff-badge-idle' }, t('detail.manual')) : null,
+              input.ext ? h('span', null, input.ext.toUpperCase()) : null,
+              input.size ? h('span', null, formatBytes(input.size)) : null,
+              h('span', null, formatTime(input.addedAt)))),
+          h('div', { className: 'ff-material-actions' },
+            h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: onParse }, busy ? h(Spinner) : h(Icon, { name: 'sparkles', size: 12 }), t('detail.parse')),
+            parsed ? h(Button, { variant: 'ghost', size: 'sm', onClick: onView }, t('detail.viewParsed')) : null,
+            !input.manual ? h('a', { className: 'ff-btn ff-btn-ghost ff-btn-sm', href: inputUrl(taskId, input.id), download: input.fileName || input.name, title: t('detail.openFile'), 'aria-label': t('detail.openFile') }, h(Icon, { name: 'download', size: 12 })) : null,
+            h(Button, { variant: 'ghost', size: 'sm', onClick: onRemove, title: t('detail.remove') }, h(Icon, { name: 'trash', size: 12 })))),
+        parsed?.summary ? h('div', { className: 'ff-material-body' }, parsed.summary) : (input.textPreview ? h('div', { className: 'ff-material-body' }, input.textPreview) : null),
+        input.warning ? h('div', { className: 'ff-note ff-note-warn' }, input.warning) : null)
+    }
+
+    function PasteInputModal({ kind, taskId, t, onClose, onSaved, notify }) {
+      const [name, setName] = useState(kind === 'requirement' ? t('detail.pasteRequirement') : t('detail.pasteReference'))
+      const [text, setText] = useState('')
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const submit = async () => {
+        if (text.trim() === '') { setError(t('errors.pasteEmpty')); return }
+        setBusy(true)
+        setError('')
+        try {
+          await callAction('task.input.addText', { taskId, kind, name, text })
+          await onSaved()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: kind === 'requirement' ? t('detail.pasteRequirement') : t('detail.pasteReference'),
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: submit }, busy ? h(Spinner) : null, t('app.save')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h(Field, { label: t('skills.name') }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value) })),
+      h(Field, { label: kind === 'requirement' ? t('detail.requirements') : t('detail.references') }, h('textarea', { className: 'ff-textarea', style: { minHeight: 220 }, value: text, onChange: event => setText(event.target.value), placeholder: t('detail.intentPlaceholder') })))
+    }
+
+    function ParsedModal({ input, t, onClose }) {
+      const parsed = input.parsed
+      if (parsed === null) return null
+      const groups = [
+        ['requirements', parsed.requirements],
+        ['keyPoints', parsed.keyPoints],
+        ['dataPoints', parsed.dataPoints],
+        ['style', parsed.style],
+        ['constraints', parsed.constraints],
+        ['risks', parsed.risks],
+      ]
+      return h(Modal, {
+        title: `${t('parsed.title')} · ${input.name}`,
+        subtitle: parsed.provider ? `${t('parsed.provider')}：${parsed.provider} / ${parsed.model ?? ''}` : null,
+        onClose,
+        size: 'wide',
+        footer: h(Button, { variant: 'primary', onClick: onClose }, t('app.close')),
+      },
+      parsed.warning ? h('div', { className: 'ff-note ff-note-warn' }, parsed.warning) : null,
+      parsed.status === 'local' ? h('div', { className: 'ff-note' }, t('parsed.localNote')) : null,
+      h('div', null,
+        h('div', { className: 'ff-section-title' }, t('parsed.summary')),
+        h('div', { className: 'ff-hint' }, parsed.summary || t('app.none'))),
+      ...groups.map(([key, values]) => (Array.isArray(values) && values.length > 0)
+        ? h('div', { key },
+          h('div', { className: 'ff-section-title' }, t(`parsed.${key}`)),
+          h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, values.map((value, index) => h('li', { key: index }, value))))
+        : null))
+    }
+
+    function TaskSettingsModal({ task, state, t, onClose, onSaved, notify }) {
+      const [name, setName] = useState(task.name)
+      const [categoryId, setCategoryId] = useState(task.categoryId)
+      const [profileId, setProfileId] = useState(task.profileId)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const submit = async () => {
+        if (name.trim() === '') { setError(t('create.nameRequired')); return }
+        setBusy(true)
+        setError('')
+        try {
+          await callAction('task.update', { taskId: task.id, name, categoryId, profileId })
+          await onSaved()
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: t('app.edit'),
+        onClose,
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: submit }, busy ? h(Spinner) : null, t('app.save')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h(Field, { label: t('create.name'), required: true }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value) })),
+      h(Field, { label: t('create.category') },
+        h('select', { className: 'ff-select', value: categoryId, onChange: event => setCategoryId(event.target.value) },
+          (state.categories ?? []).map(category => h('option', { key: category.id, value: category.id }, category.name)))),
+      h(Field, { label: t('create.profile') },
+        h('select', { className: 'ff-select', value: profileId, onChange: event => setProfileId(event.target.value) },
+          (state.profiles ?? []).map(profile => h('option', { key: profile.id, value: profile.id }, profile.name)))))
+    }
+
+    function missingFormatsOf(version) {
+      if (version === null || version === undefined) return []
+      const have = new Set((version.files ?? []).map(file => file.format))
+      const primary = (version.files ?? []).find(file => file.format === 'docx' || file.format === 'xlsx')
+      const desired = version.requestedFormats ?? version.formats ?? []
+      return desired.filter(format => {
+        if (have.has(format)) return false
+        if (format === 'pdf') return true
+        if (format === 'doc') return primary?.format === 'docx'
+        return false
+      })
+    }
+
+    function TaskDetail({ state, task, t, reload, notify, openProfileEditor, goProfiles, goTemplates, liveJob }) {
+      const [intent, setIntent] = useState(task.intent ?? { text: '', principles: '', notes: '' })
+      const [formats, setFormats] = useState(task.formats ?? [])
+      const [busy, setBusy] = useState('')
+      const [editing, setEditing] = useState(false)
+      const [pasteKind, setPasteKind] = useState(null)
+      const [parsedInput, setParsedInput] = useState(null)
+      const [confirm, setConfirm] = useState(null)
+      const [versionId, setVersionId] = useState(null)
+      const [versionData, setVersionData] = useState(null)
+      const [versionLoading, setVersionLoading] = useState(false)
+      const [pickingTemplate, setPickingTemplate] = useState(false)
+      const [view, setView] = useState(task.versions.length > 0 ? 'review' : 'prepare')
+      const templateInput = useRef(null)
+      const requirementInput = useRef(null)
+      const referenceInput = useRef(null)
+      const prepareAnchor = useRef(null)
+      const reviewAnchor = useRef(null)
+
+      useEffect(() => {
+        setIntent(task.intent ?? { text: '', principles: '', notes: '' })
+        setFormats(task.formats ?? [])
+        setVersionId(null)
+        setVersionData(null)
+        setBusy('')
+        setView(task.versions.length > 0 ? 'review' : 'prepare')
+      }, [task.id])
+
+      const refresh = useCallback(async () => {
+        await reload()
+        if (versionId !== null && versionId !== task.currentVersionId) {
+          try {
+            const response = await callAction('version.get', { taskId: task.id, versionId })
+            setVersionData(response)
+          } catch { /* the version may have been removed */ }
+        }
+      }, [reload, versionId, task.id, task.currentVersionId])
+
+      useEffect(() => {
+        if (versionId === null || versionId === task.currentVersionId) {
+          setVersionData(null)
+          return undefined
+        }
+        let alive = true
+        setVersionLoading(true)
+        setVersionData(null)
+        callAction('version.get', { taskId: task.id, versionId })
+          .then((response) => { if (alive) setVersionData(response) })
+          .catch((failure) => { if (alive) notify(String(failure?.message ?? failure), 'error') })
+          .finally(() => { if (alive) setVersionLoading(false) })
+        return () => { alive = false }
+      }, [versionId, task.id, task.currentVersionId, notify])
+
+      const profiles = state.profiles ?? []
+      const profile = profiles.find(item => item.id === task.profileId) ?? task.profile ?? null
+      const templates = task.templates ?? []
+      const primaryTemplate = templates.find(item => item.isPrimary) ?? templates[0] ?? null
+      const isXlsx = primaryTemplate?.kind === 'xlsx'
+      const availableFormats = isXlsx ? ['xlsx', 'pdf'] : ['docx', 'doc', 'pdf']
+      const currentVersion = task.versions.find(item => item.isCurrent) ?? task.versions[0] ?? null
+      const viewVersion = versionId !== null && versionId !== currentVersion?.id ? (versionData?.version ?? null) : currentVersion
+      const viewMarks = versionId !== null && versionId !== currentVersion?.id ? (versionData?.marks ?? []) : (task.marks ?? [])
+      const viewingHistory = viewVersion !== null && currentVersion !== null && viewVersion.id !== currentVersion.id
+      const requirements = (task.inputs ?? []).filter(input => input.kind === 'requirement')
+      const references = (task.inputs ?? []).filter(input => input.kind === 'reference')
+      const openMarks = (task.marks ?? []).filter(mark => mark.status !== 'absorbed').length
+      const intentDirty = JSON.stringify(intent) !== JSON.stringify(task.intent ?? { text: '', principles: '', notes: '' })
+      const running = liveJob?.status === 'running' || (task.jobs ?? []).some(job => job.status === 'running')
+      const shownJob = liveJob?.status === 'running' ? liveJob : (task.lastJob ?? null)
+      const jobProgress = Math.max(3, Math.min(100, Number(shownJob?.progress) || 0))
+
+      const uploadFile = async (kind, file) => {
+        if (!file) return
+        if (file.size > 200 * 1024 * 1024) { notify(t('modal.fileTooLarge'), 'error'); return }
+        setBusy(`upload-${kind}`)
+        try {
+          const dataBase64 = await readFileBase64(file)
+          if (kind === 'template') {
+            const created = await callAction('template.create', {
+              name: file.name.replace(/\.[^.]+$/, '') || file.name,
+              fileName: file.name,
+              dataBase64,
+            })
+            await callAction('task.template.add', { taskId: task.id, templateId: created.templateId })
+            notify(t('templates.created'))
+          } else {
+            const added = await callAction('task.input.add', {
+              taskId: task.id,
+              kind,
+              fileName: file.name,
+              dataBase64,
+            })
+            notify(t('app.saved'))
+            if (state.settings?.autoParse === true && added.inputId) {
+              setBusy(`parse-${added.inputId}`)
+              try {
+                await callAction('task.input.parse', { taskId: task.id, inputId: added.inputId })
+              } catch (failure) {
+                notify(String(failure?.message ?? failure), 'error')
+              }
+            }
+          }
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const onPickFile = (kind) => async (event) => {
+        const file = event.target.files?.[0]
+        event.target.value = ''
+        await uploadFile(kind, file)
+      }
+
+      const jumpTo = (target) => {
+        setView(target)
+        const anchor = target === 'review' ? reviewAnchor.current : prepareAnchor.current
+        if (anchor !== null) anchor.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      }
+
+      const parseInput = async (input) => {
+        setBusy(`parse-${input.id}`)
+        try {
+          await callAction('task.input.parse', { taskId: task.id, inputId: input.id })
+          notify(t('app.saved'))
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const parseAll = async () => {
+        setBusy('parse-all')
+        try {
+          const result = await callAction('task.input.parseAll', { taskId: task.id })
+          const results = Array.isArray(result?.results) ? result.results : []
+          const failed = results.filter(item => item?.ok !== true)
+          if (failed.length === 0) notify(t('parse.allOk'))
+          else notify(fill(t('parse.partial'), { ok: results.length - failed.length, failed: failed.length }), 'error')
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const toggleFormat = async (format) => {
+        if (format === 'docx' && !isXlsx) return
+        if (format === 'xlsx' && isXlsx) return
+        const next = formats.includes(format) ? formats.filter(item => item !== format) : [...formats, format]
+        setFormats(next)
+        try {
+          await callAction('task.update', { taskId: task.id, formats: next })
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }
+
+      const saveIntent = async () => {
+        setBusy('intent')
+        try {
+          await callAction('task.update', { taskId: task.id, intent })
+          notify(t('detail.intentSaved'))
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const changeProfile = async (profileId) => {
+        setBusy('profile')
+        try {
+          await callAction('task.update', { taskId: task.id, profileId })
+          notify(t('detail.savedProfile'))
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const generate = async () => {
+        if (!task.profileId) { notify(t('gen.needProfile'), 'error'); return }
+        setBusy('generate')
+        try {
+          await callAction('task.generate', { taskId: task.id, formats: formats.filter(format => availableFormats.includes(format)) })
+          notify(t('gen.generating'))
+          jumpTo('review')
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const cancelJob = async () => {
+        if (!shownJob?.id) return
+        try {
+          await callAction('job.cancel', { jobId: shownJob.id })
+          notify(t('gen.cancelled'))
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }
+
+      const retryConversion = async (version) => {
+        setBusy(`convert-${version.id}`)
+        try {
+          const result = await callAction('task.convert', { taskId: task.id, versionId: version.id })
+          if (Array.isArray(result.warnings) && result.warnings.length > 0) notify(result.warnings.join('；'), 'error')
+          else notify(t('gen.retried'))
+          await refresh()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const addMark = async (payload) => {
+        try {
+          await callAction('review.mark.add', { taskId: task.id, versionId: viewVersion.id, ...payload })
+          notify(t('review.markAdded'))
+          await refresh()
+          return { ok: true }
+        } catch (failure) {
+          const message = String(failure?.message ?? failure)
+          notify(message, 'error')
+          return { ok: false, error: message }
+        }
+      }
+
+      const deleteMark = (mark) => {
+        setConfirm({
+          title: t('review.deleteMark'),
+          body: t('review.deleteConfirm'),
+          danger: true,
+          onConfirm: async () => {
+            try {
+              await callAction('review.mark.delete', { taskId: task.id, markId: mark.id })
+              setConfirm(null)
+              await refresh()
+            } catch (failure) {
+              notify(String(failure?.message ?? failure), 'error')
+            }
+          },
+        })
+      }
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+        h('div', { className: 'ff-detail-head' },
+          h('div', { style: { minWidth: 0 } },
+            h('h2', { className: 'ff-detail-title' }, task.name),
+            h('div', { className: 'ff-row', style: { marginTop: 4 } },
+              h(Badge, { tone: 'brand' }, task.categoryName),
+              currentVersion ? h(Badge, { tone: 'idle' }, `v${currentVersion.number}`) : h(Badge, { tone: 'idle' }, t('ver.empty')),
+              profile ? h(Badge, { tone: 'idle' }, profile.name) : h(Badge, { tone: 'warn' }, t('detail.noProfileTitle')),
+              openMarks > 0 ? h(Badge, { tone: 'warn' }, fill(t('review.thisVersion'), { n: openMarks })) : null,
+              (task.allMarkCount ?? 0) > openMarks ? h(Badge, { tone: 'idle' }, fill(t('review.allVersions'), { n: task.allMarkCount })) : null,
+              h('span', { className: 'ff-small ff-muted' }, formatTime(task.updatedAt)))),
+          h('div', { className: 'ff-row' },
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => setEditing(true) }, t('app.edit')),
+            h(Button, {
+              variant: 'ghost',
+              size: 'sm',
+              onClick: () => setConfirm({
+                title: t('app.delete'),
+                body: t('tasks.deleteConfirm'),
+                danger: true,
+                onConfirm: async () => {
+                  try {
+                    await callAction('task.delete', { taskId: task.id })
+                    setConfirm(null)
+                    await reload()
+                  } catch (failure) {
+                    notify(String(failure?.message ?? failure), 'error')
+                  }
+                },
+              }),
+            }, t('app.delete')))),
+
+        h('div', { className: 'ff-anchor-nav', role: 'tablist', 'aria-label': t('app.task') },
+          h('button', {
+            type: 'button',
+            className: `ff-anchor${view === 'prepare' ? ' is-active' : ''}`,
+            onClick: () => jumpTo('prepare'),
+          }, h(Icon, { name: 'file', size: 13 }), t('detail.subtabPrepare')),
+          h('button', {
+            type: 'button',
+            className: `ff-anchor${view === 'review' ? ' is-active' : ''}`,
+            onClick: () => jumpTo('review'),
+          }, h(Icon, { name: 'layers', size: 13 }), t('detail.subtabReview'),
+          openMarks > 0 ? h('span', { className: 'ff-badge ff-badge-warn' }, openMarks) : null)),
+
+        h('div', { ref: prepareAnchor, className: 'ff-anchor-target' }),
+
+        h(StepCard, {
+          index: 1,
+          title: t('detail.step1'),
+          desc: t('detail.step1Desc'),
+          done: profile !== null,
+          t,
+          actions: [
+            h(Button, { key: 'manage', variant: 'ghost', size: 'sm', onClick: goProfiles }, t('detail.manageProfiles')),
+            h(Button, { key: 'new', variant: 'ghost', size: 'sm', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+          ],
+        },
+        profiles.length === 0
+          ? h(EmptyState, {
+            title: t('detail.noProfileTitle'),
+            body: t('detail.noProfileBody'),
+            action: h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+          })
+          : h('div', { className: 'ff-grid', style: { gridTemplateColumns: 'minmax(220px,320px) minmax(0,1fr)' } },
+            h(Field, { label: t('detail.step1') },
+              h('select', { className: 'ff-select', value: task.profileId ?? '', disabled: busy === 'profile', onChange: event => changeProfile(event.target.value) },
+                h('option', { value: '' }, '—'),
+                profiles.map(item => h('option', { key: item.id, value: item.id }, item.name)))),
+            profile === null ? null : h('div', { className: 'ff-note' },
+              h('div', { style: { fontWeight: 600, color: 'var(--dsw-alias-label-primary)' } }, profile.name),
+              h('div', null, [profile.role, profile.organization].filter(Boolean).join(' · ') || t('app.none')),
+              profile.background ? h('div', { style: { marginTop: 4 } }, profile.background) : null,
+              profile.style ? h('div', { style: { marginTop: 4 } }, `${t('profiles.style')}：${profile.style}`) : null))),
+
+        h(StepCard, {
+          index: 2,
+          title: t('detail.step2'),
+          desc: t('detail.step2Desc'),
+          done: templates.length > 0 || requirements.length > 0,
+          t,
+          actions: [
+            h(Button, { key: 'library', variant: 'ghost', size: 'sm', icon: 'folder', onClick: () => setPickingTemplate(true) }, t('detail.fromLibrary')),
+            h(Button, { key: 'upload', variant: 'ghost', size: 'sm', icon: 'upload', disabled: busy === 'upload-template', onClick: () => templateInput.current?.click() }, busy === 'upload-template' ? h(Spinner) : t('detail.uploadTemplate')),
+          ],
+        },
+        h('div', null,
+          h('div', { className: 'ff-section-title' }, t('detail.templates')),
+          templates.length === 0
+            ? h('div', { className: 'ff-hint' }, t('detail.noTemplateBody'))
+            : h('div', { className: 'ff-chip-list' },
+              templates.map(template => h('span', { key: template.id, className: `ff-chip${template.isPrimary ? ' is-primary' : ''}` },
+                template.isPrimary ? h(Icon, { name: 'star', size: 11 }) : h(Icon, { name: template.kind === 'xlsx' ? 'layers' : 'file', size: 11 }),
+                h('span', null, template.name),
+                !template.isPrimary ? h('button', {
+                  type: 'button',
+                  title: t('detail.setPrimary'),
+                  'aria-label': t('detail.setPrimary'),
+                  onClick: async () => {
+                    try {
+                      await callAction('task.template.primary', { taskId: task.id, templateId: template.id })
+                      await refresh()
+                    } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
+                  },
+                }, h(Icon, { name: 'star', size: 11 })) : null,
+                h('button', {
+                  type: 'button',
+                  title: t('detail.removeTemplate'),
+                  'aria-label': t('detail.removeTemplate'),
+                  onClick: () => setConfirm({
+                    title: t('detail.removeTemplate'),
+                    body: fill(t('templates.removeFromTask'), { name: template.name }),
+                    danger: true,
+                    onConfirm: async () => {
+                      try {
+                        await callAction('task.template.remove', { taskId: task.id, templateId: template.id })
+                        setConfirm(null)
+                        await refresh()
+                      } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
+                    },
+                  }),
+                }, h(Icon, { name: 'close', size: 11 }))))),
+
+        h('div', { style: { marginTop: 14 } },
+          h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
+            h('div', { className: 'ff-section-title', style: { marginBottom: 0 } }, t('detail.requirements'), h('span', { className: 'ff-badge ff-badge-idle' }, requirements.length)),
+            h('div', { className: 'ff-row' },
+              h(Button, { variant: 'ghost', size: 'sm', icon: 'upload', disabled: busy === 'upload-requirement', onClick: () => requirementInput.current?.click() }, t('detail.addRequirement')),
+              h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => setPasteKind('requirement') }, t('detail.pasteRequirement')))),
+          h('div', { className: 'ff-list', style: { marginTop: 8 } },
+            requirements.length === 0
+              ? h('div', { className: 'ff-hint' }, t('detail.noRequirementBody'))
+              : requirements.map(input => h(InputRow, {
+                key: input.id,
+                input,
+                t,
+                taskId: task.id,
+                busy: busy === `parse-${input.id}`,
+                onParse: () => parseInput(input),
+                onView: () => setParsedInput(input),
+                onRemove: () => setConfirm({
+                  title: t('detail.remove'),
+                  body: input.name,
+                  danger: true,
+                  onConfirm: async () => {
+                    try {
+                      await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
+                      setConfirm(null)
+                      await refresh()
+                    } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
+                  },
+                }),
+              })))),
+        requirements.length > 0 ? h('div', { className: 'ff-row', style: { marginTop: 6 } },
+          h(Button, { variant: 'soft', size: 'sm', icon: 'sparkles', disabled: busy === 'parse-all', onClick: parseAll }, busy === 'parse-all' ? h(Spinner) : null, t('detail.parseAll'))) : null,
+
+        h('div', { style: { marginTop: 14 } },
+          h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
+            h('div', { className: 'ff-section-title', style: { marginBottom: 0 } }, t('detail.references'), h('span', { className: 'ff-badge ff-badge-idle' }, references.length)),
+            h('div', { className: 'ff-row' },
+              h(Button, { variant: 'ghost', size: 'sm', icon: 'upload', disabled: busy === 'upload-reference', onClick: () => referenceInput.current?.click() }, t('detail.addReference')),
+              h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => setPasteKind('reference') }, t('detail.pasteReference')))),
+          h('div', { className: 'ff-list', style: { marginTop: 8 } },
+            references.length === 0
+              ? h('div', { className: 'ff-hint' }, t('detail.noReferenceBody'))
+              : references.map(input => h(InputRow, {
+                key: input.id,
+                input,
+                t,
+                taskId: task.id,
+                busy: busy === `parse-${input.id}`,
+                onParse: () => parseInput(input),
+                onView: () => setParsedInput(input),
+                onRemove: () => setConfirm({
+                  title: t('detail.remove'),
+                  body: input.name,
+                  danger: true,
+                  onConfirm: async () => {
+                    try {
+                      await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
+                      setConfirm(null)
+                      await refresh()
+                    } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
+                  },
+                }),
+              }))))),
+        h('input', { ref: templateInput, type: 'file', style: { display: 'none' }, onChange: onPickFile('template') }),
+        h('input', { ref: requirementInput, type: 'file', style: { display: 'none' }, onChange: onPickFile('requirement') }),
+        h('input', { ref: referenceInput, type: 'file', style: { display: 'none' }, onChange: onPickFile('reference') })),
+
+        h(StepCard, {
+          index: 3,
+          title: t('detail.step3'),
+          desc: t('detail.step3Desc'),
+          done: intentDirty === false && (intent.text !== '' || intent.principles !== '' || intent.notes !== ''),
+          t,
+          actions: [h(Button, { key: 'save', variant: 'ghost', size: 'sm', icon: 'check', disabled: busy === 'intent' || !intentDirty, onClick: saveIntent }, t('detail.saveIntent'))],
+        },
+        h('div', { className: 'ff-grid' },
+          h(Field, { label: t('detail.intent') },
+            h('textarea', {
+              className: 'ff-textarea',
+              style: { minHeight: 92 },
+              value: intent.text,
+              placeholder: t('detail.intentPlaceholder'),
+              onChange: event => setIntent(previous => ({ ...previous, text: event.target.value })),
+            })),
+          h('div', { className: 'ff-grid ff-grid-2' },
+            h(Field, { label: t('detail.principles') },
+              h('textarea', {
+                className: 'ff-textarea',
+                style: { minHeight: 70 },
+                value: intent.principles,
+                onChange: event => setIntent(previous => ({ ...previous, principles: event.target.value })),
+              })),
+            h(Field, { label: t('detail.notes') },
+              h('textarea', {
+                className: 'ff-textarea',
+                style: { minHeight: 70 },
+                value: intent.notes,
+                onChange: event => setIntent(previous => ({ ...previous, notes: event.target.value })),
+              }))),
+          intentDirty ? h('div', { className: 'ff-row' }, h(Badge, { tone: 'warn' }, t('detail.intentDirty'))) : null)),
+
+        h(StepCard, {
+          index: 4,
+          title: t('detail.step4'),
+          desc: isXlsx ? t('detail.step4DescXlsx') : t('detail.step4Desc'),
+          done: currentVersion !== null,
+          t,
+        },
+        h('div', { className: 'ff-row' },
+          h('span', { className: 'ff-label' }, t('gen.formats')),
+          availableFormats.map(format => h('label', { key: format, className: 'ff-check' },
+            h('input', {
+              type: 'checkbox',
+              checked: formats.includes(format) || (format === (isXlsx ? 'xlsx' : 'docx')),
+              disabled: format === (isXlsx ? 'xlsx' : 'docx'),
+              onChange: () => toggleFormat(format),
+            }),
+            t(`gen.${format}`)))),
+        h('div', { className: 'ff-row' },
+          h(Button, { variant: 'primary', size: 'lg', icon: 'sparkles', disabled: running || busy === 'generate', onClick: generate },
+            busy === 'generate' ? h(Spinner) : null, running ? t('gen.generating') : t('gen.button')),
+          running ? h(Button, { variant: 'ghost', onClick: cancelJob }, t('gen.cancel')) : null,
+          h('span', { className: 'ff-hint' }, t('gen.hint'))),
+        profile === null ? h('div', { className: 'ff-note ff-note-warn' }, t('gen.needProfileHint')) : null,
+        shownJob !== null ? h('div', { className: 'ff-note' + (shownJob.status === 'error' ? ' ff-note-error' : shownJob.status === 'done' ? ' ff-note-success' : ''), 'aria-live': 'polite' },
+          h('div', { className: 'ff-row' },
+            h('strong', null, shownJob.status === 'running' ? t('gen.generating') : shownJob.status === 'done' ? t('gen.ready') : shownJob.status === 'cancelled' ? t('gen.cancelled') : t('gen.failed')),
+            h('span', { className: 'ff-small ff-muted' }, shownJob.stage ?? ''),
+            shownJob.status === 'running' ? h('span', { className: 'ff-small ff-muted' }, fill(t('gen.progress'), { n: jobProgress })) : null),
+          running ? h('div', { className: 'ff-progress', style: { marginTop: 6 } }, h('div', { className: 'ff-progress-bar', style: { width: `${jobProgress}%` } })) : null,
+          shownJob.error ? h('div', { className: 'ff-small', style: { marginTop: 4 } }, `${t('gen.failedDetail')}：${shownJob.error}`) : null) : null,
+        viewVersion !== null && (viewVersion.warnings ?? []).length > 0 && !viewingHistory ? h('details', { className: 'ff-details' },
+          h('summary', null, t('gen.warnings')),
+          h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, viewVersion.warnings.map((warning, index) => h('li', { key: index }, warning)))) : null),
+
+        h('div', { ref: reviewAnchor, className: 'ff-anchor-target' }),
+
+        h('section', { className: 'ff-card' },
+          h('div', { className: 'ff-card-head' },
+            h('div', null,
+              h('h3', { className: 'ff-card-title' }, t('ver.title'), h('span', { className: 'ff-badge ff-badge-idle' }, task.versions.length)),
+              h('div', { className: 'ff-card-desc' }, t('ver.subtitle'))),
+            h('div', { className: 'ff-row' },
+              h('select', {
+                className: 'ff-select',
+                style: { width: 170 },
+                value: versionId ?? currentVersion?.id ?? '',
+                onChange: event => setVersionId(event.target.value === (currentVersion?.id ?? '') ? null : event.target.value),
+              },
+              task.versions.map(version => h('option', { key: version.id, value: version.id }, `v${version.number} · ${formatTime(version.at)}`))))),
+          task.versions.length === 0
+            ? h(EmptyState, { title: t('ver.empty'), body: t('ver.emptyBody'), icon: 'layers' })
+            : h('div', { className: 'ff-list' },
+              task.versions.map(version => h(VersionCard, {
+                key: version.id,
+                version,
+                task,
+                t,
+                active: (versionId ?? currentVersion?.id) === version.id,
+                busy: busy === `convert-${version.id}`,
+                onView: () => setVersionId(version.id),
+                onRetry: () => retryConversion(version),
+                notify,
+              })))),
+
+        task.versions.length > 0 ? h('section', { className: 'ff-card' },
+          h('div', { className: 'ff-card-head' },
+            h('div', null,
+              h('h3', { className: 'ff-card-title' }, t('review.title')),
+              h('div', { className: 'ff-card-desc' }, t('review.desc'))),
+            h('div', { className: 'ff-row' },
+              viewingHistory ? h(Button, { variant: 'soft', size: 'sm', icon: 'arrowLeft', onClick: () => setVersionId(null) }, t('ver.backToCurrent')) : null)),
+          viewingHistory ? h('div', { className: 'ff-note' }, t('ver.readonly')) : null,
+          versionLoading || viewVersion === null
+            ? h(Spinner, { label: t('app.loading') })
+            : h(ReviewPanel, {
+              state,
+              task,
+              t,
+              version: viewVersion,
+              marks: viewMarks,
+              notify,
+              refresh,
+              addMark,
+              deleteMark,
+            })) : null,
+
+        h('details', { className: 'ff-details' },
+          h('summary', null, t('history.title'), ` · ${(task.history ?? []).length}`),
+          h('div', { className: 'ff-list', style: { marginTop: 8 } },
+            (task.history ?? []).map((entry, index) => h('div', { key: index, className: 'ff-row', style: { alignItems: 'flex-start' } },
+              h('span', { className: 'ff-small ff-muted', style: { minWidth: 130 } }, formatTime(entry.at)),
+              h('span', { className: 'ff-small' }, entry.detail ?? entry.action))))),
+
+        editing ? h(TaskSettingsModal, {
+          task,
+          state,
+          t,
+          notify,
+          onClose: () => setEditing(false),
+          onSaved: refresh,
+        }) : null,
+        pasteKind !== null ? h(PasteInputModal, {
+          kind: pasteKind,
+          taskId: task.id,
+          t,
+          notify,
+          onClose: () => setPasteKind(null),
+          onSaved: async () => { setPasteKind(null); notify(t('app.saved')); await refresh() },
+        }) : null,
+        parsedInput !== null ? h(ParsedModal, { input: parsedInput, t, onClose: () => setParsedInput(null) }) : null,
+        pickingTemplate ? h(TemplatePickerModal, {
+          state,
+          t,
+          excludeIds: templates.map(item => item.id),
+          onClose: () => setPickingTemplate(false),
+          onPick: async (templateId) => {
+            try {
+              await callAction('task.template.add', { taskId: task.id, templateId })
+              setPickingTemplate(false)
+              await refresh()
+            } catch (failure) {
+              notify(String(failure?.message ?? failure), 'error')
+            }
+          },
+          onGoTemplates: () => { setPickingTemplate(false); goTemplates() },
+        }) : null,
+        confirm !== null ? h(ConfirmModal, {
+          title: confirm.title,
+          body: confirm.body,
+          danger: confirm.danger,
+          busy: false,
+          onConfirm: confirm.onConfirm,
+          onClose: () => setConfirm(null),
+          t,
+        }) : null)
+    }
+
+    function PdfPreviewModal({ file, t, onClose }) {
+      if (file === null || file === undefined) return null
+      return h(Modal, {
+        title: `${t('ver.pdfPreview')} · ${file.name}`,
+        onClose,
+        size: 'wide',
+        footer: h(Button, { variant: 'soft', onClick: onClose }, t('app.close')),
+      },
+      h('iframe', {
+        src: fileUrl(file.id, true),
+        title: file.name,
+        style: { width: '100%', height: '72vh', border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 8, background: 'var(--dsw-alias-bg-base)' },
+      }),
+      h('div', { className: 'ff-hint' }, t('review.pdfHint')))
+    }
+
+    function VersionCard({ version, task, t, active, busy, onView, onRetry, notify }) {
+      const [pdfFile, setPdfFile] = useState(null)
+      const missing = missingFormatsOf(version)
+      return h('div', { className: `ff-version${version.isCurrent ? ' is-current' : ''}` },
+        h('div', { className: 'ff-version-head' },
+          h('span', { className: 'ff-version-title' }, `v${version.number}`),
+          version.isCurrent ? h(Badge, { tone: 'success' }, t('ver.current')) : h(Badge, { tone: 'idle' }, t('ver.history')),
+          h(Badge, { tone: 'idle' }, t(`mode.${version.mode ?? 'document'}`)),
+          h('span', { className: 'ff-small ff-muted' }, formatTime(version.at)),
+          (version.marksCount ?? 0) > 0 ? h(Badge, { tone: 'warn' }, fill(t('ver.marks'), { n: version.marksCount })) : null,
+          h('span', { className: 'ff-spacer' }),
+          h(Button, { variant: 'ghost', size: 'sm', onClick: onView, disabled: active }, t('ver.view'))),
+        version.summary ? h('div', { className: 'ff-version-summary' }, version.summary) : null,
+        h('div', { className: 'ff-file-links' },
+          (version.files ?? []).map(file => h('a', {
+            key: file.id,
+            className: 'ff-file-link',
+            href: fileUrl(file.id, false),
+            download: file.name,
+            title: `${file.name} · ${formatBytes(file.size)}`,
+          }, h(Icon, { name: 'download', size: 12 }), file.format.toUpperCase())),
+          (version.files ?? []).some(file => file.format === 'pdf')
+            ? h('button', {
+              type: 'button',
+              className: 'ff-file-link',
+              style: { border: '1px solid var(--dsw-alias-border-l1)' },
+              onClick: () => setPdfFile((version.files ?? []).find(file => file.format === 'pdf')),
+            }, h(Icon, { name: 'eye', size: 12 }), t('ver.pdfPreview'))
+            : null,
+          missing.length > 0 ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: onRetry }, busy ? h(Spinner) : null, t('gen.retry')) : null),
+        (version.changes ?? []).length > 0 || (version.notes ?? []).length > 0 || (version.warnings ?? []).length > 0
+          ? h('details', { className: 'ff-details', style: { padding: '6px 8px' } },
+            h('summary', null, t('ver.changes')),
+            (version.changes ?? []).length > 0 ? h('ul', { className: 'ff-small', style: { margin: '0 0 4px', paddingLeft: 18 } }, version.changes.map((change, index) => h('li', { key: index }, change))) : null,
+            (version.notes ?? []).length > 0 ? h('div', null,
+              h('div', { className: 'ff-section-title' }, t('ver.notes')),
+              h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, version.notes.map((note, index) => h('li', { key: index }, note)))) : null,
+            (version.warnings ?? []).length > 0 ? h('div', null,
+              h('div', { className: 'ff-section-title' }, t('ver.warning')),
+              h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, version.warnings.map((warning, index) => h('li', { key: index }, warning)))) : null)
+          : null,
+        version.model ? h('div', { className: 'ff-small ff-muted' }, `${t('ver.model')}：${version.model.provider} / ${version.model.model}`) : null,
+        pdfFile !== null ? h(PdfPreviewModal, { file: pdfFile, t, onClose: () => setPdfFile(null) }) : null)
+    }
+
+    function offsetInBlock(root, node, offset) {
+      let total = 0
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      let current = walker.nextNode()
+      while (current !== null) {
+        if (current === node) return total + offset
+        total += (current.nodeValue ?? '').length
+        current = walker.nextNode()
+      }
+      return total
+    }
+
+    function renderMarked(text, marks, t, onSelectMark, selectedMarkId) {
+      if (!Array.isArray(marks) || marks.length === 0) return text
+      const sorted = [...marks].filter(mark => mark.end > mark.start).sort((a, b) => a.start - b.start)
+      const output = []
+      let position = 0
+      for (const mark of sorted) {
+        const start = Math.max(position, Math.min(text.length, Number(mark.start) || 0))
+        const end = Math.min(text.length, Math.max(start, Number(mark.end) || 0))
+        if (start > position) output.push(text.slice(position, start))
+        if (end > start) {
+          const label = t(`mark.${mark.category}`)
+          output.push(h('span', {
+            key: mark.id,
+            className: `ff-hl ff-hl-${categoryTone(mark.category)}${mark.id === selectedMarkId ? ' is-selected' : ''}`,
+            title: mark.note ? `${label}：${mark.note}` : label,
+            onClick: (event) => { event.stopPropagation(); onSelectMark?.(mark.id) },
+          }, text.slice(start, end)))
+        }
+        position = Math.max(position, end)
+      }
+      if (position < text.length) output.push(text.slice(position))
+      return output
+    }
+
+    function PreviewPane({ preview, marks, files, t, version, onAddMark, selectedMarkId, onSelectMark, notify }) {
+      const [pdfFile, setPdfFile] = useState(null)
+      const [sheetIndex, setSheetIndex] = useState(0)
+      const [selection, setSelection] = useState(null)
+      const [category, setCategory] = useState(null)
+      const [note, setNote] = useState('')
+      const [saving, setSaving] = useState(false)
+      const [saveError, setSaveError] = useState('')
+      const containerRef = useRef(null)
+      const popupRef = useRef(null)
+
+      useEffect(() => {
+        setSelection(null)
+        setCategory(null)
+        setNote('')
+        setSaveError('')
+        setSheetIndex(0)
+      }, [version.id])
+
+      // The fixed-position popup must not drift away from its quote.
+      useEffect(() => {
+        if (selection === null) return undefined
+        const close = () => setSelection(null)
+        window.addEventListener('scroll', close, true)
+        window.addEventListener('resize', close)
+        return () => {
+          window.removeEventListener('scroll', close, true)
+          window.removeEventListener('resize', close)
+        }
+      }, [selection])
+
+      useEffect(() => {
+        if (selection === null || category === null) return undefined
+        const onKey = (event) => {
+          if (event.key === 'Escape') { setSelection(null); setCategory(null) }
+        }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [selection, category])
+
+      useEffect(() => {
+        if (selection === null) return undefined
+        const onDown = (event) => {
+          if (popupRef.current !== null && popupRef.current.contains(event.target)) return
+          if (containerRef.current !== null && containerRef.current.contains(event.target)) return
+          setSelection(null)
+        }
+        document.addEventListener('mousedown', onDown)
+        return () => document.removeEventListener('mousedown', onDown)
+      }, [selection])
+
+      const marksFor = (blockId) => (marks ?? []).filter(mark => mark.blockId === blockId)
+      const markContext = { t, onSelectMark, selectedMarkId }
+      const sheet = preview?.kind === 'xlsx' ? (preview.sheets ?? [])[Math.min(sheetIndex, Math.max(0, (preview.sheets ?? []).length - 1))] : null
+
+      const captureSelection = () => {
+        if (preview === null || preview.kind === 'none') return
+        const selectionValue = window.getSelection()
+        if (selectionValue === null || selectionValue.isCollapsed || selectionValue.rangeCount === 0) return
+        const range = selectionValue.getRangeAt(0)
+        const startNode = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer
+        const endNode = range.endContainer.nodeType === 3 ? range.endContainer.parentElement : range.endContainer
+        const startBlock = startNode?.closest?.('[data-block-id]')
+        const endBlock = endNode?.closest?.('[data-block-id]')
+        if (!startBlock || !endBlock) return
+        if (startBlock !== endBlock) {
+          notify?.(t('mark.multiBlock'), 'error')
+          return
+        }
+        const blockId = startBlock.getAttribute('data-block-id')
+        const text = startBlock.textContent ?? ''
+        const rawQuote = range.toString()
+        let start = range.startContainer.nodeType === 3 ? offsetInBlock(startBlock, range.startContainer, range.startOffset) : text.indexOf(rawQuote)
+        if (!Number.isFinite(start) || start < 0) start = text.indexOf(rawQuote)
+        let end = range.endContainer.nodeType === 3 ? offsetInBlock(startBlock, range.endContainer, range.endOffset) : start + rawQuote.length
+        if (!Number.isFinite(end) || end <= start) end = start + rawQuote.length
+        start = Math.max(0, Math.min(text.length, start))
+        end = Math.max(start, Math.min(text.length, end))
+        if (end <= start) return
+        const quote = text.slice(start, end)
+        const rect = range.getBoundingClientRect()
+        const below = rect.top < 260
+        setSelection({
+          blockId,
+          start,
+          end,
+          quote,
+          left: Math.max(160, Math.min(window.innerWidth - 160, rect.left + rect.width / 2)),
+          top: below ? rect.bottom + 8 : rect.top - 8,
+          below,
+        })
+        setCategory(null)
+        setNote('')
+        setSaveError('')
+      }
+
+      const saveMark = async () => {
+        if (selection === null || category === null) return
+        setSaving(true)
+        setSaveError('')
+        try {
+          const result = await onAddMark({
+            blockId: selection.blockId,
+            start: selection.start,
+            end: selection.end,
+            quote: selection.quote,
+            category,
+            note,
+          })
+          if (result?.ok === false) {
+            setSaveError(result.error ?? t('app.failed'))
+            return
+          }
+          setSelection(null)
+          setCategory(null)
+          setNote('')
+          window.getSelection()?.removeAllRanges()
+        } finally {
+          setSaving(false)
+        }
+      }
+
+      const renderDocxBlock = (block) => {
+        if (block.type === 'pageBreak') return h('div', { key: block.id, className: 'ff-page-break' }, '—')
+        if (block.type === 'table') {
+          const rows = block.rows ?? []
+          return h('table', { key: block.id },
+            rows.map((row, rowIndex) => h('tr', { key: rowIndex },
+              row.map(cell => {
+                const Tag = block.header === true && rowIndex === 0 ? 'th' : 'td'
+                return h(Tag, { key: cell.id, 'data-block-id': cell.id, className: 'ff-block' },
+                  renderMarked(String(cell.text ?? ''), marksFor(cell.id), t, onSelectMark, selectedMarkId))
+              }))))
+        }
+        const className = block.type === 'title' ? 'ff-p-title' : block.type === 'heading' ? `ff-p-h${Math.min(3, block.level ?? 1)}` : block.type === 'quote' ? 'ff-p-quote' : block.type === 'note' ? 'ff-p-note' : 'ff-p-p'
+        return h('div', { key: block.id, className: `ff-block ${className}`, 'data-block-id': block.id, style: block.align === 'center' ? { textAlign: 'center', textIndent: 0 } : block.align === 'right' ? { textAlign: 'right', textIndent: 0 } : block.align === 'justify' ? { textAlign: 'justify' } : undefined },
+          String(block.text ?? '').trim() === ''
+            ? '\u00a0'
+            : renderMarked(String(block.text ?? ''), marksFor(block.id), t, onSelectMark, selectedMarkId))
+      }
+
+      const renderXlsxSheet = () => {
+        if (sheet === null) return h('div', { className: 'ff-hint' }, t('app.none'))
+        const blocks = Array.isArray(sheet.blocks) ? sheet.blocks : []
+        let rows = blocks.map(row => row.cells ?? [])
+        if (rows.length === 0) {
+          rows = (sheet.rows ?? []).map((row, rowIndex) => (row ?? []).map((cell, colIndex) => ({
+            id: `s${sheet.index}-r${rowIndex}-c${colIndex}`,
+            ref: cell?.ref ?? '',
+            text: cell?.value ?? '',
+            header: false,
+          })))
+        }
+        return h('div', null,
+          (preview.sheets ?? []).length > 1 ? h('div', { className: 'ff-sheet-tabs' },
+            (preview.sheets ?? []).map((item, index) => h('button', {
+              key: item.name ?? index,
+              type: 'button',
+              className: `ff-sheet-tab${index === sheetIndex ? ' is-active' : ''}`,
+              onClick: () => setSheetIndex(index),
+            }, item.name))) : null,
+          h('table', null,
+            h('tbody', null, rows.map((row, rowIndex) => h('tr', { key: rowIndex },
+              row.map((cell, colIndex) => {
+                if (cell === null || cell === undefined) return h('td', { key: colIndex })
+                const id = cell.id ?? `s${sheet.index}-r${rowIndex}-c${colIndex}`
+                const header = cell.header === true || (blocks[rowIndex]?.header === true)
+                const Tag = header ? 'th' : 'td'
+                return h(Tag, { key: id, 'data-block-id': id, className: 'ff-block' },
+                  renderMarked(String(cell.text ?? cell.value ?? ''), marksFor(id), t, onSelectMark, selectedMarkId))
+              }))))))
+      }
+
+      const hasContent = preview !== null && (preview.kind === 'docx' ? (preview.blocks ?? []).length > 0 : preview.kind === 'xlsx' ? (preview.sheets ?? []).length > 0 : String(preview.text ?? '') !== '')
+      return h('div', null,
+        h('div', { className: 'ff-preview-wrap' },
+          h('div', { className: 'ff-preview-toolbar' },
+            h(Badge, { tone: 'idle' }, (preview?.kind ?? 'none').toUpperCase()),
+            h('span', { className: 'ff-small ff-muted' }, `v${version.number}`),
+            version.mode ? h(Badge, { tone: 'brand' }, t(`mode.${version.mode}`)) : null,
+            h('span', { className: 'ff-spacer' }),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'sparkles', onClick: captureSelection, title: t('mark.keyboardHint') }, t('mark.markSelection')),
+            (files ?? []).some(file => file.format === 'pdf')
+              ? h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', onClick: () => setPdfFile((files ?? []).find(file => file.format === 'pdf')) }, t('ver.pdfPreview'))
+              : null),
+          h('div', { className: 'ff-preview-body', ref: containerRef, onMouseUp: captureSelection },
+            !hasContent
+              ? h(EmptyState, { title: t('review.noPreview'), body: t('review.noPreviewBody'), icon: 'eye' })
+              : preview.kind === 'docx'
+                ? h('div', { className: 'ff-preview-doc' }, (preview.blocks ?? []).map(renderDocxBlock))
+                : preview.kind === 'xlsx'
+                  ? h('div', { className: 'ff-preview-doc' }, renderXlsxSheet())
+                  : h('div', { className: 'ff-preview-doc' },
+                    h('div', { className: 'ff-hint', style: { marginBottom: 8 } }, t('review.textPreview')),
+                    preview.warning ? h('div', { className: 'ff-note ff-note-warn', style: { marginBottom: 8 } }, preview.warning) : null,
+                    h('div', { className: 'ff-block', 'data-block-id': 'text', style: { whiteSpace: 'pre-wrap', textIndent: 0 } },
+                      renderMarked(String(preview.text ?? ''), marksFor('text'), t, onSelectMark, selectedMarkId)))),
+          preview?.warning && preview.kind !== 'text' ? h('div', { className: 'ff-note ff-note-warn', style: { margin: '0 10px 10px' } }, preview.warning) : null),
+        selection !== null ? h('div', {
+          ref: popupRef,
+          className: 'ff-markbar',
+          role: 'dialog',
+          'aria-label': t('review.markTitle'),
+          style: { left: selection.left, top: selection.top, transform: selection.below ? 'translate(-50%,0)' : 'translate(-50%,-100%)' },
+          onMouseDown: event => event.stopPropagation(),
+        },
+        h('div', { className: 'ff-markbar-title' }, category === null ? t('review.selectCategory') : t('review.markTitle')),
+        h('div', { className: 'ff-markbar-quote' }, selection.quote || '…'),
+        category === null
+          ? h('div', { className: 'ff-markbar-cats' },
+            ['info-error', 'needs-work', 'delete', 'format', 'table', 'image', 'missing', 'other'].map(id => h('button', {
+              key: id,
+              type: 'button',
+              className: 'ff-markbar-cat',
+              onClick: () => setCategory(id),
+            }, h('span', { style: { width: 7, height: 7, borderRadius: 99, background: `var(--dsw-alias-state-${categoryTone(id) === 'error' ? 'error' : categoryTone(id) === 'warn' ? 'warn' : categoryTone(id) === 'info' ? 'idle' : 'idle'}-primary)` } }), t(`mark.${id}`))))
+          : h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+            h('div', { className: 'ff-markbar-cats' },
+              ['info-error', 'needs-work', 'delete', 'format', 'table', 'image', 'missing', 'other'].map(id => h('button', {
+                key: id,
+                type: 'button',
+                className: `ff-markbar-cat${category === id ? ' is-active' : ''}`,
+                onClick: () => setCategory(id),
+              }, t(`mark.${id}`)))),
+            h('textarea', {
+              className: 'ff-textarea',
+              style: { minHeight: 54, fontSize: 12 },
+              value: note,
+              placeholder: t('review.notePlaceholder'),
+              onChange: event => setNote(event.target.value),
+              autoFocus: true,
+            }),
+            h('div', { className: 'ff-markbar-row' },
+              h(Button, { variant: 'ghost', size: 'sm', onClick: () => setSelection(null) }, t('app.cancel')),
+              h(Button, { variant: 'primary', size: 'sm', disabled: saving, onClick: saveMark }, saving ? h(Spinner) : null, t('review.saveMark'))),
+            saveError !== '' ? h('div', { className: 'ff-note ff-note-error', style: { fontSize: 11.5 } }, saveError) : null)) : null,
+        pdfFile !== null ? h(PdfPreviewModal, { file: pdfFile, t, onClose: () => setPdfFile(null) }) : null)
+    }
+
+    function MarksPanel({ t, marks, allMarkCount, selectedMarkId, onSelectMark, onDelete, onImprove, proposing }) {
+      const openMarks = marks.filter(mark => mark.status !== 'absorbed')
+      const absorbed = marks.filter(mark => mark.status === 'absorbed')
+      const locate = (mark) => {
+        onSelectMark?.(mark.id)
+        const element = document.querySelector(`[data-block-id="${mark.blockId.replace(/"/g, '\\"')}"]`)
+        if (element !== null) element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      }
+      return h('div', { className: 'ff-marks-panel' },
+        h('div', { className: 'ff-card', style: { padding: 12 } },
+          h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
+            h('div', { className: 'ff-card-title' }, t('review.marks'), h('span', { className: 'ff-badge ff-badge-idle' }, marks.length)),
+            openMarks.length > 0 ? h(Badge, { tone: 'warn' }, `${openMarks.length} ${t('review.open')}`) : h(Badge, { tone: 'success' }, t('review.absorbed'))),
+          h('div', { className: 'ff-small ff-muted', style: { marginTop: 4 } }, `${fill(t('review.thisVersion'), { n: marks.length })} · ${fill(t('review.allVersions'), { n: allMarkCount ?? marks.length })} · ${t('review.absorbed')} ${absorbed.length}`),
+          h('div', { style: { marginTop: 8 } },
+            h(Button, { variant: 'soft', size: 'sm', icon: 'sparkles', disabled: proposing || openMarks.length === 0, onClick: onImprove }, proposing ? h(Spinner, { label: t('review.improving') }) : `${t('review.improveSkill')}（${openMarks.length}）`))),
+        marks.length === 0
+          ? h('div', { className: 'ff-empty', style: { padding: '18px 12px' } },
+            h('strong', null, t('review.noMarks')),
+            h('div', { className: 'ff-hint' }, t('review.noMarksBody')))
+          : h('div', { className: 'ff-marks-list' },
+            marks.map(mark => h('div', { key: mark.id, className: `ff-mark-card${mark.id === selectedMarkId ? ' is-selected' : ''}` },
+              h('div', { className: 'ff-mark-head' },
+                h(Badge, { tone: categoryTone(mark.category) }, t(`mark.${mark.category}`)),
+                h('span', { className: 'ff-spacer' }),
+                mark.status === 'absorbed' ? h(Badge, { tone: 'success' }, t('review.absorbed')) : null),
+              h('div', { className: 'ff-mark-quote' }, mark.quote || '…'),
+              mark.note ? h('div', { className: 'ff-mark-note' }, mark.note) : null,
+              h('div', { className: 'ff-mark-actions' },
+                h(Button, { variant: 'ghost', size: 'sm', onClick: () => locate(mark) }, t('review.locate')),
+                h(Button, { variant: 'ghost', size: 'sm', onClick: () => onDelete(mark) }, t('review.deleteMark')))))),
+        h('div', { className: 'ff-hint' }, t('review.selectHint')))
+    }
+
+    function ProposalModal({ proposal, task, state, t, onClose, onApplied }) {
+      const [content, setContent] = useState(proposal.content)
+      const [summary, setSummary] = useState(proposal.summary)
+      const [showCurrent, setShowCurrent] = useState(false)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const skill = (state.skills ?? []).find(item => item.id === proposal.skillId)
+      const currentVersion = skill?.current?.version ?? 1
+      const target = fill(t('review.skillTarget'), {
+        name: skill?.name ?? proposal.skillId,
+        next: currentVersion + 1,
+        current: currentVersion,
+      })
+      const apply = async () => {
+        setBusy(true)
+        setError('')
+        try {
+          const result = await callAction('review.apply', {
+            taskId: task.id,
+            proposalId: proposal.id,
+            content,
+            changelog: summary,
+          })
+          onApplied(result)
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: t('review.proposalTitle'),
+        subtitle: `${t('review.proposalDesc')} · ${target}`,
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'apply', variant: 'primary', disabled: busy, onClick: apply }, busy ? h(Spinner) : h(Icon, { name: 'sparkles', size: 13 }), t('review.apply')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h('div', { className: 'ff-note' },
+        h('div', { className: 'ff-row' },
+          h(Icon, { name: 'layers', size: 13 }),
+          h('span', null, target),
+          h('span', { className: 'ff-spacer' }),
+          h(Button, { variant: 'ghost', size: 'sm', onClick: () => setShowCurrent(value => !value) }, showCurrent ? t('review.hideCurrent') : t('review.showCurrent')))),
+      showCurrent
+        ? h('pre', { className: 'ff-pre', style: { maxHeight: 240 } }, skill?.current?.content ?? t('app.none'))
+        : null,
+      h(Field, { label: t('review.proposalSummary') }, h('input', { className: 'ff-input', value: summary, onChange: event => setSummary(event.target.value) })),
+      h(Field, { label: t('review.proposalContent') }, h('textarea', { className: 'ff-textarea', style: { minHeight: 380, fontFamily: 'ui-monospace,Consolas,monospace', fontSize: 12.5 }, value: content, onChange: event => setContent(event.target.value) })),
+      h('div', { className: 'ff-hint' }, t('review.applyHint')))
+    }
+
+    function ReviewPanel({ state, task, t, version, marks, notify, refresh, addMark, deleteMark }) {
+      const [selectedMarkId, setSelectedMarkId] = useState(null)
+      const [proposal, setProposal] = useState(null)
+      const [proposing, setProposing] = useState(false)
+      useEffect(() => { setSelectedMarkId(null) }, [version.id])
+      const openMarks = marks.filter(mark => mark.status !== 'absorbed')
+      const improve = async () => {
+        if (openMarks.length === 0) { notify(t('review.noMarksForSkill'), 'error'); return }
+        setProposing(true)
+        try {
+          const result = await callAction('review.propose', { taskId: task.id, versionId: version.id })
+          setProposal(result.proposal)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setProposing(false)
+        }
+      }
+      return h('div', null,
+        h('div', { className: 'ff-review-grid' },
+          h(PreviewPane, {
+            preview: version.preview,
+            marks,
+            files: version.files,
+            t,
+            version,
+            onAddMark: addMark,
+            selectedMarkId,
+            onSelectMark: setSelectedMarkId,
+            notify,
+          }),
+          h(MarksPanel, {
+            t,
+            marks,
+            allMarkCount: task.allMarkCount,
+            selectedMarkId,
+            onSelectMark: setSelectedMarkId,
+            onDelete: deleteMark,
+            onImprove: improve,
+            proposing,
+          })),
+        proposal !== null ? h(ProposalModal, {
+          proposal,
+          task,
+          state,
+          t,
+          onClose: () => setProposal(null),
+          onApplied: async (result) => {
+            setProposal(null)
+            notify(fill(t('review.applied'), { n: result.skillVersion }))
+            await refresh()
+          },
+        }) : null)
+    }
+
+    function TemplateAddModal({ t, onClose, onSaved, notify }) {
+      const [name, setName] = useState('')
+      const [description, setDescription] = useState('')
+      const [file, setFile] = useState(null)
+      const [path, setPath] = useState('')
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const fileInput = useRef(null)
+      const submit = async () => {
+        if (file === null && path.trim() === '') { setError(t('errors.templateRequired')); return }
+        if (name.trim() === '') { setError(t('errors.nameRequired')); return }
+        setBusy(true)
+        setError('')
+        try {
+          const payload = { name, description }
+          if (file !== null) {
+            payload.fileName = file.name
+            payload.dataBase64 = await readFileBase64(file)
+          } else {
+            payload.path = path.trim()
+            payload.fileName = path.trim().split(/[\\/]/).pop() ?? 'template'
+          }
+          await callAction('template.create', payload)
+          notify(t('templates.created'))
+          await onSaved()
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: t('templates.addTitle'),
+        onClose,
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: submit }, busy ? h(Spinner) : null, t('templates.submit')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h(Field, { label: t('templates.name'), required: true }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value), placeholder: t('templates.namePlaceholder'), autoFocus: true })),
+      h(Field, { label: t('templates.description') }, h('input', { className: 'ff-input', value: description, onChange: event => setDescription(event.target.value), placeholder: t('templates.descriptionPlaceholder') })),
+      h(Field, { label: t('templates.file'), hint: t('templates.uploadHint') },
+        h('div', { className: 'ff-row' },
+          h(Button, { variant: 'soft', icon: 'upload', onClick: () => fileInput.current?.click() }, t('app.browse')),
+          file !== null ? h('span', { className: 'ff-small' }, fill(t('modal.selected'), { name: file.name })) : null),
+        h('input', { ref: fileInput, type: 'file', style: { display: 'none' }, onChange: event => { setFile(event.target.files?.[0] ?? null); event.target.value = '' } })),
+      h(Field, { label: t('app.path'), hint: t('templates.pathHint') },
+        h('input', { className: 'ff-input', value: path, onChange: event => setPath(event.target.value), placeholder: 'C:\\path\\to\\template.docx' })))
+    }
+
+    function TemplateViewModal({ template, t, onClose }) {
+      const [detail, setDetail] = useState(null)
+      const [loading, setLoading] = useState(true)
+      useEffect(() => {
+        let alive = true
+        callAction('template.get', { templateId: template.id })
+          .then(result => { if (alive) setDetail(result.template) })
+          .catch(() => { if (alive) setDetail(null) })
+          .finally(() => { if (alive) setLoading(false) })
+        return () => { alive = false }
+      }, [template.id])
+      const shown = detail ?? template
+      return h(Modal, {
+        title: `${t('templates.viewTitle')} · ${template.name}`,
+        subtitle: `${formatKindLabel(template.kind, t)} · ${fill(t('templates.placeholders'), { n: (template.placeholders ?? []).length })}`,
+        onClose,
+        size: 'wide',
+        footer: h(Button, { variant: 'soft', onClick: onClose }, t('app.close')),
+      },
+      (template.placeholders ?? []).length > 0 ? h('div', null,
+        h('div', { className: 'ff-section-title' }, t('templates.placeholdersLabel')),
+        h('div', { className: 'ff-chip-list' }, template.placeholders.map((item, index) => h('span', { key: index, className: 'ff-chip ff-mono' }, item)))) : null,
+      shown.warning ? h('div', { className: 'ff-note ff-note-warn' }, shown.warning) : null,
+      loading
+        ? h(Spinner, { label: t('app.loading') })
+        : h('pre', { className: 'ff-pre' }, shown.text || shown.textPreview || t('templates.noText')))
+    }
+
+    function TemplatesTab({ state, t, reload, notify }) {
+      const [adding, setAdding] = useState(false)
+      const [viewing, setViewing] = useState(null)
+      const [confirm, setConfirm] = useState(null)
+      const templates = state.templates ?? []
+      return h('div', null,
+        h(SectionHead, {
+          title: t('templates.title'),
+          count: templates.length,
+          actions: h(Button, { variant: 'primary', icon: 'plus', onClick: () => setAdding(true) }, t('templates.add')),
+        }),
+        h('div', { className: 'ff-hint', style: { marginBottom: 12 } }, t('templates.subtitle')),
+        templates.length === 0
+          ? h(EmptyState, {
+            title: t('templates.empty'),
+            body: t('templates.emptyBody'),
+            icon: 'folder',
+            action: h(Button, { variant: 'primary', icon: 'plus', onClick: () => setAdding(true) }, t('templates.add')),
+          })
+          : h('div', { className: 'ff-template-grid' },
+            templates.map(template => h('div', { key: template.id, className: 'ff-template-card' },
+              h('div', { className: 'ff-row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
+                h('div', { className: 'ff-template-name' }, template.name),
+                h(Badge, { tone: template.kind === 'docx' ? 'brand' : template.kind === 'xlsx' ? 'success' : 'idle' }, formatKindLabel(template.kind, t))),
+              h('div', { className: 'ff-template-meta' },
+                h('span', null, fill(t('templates.placeholders'), { n: (template.placeholders ?? []).length })),
+                h('span', null, formatBytes(template.size)),
+                h('span', null, formatTime(template.updatedAt))),
+              template.description ? h('div', { className: 'ff-small ff-muted' }, template.description) : null,
+              template.textPreview ? h('div', { className: 'ff-material-body' }, template.textPreview) : null,
+              template.warning ? h('div', { className: 'ff-note ff-note-warn' }, template.warning) : null,
+              h('div', { className: 'ff-row' },
+                h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', onClick: () => setViewing(template) }, t('templates.view')),
+                h('a', { className: 'ff-btn ff-btn-ghost ff-btn-sm', href: templateUrl(template.id), download: template.fileName }, h(Icon, { name: 'download', size: 12 }), t('app.download')),
+                h(Button, {
+                  variant: 'ghost',
+                  size: 'sm',
+                  icon: 'trash',
+                  onClick: () => setConfirm({
+                    title: t('app.delete'),
+                    body: t('templates.deleteConfirm'),
+                    danger: true,
+                    onConfirm: async () => {
+                      try {
+                        await callAction('template.delete', { templateId: template.id })
+                        setConfirm(null)
+                        await reload()
+                      } catch (failure) {
+                        notify(String(failure?.message ?? failure), 'error')
+                      }
+                    },
+                  }),
+                }, t('app.delete')))))),
+        adding ? h(TemplateAddModal, { t, notify, onClose: () => setAdding(false), onSaved: reload }) : null,
+        viewing !== null ? h(TemplateViewModal, { template: viewing, t, onClose: () => setViewing(null) }) : null,
+        confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: false, onClose: () => setConfirm(null) }) : null)
+    }
+
+    function TemplatePickerModal({ state, t, excludeIds, onClose, onPick, onGoTemplates }) {
+      const templates = (state.templates ?? []).filter(template => !(excludeIds ?? []).includes(template.id))
+      return h(Modal, {
+        title: t('detail.fromLibrary'),
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'go', variant: 'ghost', onClick: onGoTemplates }, t('templates.title')),
+          h(Button, { key: 'close', variant: 'soft', onClick: onClose }, t('app.close')),
+        ],
+      },
+      templates.length === 0
+        ? h(EmptyState, {
+          title: t('templates.empty'),
+          body: t('templates.emptyBody'),
+          icon: 'folder',
+          action: h(Button, { variant: 'primary', onClick: onGoTemplates }, t('templates.add')),
+        })
+        : h('div', { className: 'ff-template-grid' },
+          templates.map(template => h('button', {
+            key: template.id,
+            type: 'button',
+            className: 'ff-template-card',
+            style: { textAlign: 'left', cursor: 'pointer', font: 'inherit', color: 'inherit' },
+            onClick: () => onPick(template.id),
+          },
+          h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
+            h('div', { className: 'ff-template-name' }, template.name),
+            h(Badge, { tone: 'idle' }, formatKindLabel(template.kind, t))),
+          h('div', { className: 'ff-template-meta' },
+            h('span', null, fill(t('templates.placeholders'), { n: (template.placeholders ?? []).length })),
+            h('span', null, formatBytes(template.size)))))))
+    }
+
+    // --------------------------------------------------------------- profiles
+
+    function ProfilesTab({ state, t, reload, notify, openProfileEditor, onCreateTask }) {
+      const [confirm, setConfirm] = useState(null)
+      const profiles = state.profiles ?? []
+      const usage = useMemo(() => {
+        const map = new Map()
+        for (const task of state.tasks ?? []) {
+          map.set(task.profileId, (map.get(task.profileId) ?? 0) + 1)
+        }
+        return map
+      }, [state.tasks])
+      return h('div', null,
+        h(SectionHead, {
+          title: t('profiles.title'),
+          count: profiles.length,
+          actions: h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+        }),
+        h('div', { className: 'ff-hint', style: { marginBottom: 12 } }, t('profiles.subtitle')),
+        profiles.length === 0
+          ? h(EmptyState, {
+            title: t('profiles.empty'),
+            body: t('profiles.emptyBody'),
+            icon: 'file',
+            action: h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+          })
+          : h('div', { className: 'ff-profile-grid' },
+            profiles.map(profile => h('div', { key: profile.id, className: 'ff-profile-card' },
+              h('div', { className: 'ff-row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
+                h('div', null,
+                  h('div', { className: 'ff-profile-name' }, profile.name),
+                  h('div', { className: 'ff-small ff-muted' }, [profile.role, profile.organization].filter(Boolean).join(' · ') || t('app.none'))),
+                h(Badge, { tone: 'idle' }, fill(t('profiles.version'), { n: profile.version }))),
+              profile.background ? h('div', { className: 'ff-small' }, profile.background) : null,
+              profile.responsibilities ? h('div', { className: 'ff-small ff-muted' }, profile.responsibilities) : null,
+              profile.style ? h('div', { className: 'ff-small ff-muted' }, `${t('profiles.style')}：${profile.style}`) : null,
+              (profile.constraints ?? []).length > 0 ? h('div', { className: 'ff-chip-list' }, profile.constraints.map((item, index) => h('span', { key: index, className: 'ff-chip' }, item))) : null,
+              h('div', { className: 'ff-row', style: { marginTop: 2 } },
+                h('span', { className: 'ff-small ff-muted' }, fill(t('profiles.usedBy'), { n: usage.get(profile.id) ?? 0 })),
+                h('span', { className: 'ff-spacer' }),
+                h(Button, { variant: 'ghost', size: 'sm', onClick: () => onCreateTask(profile.id) }, t('profiles.createTask')),
+                h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => openProfileEditor(profile) }, t('app.edit')),
+                h(Button, {
+                  variant: 'ghost',
+                  size: 'sm',
+                  icon: 'trash',
+                  onClick: () => setConfirm({
+                    title: t('profiles.delete'),
+                    body: t('profiles.deleteConfirm'),
+                    danger: true,
+                    onConfirm: async () => {
+                      try {
+                        await callAction('profile.delete', { profileId: profile.id })
+                        setConfirm(null)
+                        await reload()
+                      } catch (failure) {
+                        notify(String(failure?.message ?? failure), 'error')
+                      }
+                    },
+                  }),
+                }, t('app.delete')))))),
+        confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: false, onClose: () => setConfirm(null) }) : null)
+    }
+
+    // ----------------------------------------------------------------- skills
+
+    function SkillEditorModal({ skill, state, t, onClose, onSaved, notify }) {
+      const current = skill.current ?? { version: 1, content: '', changelog: '' }
+      const [name, setName] = useState(skill.name)
+      const [description, setDescription] = useState(skill.description ?? '')
+      const [whenToUse, setWhenToUse] = useState(skill.whenToUse ?? '')
+      const [content, setContent] = useState(current.content ?? '')
+      const [changelog, setChangelog] = useState('')
+      const [busy, setBusy] = useState('')
+      const [error, setError] = useState('')
+      const version = current.version
+      const save = async () => {
+        setBusy('save')
+        setError('')
+        try {
+          await callAction('skill.update', { skillId: skill.id, name, description, whenToUse, content, changelog })
+          notify(t('skills.saved'))
+          await onSaved()
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy('')
+        }
+      }
+      const restore = async (target) => {
+        setBusy(`restore-${target}`)
+        setError('')
+        try {
+          await callAction('skill.restore', { skillId: skill.id, version: target })
+          notify(t('skills.restored'))
+          await onSaved()
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy('')
+        }
+      }
+      return h(Modal, {
+        title: `${t('skills.editorTitle')} · ${skill.name}`,
+        subtitle: `${fill(t('skills.current'), { n: version })} · ${skill.key}`,
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'save', variant: 'primary', disabled: busy === 'save', onClick: save }, busy === 'save' ? h(Spinner) : null, t('skills.save')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h('div', { className: 'ff-note ff-note-success' }, h(Icon, { name: 'check', size: 12 }), ` ${t('skills.registered')}：${skill.key}`),
+      h('div', { className: 'ff-grid ff-grid-2' },
+        h(Field, { label: t('skills.name') }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value) })),
+        h(Field, { label: t('skills.whenToUse') }, h('input', { className: 'ff-input', value: whenToUse, onChange: event => setWhenToUse(event.target.value) }))),
+      h(Field, { label: t('skills.description') }, h('input', { className: 'ff-input', value: description, onChange: event => setDescription(event.target.value) })),
+      h(Field, { label: t('skills.content'), hint: t('review.applyHint') }, h('textarea', { className: 'ff-textarea ff-mono', style: { minHeight: 380 }, value: content, onChange: event => setContent(event.target.value) })),
+      h(Field, { label: t('skills.changelog') }, h('input', { className: 'ff-input', value: changelog, onChange: event => setChangelog(event.target.value), placeholder: t('skills.changelogPlaceholder') })),
+      h('details', { className: 'ff-details' },
+        h('summary', null, `${t('skills.history')} · ${(skill.versions ?? []).length}`),
+        h('div', { className: 'ff-list', style: { marginTop: 8 } },
+          [...(skill.versions ?? [])].reverse().map(item => h('div', { key: item.version, className: 'ff-row', style: { alignItems: 'flex-start' } },
+            h('span', { className: 'ff-mono' }, `v${item.version}`),
+            h('span', { className: 'ff-small ff-muted', style: { minWidth: 130 } }, formatTime(item.at)),
+            h('span', { className: 'ff-small', style: { flex: 1 } }, item.changelog || '—'),
+            item.version !== version ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy === `restore-${item.version}`, onClick: () => restore(item.version) }, busy === `restore-${item.version}` ? h(Spinner) : null, t('skills.restore')) : h(Badge, { tone: 'success' }, t('app.current')))))))
+    }
+
+    function NewSkillModal({ state, t, onClose, onSaved, notify }) {
+      const [name, setName] = useState('')
+      const [description, setDescription] = useState('')
+      const [whenToUse, setWhenToUse] = useState('')
+      const [content, setContent] = useState(t('skills.skeleton'))
+      const [categoryId, setCategoryId] = useState('')
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const submit = async () => {
+        if (name.trim() === '' || content.trim().length < 50) { setError(t('errors.skillContent')); return }
+        setBusy(true)
+        setError('')
+        try {
+          await callAction('skill.create', { name, description, whenToUse, content, categoryId })
+          notify(t('skills.skillCreated'))
+          await onSaved()
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: t('skills.newSkillTitle'),
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: submit }, busy ? h(Spinner) : null, t('app.save')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h('div', { className: 'ff-grid ff-grid-2' },
+        h(Field, { label: t('skills.name'), required: true }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value) })),
+        h(Field, { label: t('skills.selectSkill') },
+          h('select', { className: 'ff-select', value: categoryId, onChange: event => setCategoryId(event.target.value) },
+            h('option', { value: '' }, t('skills.newCategory')),
+            (state.categories ?? []).map(category => h('option', { key: category.id, value: category.id }, category.name))))),
+      h(Field, { label: t('skills.description') }, h('input', { className: 'ff-input', value: description, onChange: event => setDescription(event.target.value) })),
+      h(Field, { label: t('skills.whenToUse') }, h('input', { className: 'ff-input', value: whenToUse, onChange: event => setWhenToUse(event.target.value) })),
+      h(Field, { label: t('skills.content') }, h('textarea', { className: 'ff-textarea ff-mono', style: { minHeight: 300 }, value: content, onChange: event => setContent(event.target.value) })))
+    }
+
+    function NewCategoryModal({ state, t, onClose, onSaved, notify }) {
+      const [name, setName] = useState('')
+      const [skillId, setSkillId] = useState((state.skills ?? [])[0]?.id ?? '')
+      const [description, setDescription] = useState('')
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const submit = async () => {
+        if (name.trim() === '') { setError(t('skills.categoryNameRequired')); return }
+        if (skillId === '') { setError(t('skills.selectSkillRequired')); return }
+        setBusy(true)
+        setError('')
+        try {
+          await callAction('category.create', { name, skillId, description })
+          notify(t('skills.categoryCreated'))
+          await onSaved()
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: t('skills.newCategoryTitle'),
+        onClose,
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: submit }, busy ? h(Spinner) : null, t('skills.createCategory')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h(Field, { label: t('skills.categoryName'), required: true }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value) })),
+      h(Field, { label: t('skills.selectSkill') },
+        h('select', { className: 'ff-select', value: skillId, onChange: event => setSkillId(event.target.value) },
+          (state.skills ?? []).map(skill => h('option', { key: skill.id, value: skill.id }, `${skill.name}（v${skill.current?.version ?? 1}）`)))),
+      h(Field, { label: t('skills.description') }, h('input', { className: 'ff-input', value: description, onChange: event => setDescription(event.target.value) })))
+    }
+
+    function SkillsTab({ state, t, reload, notify }) {
+      const [editing, setEditing] = useState(null)
+      const [creatingSkill, setCreatingSkill] = useState(false)
+      const [creatingCategory, setCreatingCategory] = useState(false)
+      const [confirm, setConfirm] = useState(null)
+      const skills = state.skills ?? []
+      const categories = state.categories ?? []
+
+      const categoryRows = categories.map(category => {
+        const actions = category.builtin
+          ? null
+          : h(Button, {
+            variant: 'ghost',
+            size: 'sm',
+            icon: 'trash',
+            onClick: () => setConfirm({
+              title: t('app.delete'),
+              body: t('skills.deleteCategoryConfirm'),
+              danger: true,
+              onConfirm: async () => {
+                try {
+                  await callAction('category.delete', { categoryId: category.id })
+                  setConfirm(null)
+                  await reload()
+                } catch (failure) {
+                  notify(String(failure?.message ?? failure), 'error')
+                }
+              },
+            }),
+          }, t('app.delete'))
+        return h('tr', { key: category.id },
+          h('td', null,
+            h('div', { style: { fontWeight: 600 } }, category.name),
+            category.description ? h('div', { className: 'ff-small ff-muted' }, category.description) : null,
+            category.builtin ? h('span', { className: 'ff-badge ff-badge-idle', style: { marginTop: 3 } }, t('skills.builtin')) : null),
+          h('td', null, h('span', { className: 'ff-mono ff-small' }, category.skillName || '—')),
+          h('td', null, fill(t('skills.tasks'), { n: category.taskCount })),
+          h('td', { style: { textAlign: 'right' } }, actions))
+      })
+
+      const categorySection = h('section', null,
+        h(SectionHead, {
+          title: t('skills.categories'),
+          count: categories.length,
+          actions: h(Button, { variant: 'soft', icon: 'plus', onClick: () => setCreatingCategory(true) }, t('skills.newCategory')),
+        }),
+        h('div', { className: 'ff-hint', style: { marginBottom: 10 } }, t('skills.subtitle')),
+        h('div', { className: 'ff-card', style: { padding: 0, overflow: 'hidden' } },
+          h('table', { className: 'ff-table' },
+            h('thead', null,
+              h('tr', null,
+                h('th', null, t('skills.name')),
+                h('th', null, t('skills.selectSkill')),
+                h('th', null, t('app.task')),
+                h('th', null, ''))),
+            h('tbody', null, categoryRows))))
+
+      const skillCards = skills.map(skill => h('div', { key: skill.id, className: 'ff-skill-card' },
+        h('div', { className: 'ff-row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
+          h('div', null,
+            h('div', { className: 'ff-profile-name' }, skill.name),
+            h('div', { className: 'ff-mono ff-small ff-muted' }, skill.key)),
+          h(Badge, { tone: 'brand' }, `v${skill.current?.version ?? 1}`)),
+        skill.description ? h('div', { className: 'ff-small' }, skill.description) : null,
+        skill.whenToUse ? h('div', { className: 'ff-small ff-muted' }, skill.whenToUse) : null,
+        (skill.categoryIds ?? []).length > 0
+          ? h('div', { className: 'ff-chip-list' },
+            skill.categoryIds.map(id => h('span', { key: id, className: 'ff-chip' }, categories.find(category => category.id === id)?.name ?? id)))
+          : null,
+        h('div', { className: 'ff-row', style: { marginTop: 2 } },
+          h('span', { className: 'ff-small ff-muted' }, formatTime(skill.updatedAt)),
+          h('span', { className: 'ff-spacer' }),
+          h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => setEditing(skill) }, t('app.edit')))))
+
+      const skillSection = h('section', null,
+        h(SectionHead, {
+          title: t('skills.skills'),
+          count: skills.length,
+          actions: h(Button, { variant: 'primary', icon: 'plus', onClick: () => setCreatingSkill(true) }, t('skills.newSkill')),
+        }),
+        h('div', { className: 'ff-profile-grid' }, skillCards))
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 18 } },
+        categorySection,
+        skillSection,
+        editing !== null ? h(SkillEditorModal, {
+          skill: editing,
+          state,
+          t,
+          notify,
+          onClose: () => setEditing(null),
+          onSaved: reload,
+        }) : null,
+        creatingSkill ? h(NewSkillModal, { state, t, notify, onClose: () => setCreatingSkill(false), onSaved: reload }) : null,
+        creatingCategory ? h(NewCategoryModal, { state, t, notify, onClose: () => setCreatingCategory(false), onSaved: reload }) : null,
+        confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: false, onClose: () => setConfirm(null) }) : null)
+    }
+
+    // --------------------------------------------------------------- settings
+
+    function SettingsTab({ state, t, reload, notify }) {
+      const settings = state.settings ?? {}
+      const [formats, setFormats] = useState({ docx: true, pdf: true, doc: true, ...(settings.defaultFormats ?? {}) })
+      const [converter, setConverter] = useState(settings.pdfConverter ?? 'auto')
+      const [provider, setProvider] = useState(settings.modelRoute?.provider ?? '')
+      const [model, setModel] = useState(settings.modelRoute?.model ?? '')
+      const [maxTokens, setMaxTokens] = useState(settings.maxOutputTokens ?? 16000)
+      const [autoParse, setAutoParse] = useState(settings.autoParse === true)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const save = async () => {
+        setBusy(true)
+        setError('')
+        try {
+          await callAction('settings.update', {
+            defaultFormats: formats,
+            pdfConverter: converter,
+            modelRoute: { provider, model },
+            maxOutputTokens: Number(maxTokens),
+            autoParse,
+          })
+          notify(t('settings.saved'))
+          await reload()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      const copyPath = async () => {
+        try {
+          await navigator.clipboard.writeText(state.dataDir ?? '')
+          notify(t('app.copied'))
+        } catch {
+          notify(state.dataDir ?? '', 'info')
+        }
+      }
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+        h(SectionHead, { title: t('settings.title') }),
+        error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+        h('div', { className: 'ff-card' },
+          h('div', { className: 'ff-card-title' }, t('settings.data')),
+          h('div', { className: 'ff-card-desc' }, t('settings.dataHint')),
+          h('div', { className: 'ff-row', style: { marginTop: 8 } },
+            h('code', { className: 'ff-mono', style: { flex: 1, wordBreak: 'break-all', background: 'var(--ff-surface-2)', padding: '6px 8px', borderRadius: 6 } }, state.dataDir ?? ''),
+            h(Button, { variant: 'soft', size: 'sm', icon: 'copy', onClick: copyPath }, t('app.copy')))),
+        h('div', { className: 'ff-card' },
+          h('div', { className: 'ff-card-title' }, t('settings.formats')),
+          h('div', { className: 'ff-row', style: { marginTop: 8 } },
+            ['docx', 'doc', 'pdf'].map(format => h('label', { key: format, className: 'ff-check' },
+              h('input', { type: 'checkbox', checked: formats[format] === true, onChange: () => setFormats(previous => ({ ...previous, [format]: !previous[format] })) }),
+              t(`gen.${format}`)))),
+          h('div', { className: 'ff-card-title', style: { marginTop: 16 } }, t('settings.converter')),
+          h('select', { className: 'ff-select', style: { marginTop: 6, maxWidth: 560 }, value: converter, onChange: event => setConverter(event.target.value) },
+            h('option', { value: 'auto' }, t('settings.converterAuto')),
+            h('option', { value: 'word' }, t('settings.converterWord')),
+            h('option', { value: 'soffice' }, t('settings.converterSoffice')),
+            h('option', { value: 'off' }, t('settings.converterOff'))),
+          h('div', { className: 'ff-row', style: { marginTop: 8 } },
+            h(Badge, { tone: state.converters?.microsoftOffice ? 'brand' : 'idle' }, t('settings.officeAvailable')),
+            h(Badge, { tone: state.converters?.libreOffice ? 'success' : 'idle' }, state.converters?.libreOffice ? t('settings.sofficeAvailable') : t('settings.sofficeMissing')))),
+        h('div', { className: 'ff-card' },
+          h('div', { className: 'ff-card-title' }, t('settings.model')),
+          h('div', { className: 'ff-card-desc' }, t('settings.modelHint')),
+          h('div', { className: 'ff-grid ff-grid-2', style: { marginTop: 8 } },
+            h(Field, { label: t('settings.provider') }, h('input', { className: 'ff-input', value: provider, onChange: event => setProvider(event.target.value), placeholder: 'volcengine' })),
+            h(Field, { label: t('settings.modelName') }, h('input', { className: 'ff-input', value: model, onChange: event => setModel(event.target.value), placeholder: 'deepseek-v4-1-flash-261017' }))),
+          h('div', { className: 'ff-grid ff-grid-2' },
+            h(Field, { label: t('settings.maxTokens') }, h('input', { className: 'ff-input', type: 'number', min: 1000, max: 64000, value: maxTokens, onChange: event => setMaxTokens(event.target.value) })),
+            h('label', { className: 'ff-check', style: { alignSelf: 'end', paddingBottom: 8 } },
+              h('input', { type: 'checkbox', checked: autoParse, onChange: () => setAutoParse(value => !value) }),
+              t('settings.autoParse')))),
+        h('div', { className: 'ff-card' },
+          h('div', { className: 'ff-card-title' }, t('settings.privacy')),
+          h('div', { className: 'ff-card-desc' }, t('settings.privacyBody')),
+          h('div', { className: 'ff-small ff-muted', style: { marginTop: 6 } }, t('settings.localOnly'))),
+        h('div', { className: 'ff-row' },
+          h(Button, { variant: 'primary', icon: 'check', disabled: busy, onClick: save }, busy ? h(Spinner) : null, t('settings.save'))))
+    }
+
+    // ------------------------------------------------------------------ entry
+
+    /** Left-rail entry icon; the sidebar supplies size and selection state. */
+    function PanelIcon({ size = 20, active = false }) {
+      const edge = active ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-label-secondary)'
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        'aria-hidden': true,
+      },
+      h('path', { d: 'M6 3.5h8.2L19 8.3V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z', stroke: edge, strokeWidth: 1.5, strokeLinejoin: 'round' }),
+      h('path', { d: 'M14 3.5V8.5H19', stroke: edge, strokeWidth: 1.4, strokeLinejoin: 'round' }),
+      h('path', { d: 'M8.5 12.2h4.5M8.5 15.2h3.2', stroke: edge, strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.85 }),
+      h('path', { d: 'M12.4 17.7h5.2', stroke: edge, strokeWidth: 1.3, strokeLinecap: 'round', opacity: 0.55 }),
+      h('circle', { cx: 8, cy: 18, r: 1.15, fill: edge, opacity: 0.8 }),
+      h('path', { d: 'm17.1 15.4 1.3 1.3 2.1-2.4', stroke: edge, strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }))
+    }
+
+    return {
+      inject: ['slots', 'locale'],
+      apply(ctx) {
+        ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'file filling: dictionaries')
+        const t = ctx.locale.bind(NS)
+        ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: PANEL_ID,
+          order: 40,
+          label: () => t('app.title'),
+        }, PanelIcon)), 'file filling: sidebar entry')
+        ctx.effect(() => ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: PANEL_ID,
+          label: () => t('app.title'),
+          locale: NS,
+          inject: () => ({ t }),
+        }, App)), 'file filling: main panel')
+      },
+    }
+  },
+})
