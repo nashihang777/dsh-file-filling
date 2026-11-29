@@ -137,7 +137,7 @@ function toolDefinition(service) {
       'Work with the local file-filling workbench: list profiles, task categories and filling tasks; read one task brief (profile, category skill, the template the user pointed at, parsed requirements/references, previous review marks, output directory); create a task; ask the workbench model to generate a version; or register files you produced yourself as a new version.',
       'Typical main-agent flow: file_filling { action: "get_task", taskId } → write the document with your own file tools into the returned outputDir → file_filling { action: "submit_version", taskId, files: [absolute paths], summary, changes }. Old versions are never deleted; every version and review mark is stored in the local database.',
       'Templates are not stored: a task keeps the absolute path the user chose and the plugin reads that file from its own location when it fills a version.',
-      'All task/profile data stays in the local DSH profile database. Only the model calls the user configured in DSH send content to that provider.',
+      'Task, profile, skill and history data stay in the local DSH profile database. Filling and parsing run through the model route configured in DSH, so the relevant content (profile fields, template structure and text, parsed material, previous version text and review marks) is sent to that provider while the call runs.',
       'Category skills are registered as `file-filling-*`; load one with the skill tool when you need the full filling standards.',
     ].join(' '),
     parameters: {
@@ -367,7 +367,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.2.0', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.2.1', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {

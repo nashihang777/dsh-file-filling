@@ -35,7 +35,13 @@ Then open **File filling workbench** from the left rail. Create a profile first.
 
 Everything lives under `<DSH_PROFILE_DIR>/file-filling/` (see [docs/DETAIL.md](docs/DETAIL.md)). The database keeps profiles, skills and their versions, tasks, the **paths** of templates and material files, parsing results, version metadata, review marks and change history; generated files sit in `tasks/<id>/outputs/v<N>/`.
 
-The plugin does not copy or upload your templates and reference files. Only pressing Parse or Generate sends the relevant file content and materials to the model provider configured in DSH. The local HTTP API accepts loopback requests only, checks the origin for mutations, and returns no CORS headers.
+The plugin itself collects and uploads nothing, and never copies your templates or reference files — they stay where you pointed.
+
+Be clear about one thing, though: **both filling and parsing run through the agent calling a model API**. Pressing Parse or Generate sends the relevant content to the model provider configured in DSH — for parsing, that file's text plus the task name and category; for generating, the profile fields, the template structure and text, parsed material, your intent, and the previous version text with its review marks. Whether that provider retains or trains on the content is governed by their terms and is outside the plugin's control.
+
+**To keep everything on this machine, point DSH at a model served locally** (for example an OpenAI-compatible inference server on localhost configured as a DSH provider). Then the agent's model calls never leave the host. The status badge in the top-right corner opens this explanation.
+
+The local HTTP API accepts loopback requests only, checks the origin for mutations, and returns no CORS headers.
 
 ## Model and converters
 

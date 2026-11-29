@@ -19,8 +19,25 @@ window.__ModuleLoader__.load({
     const zh = {
       'app.title': '文件填写工作台',
       'app.subtitle': '本地优先的填写任务 · 档案 · 模板 · 批改沉淀',
+      'app.localStore': '档案与历史本地保存',
+      'app.modelNotice': '调用模型时会发送数据',
+      'app.modelNoticeHint': '点击查看数据流向与本地模型建议',
+      'privacy.title': '数据流向',
+      'privacy.intro': '这个插件自己不收集、不上传数据；但填写与解析都由智能体调用模型 API 完成，调用期间相关内容会发送给 DSH 中配置的模型供应商。',
+      'privacy.stays': '只保存在本机',
+      'privacy.stays1': '档案（Profile）、类别与 Skill 及其历史版本。',
+      'privacy.stays2': '任务、模板与材料文件的路径、解析结果、版本元数据、批改标记与变更历史。',
+      'privacy.stays3': '生成的文件；你的模板与材料原文件始终留在你指定的位置，插件不复制。',
+      'privacy.leaves': '调用模型时会发送给供应商',
+      'privacy.leaves1': '解析时：该要求/参考文件的文本内容，以及任务名称与类别。',
+      'privacy.leaves2': '生成时：Profile 字段、模板的结构与文本、已解析的材料、你的意向与原则、上一版正文与批改标记。',
+      'privacy.leaves3': '沉淀 Skill 时：该类别的 Skill 正文与该版本的批改标记。',
+      'privacy.leavesNote': '发送对象是你在 DSH 中选择的模型路由；供应商是否留存、是否用于训练由其条款决定，插件无法控制。',
+      'privacy.localModelTitle': '想真正做到数据不出本机',
+      'privacy.localModel': '请在 DSH 中把模型换成在这台机器上运行的服务，例如在本机启动一个 OpenAI 兼容的推理服务并在 DSH 中配置为 provider。这样智能体调用模型时也不会离开本机。',
+      'privacy.openSettings': '前往设置查看模型路由',
+      'privacy.gotIt': '知道了',
       'app.local': '本地数据库',
-      'app.noNetwork': '数据不出本机',
       'app.refresh': '刷新',
       'app.loading': '正在读取本地工作台…',
       'app.loadError': '无法读取本地工作台',
@@ -350,8 +367,10 @@ window.__ModuleLoader__.load({
       'settings.officeAvailable': 'Microsoft Office：在当前平台可用时自动尝试',
       'settings.sofficeAvailable': 'LibreOffice：已检测到',
       'settings.sofficeMissing': 'LibreOffice：未检测到',
+      'settings.currentRoute': '当前模型路由',
+      'settings.routeDefault': '未固定：使用 DSH 当前默认模型（可能是在线供应商）',
       'settings.privacy': '隐私',
-      'settings.privacyBody': 'Profile、Skill、任务、批改和变更历史全部存放在本地数据库。只有点击「生成」或「解析」时，相关内容会发送给 DSH 中配置的模型服务；插件不上传其他数据。',
+      'settings.privacyBody': 'Profile、Skill、任务、模板与材料的路径、解析结果、批改与变更历史都保存在本地数据库，生成的文件也在本地。插件自己不收集、不上传任何数据，但填写与解析由智能体调用模型 API 完成：点击「解析」或「生成」时，相关内容会发送给 DSH 中配置的模型供应商。若要确保数据不出本机，请使用在本机运行的模型服务。',
       'settings.localOnly': '本地接口仅接受本机回环请求',
       'parsed.title': '解析结果',
       'parsed.summary': '摘要',
@@ -404,8 +423,25 @@ window.__ModuleLoader__.load({
     const en = {
       'app.title': 'File filling workbench',
       'app.subtitle': 'Local-first filling tasks, profiles, templates and review memory',
+      'app.localStore': 'Profiles and history stay local',
+      'app.modelNotice': 'Data goes to the model provider when called',
+      'app.modelNoticeHint': 'See what is sent and how to keep it on this machine',
+      'privacy.title': 'Where your data goes',
+      'privacy.intro': 'The plugin itself collects and uploads nothing; but filling and parsing both run through the agent calling a model API, so that content is sent to the model provider configured in DSH while the call runs.',
+      'privacy.stays': 'Stays on this machine',
+      'privacy.stays1': 'Profiles, categories and skills with their version history.',
+      'privacy.stays2': 'Tasks, the paths of template and material files, parse results, version metadata, review marks and change history.',
+      'privacy.stays3': 'Generated files; your template and material files always stay where you pointed, the plugin never copies them.',
+      'privacy.leaves': 'Sent to the provider when the model is called',
+      'privacy.leaves1': 'When parsing: the text of that requirement/reference file, plus the task name and category.',
+      'privacy.leaves2': 'When generating: profile fields, the template structure and text, parsed material, your intent and principles, and the previous version text with its review marks.',
+      'privacy.leaves3': 'When distilling a skill: that category skill text and the review marks of the version.',
+      'privacy.leavesNote': 'It goes to the model route you selected in DSH; whether that provider retains or trains on the content is governed by their terms and cannot be controlled by this plugin.',
+      'privacy.localModelTitle': 'To keep everything on this machine',
+      'privacy.localModel': 'Point DSH at a model served on this machine, for example an OpenAI-compatible inference server running on localhost configured as a DSH provider. Then the model calls the agent makes never leave the host.',
+      'privacy.openSettings': 'Open settings to review the model route',
+      'privacy.gotIt': 'Got it',
       'app.local': 'Local database',
-      'app.noNetwork': 'Data stays local',
       'app.refresh': 'Refresh',
       'app.loading': 'Reading the local workbench…',
       'app.loadError': 'Cannot read the local workbench',
@@ -766,8 +802,10 @@ window.__ModuleLoader__.load({
       'settings.officeAvailable': 'Microsoft Office: attempted automatically where the platform allows',
       'settings.sofficeAvailable': 'LibreOffice: detected',
       'settings.sofficeMissing': 'LibreOffice: not detected',
+      'settings.currentRoute': 'Current model route',
+      'settings.routeDefault': 'Not pinned: uses the current DSH default model (possibly a hosted provider)',
       'settings.privacy': 'Privacy',
-      'settings.privacyBody': 'Profiles, skills, tasks, review marks and change history stay in the local database. Only when you press Generate or Parse does the relevant content go to the model provider configured in DSH; the plugin uploads nothing else.',
+      'settings.privacyBody': 'Profiles, skills, tasks, the paths of templates and materials, parse results, review marks and change history stay in the local database, and generated files stay on disk. The plugin itself collects and uploads nothing, but filling and parsing run through the agent calling a model API: pressing Parse or Generate sends the relevant content to the model provider configured in DSH. To keep everything on this machine, use a model served locally.',
       'settings.localOnly': 'The local API accepts loopback requests only',
       'parsed.title': 'Parse result',
       'parsed.summary': 'Summary',
@@ -848,6 +886,10 @@ window.__ModuleLoader__.load({
 .ff-badge-warn{background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary)}
 .ff-badge-error{background:var(--ff-tint-error);color:var(--dsw-alias-state-error-primary)}
 .ff-badge-idle{background:var(--ff-surface-2);color:var(--dsw-alias-label-secondary)}
+.ff-badge-action{appearance:none;font:inherit;font-size:11.5px;line-height:1.4;padding:2px 7px;border-radius:999px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:4px}
+.ff-badge-action:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.ff-privacy-list{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
+.ff-privacy-list li{margin:2px 0}
 .ff-card{background:var(--ff-surface);border:var(--ff-border);border-radius:var(--ff-radius);padding:16px}
 .ff-card-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:10px}
 .ff-card-title{margin:0;font-size:14.5px;font-weight:650;display:flex;align-items:center;gap:8px}
@@ -1216,8 +1258,17 @@ window.__ModuleLoader__.load({
         children)
     }
 
-    function Badge({ tone = 'idle', children, title }) {
-      return h('span', { className: `ff-badge ff-badge-${tone}`, title }, children)
+    function Badge({ tone = 'idle', children, title, onClick }) {
+      if (typeof onClick !== 'function') {
+        return h('span', { className: `ff-badge ff-badge-${tone}`, title }, children)
+      }
+      return h('button', {
+        type: 'button',
+        className: `ff-badge ff-badge-${tone} ff-badge-action`,
+        title,
+        'aria-label': typeof children === 'string' ? children : undefined,
+        onClick,
+      }, children)
     }
 
     function Spinner({ label }) {
@@ -1349,6 +1400,7 @@ window.__ModuleLoader__.load({
       const [profileEditor, setProfileEditor] = useState(null)
       const [liveJob, setLiveJob] = useState(null)
       const [taskSeed, setTaskSeed] = useState(null)
+      const [showPrivacy, setShowPrivacy] = useState(false)
       const selectedRef = useRef(null)
       const toastTimer = useRef(null)
 
@@ -1488,8 +1540,12 @@ window.__ModuleLoader__.load({
               h('div', { className: 'ff-sub' }, t('app.subtitle'))),
             h('div', { className: 'ff-headactions' },
               h('div', { className: 'ff-badges' },
-                h(Badge, { tone: 'brand' }, h(Icon, { name: 'folder', size: 11 }), t('app.local')),
-                h(Badge, { tone: 'idle' }, h(Icon, { name: 'check', size: 11 }), t('app.noNetwork'))),
+                h(Badge, { tone: 'brand' }, h(Icon, { name: 'folder', size: 11 }), t('app.localStore')),
+                h(Badge, {
+                  tone: 'warn',
+                  title: t('app.modelNoticeHint'),
+                  onClick: () => setShowPrivacy(true),
+                }, h(Icon, { name: 'warning', size: 11 }), t('app.modelNotice'))),
               h(Button, { variant: 'ghost', size: 'sm', icon: 'refresh', onClick: reload, title: t('app.refresh') }, t('app.refresh')))),
           h('div', { className: 'ff-tabs', role: 'tablist' },
             tabs.map(item => h('button', {
@@ -1528,6 +1584,11 @@ window.__ModuleLoader__.load({
             }) : null,
             tab === 'skills' ? h(SkillsTab, { state, t, reload, notify }) : null,
             tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null)),
+        showPrivacy ? h(DataFlowModal, {
+          t,
+          onClose: () => setShowPrivacy(false),
+          onOpenSettings: () => { setShowPrivacy(false); setTab('settings') },
+        }) : null,
         profileEditor !== null ? h(ProfileEditorModal, {
           profile: profileEditor.profile,
           t,
@@ -3533,9 +3594,42 @@ window.__ModuleLoader__.load({
         h('div', { className: 'ff-card' },
           h('div', { className: 'ff-card-title' }, t('settings.privacy')),
           h('div', { className: 'ff-card-desc' }, t('settings.privacyBody')),
-          h('div', { className: 'ff-small ff-muted', style: { marginTop: 6 } }, t('settings.localOnly'))),
+          h('div', { className: 'ff-small ff-muted', style: { marginTop: 6 } }, t('settings.localOnly')),
+          h('div', { className: 'ff-note ff-note-warn', style: { marginTop: 8 } },
+            h('div', { className: 'ff-row' }, h(Icon, { name: 'warning', size: 13 }), h('strong', null, t('privacy.localModelTitle'))),
+            h('div', { style: { marginTop: 4 } }, t('privacy.localModel')),
+            h('div', { className: 'ff-small', style: { marginTop: 6 } },
+              t('settings.currentRoute') + '：',
+              provider.trim() === '' || model.trim() === ''
+                ? t('settings.routeDefault')
+                : `${provider} / ${model}`))),
         h('div', { className: 'ff-row' },
           h(Button, { variant: 'primary', icon: 'check', disabled: busy, onClick: save }, busy ? h(Spinner) : null, t('settings.save'))))
+    }
+
+    function DataFlowModal({ t, onClose, onOpenSettings }) {
+      const stays = [t('privacy.stays1'), t('privacy.stays2'), t('privacy.stays3')]
+      const leaves = [t('privacy.leaves1'), t('privacy.leaves2'), t('privacy.leaves3')]
+      return h(Modal, {
+        title: t('privacy.title'),
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'settings', variant: 'soft', icon: 'settings', onClick: onOpenSettings }, t('privacy.openSettings')),
+          h(Button, { key: 'ok', variant: 'primary', onClick: onClose }, t('privacy.gotIt')),
+        ],
+      },
+      h('div', { className: 'ff-note' }, t('privacy.intro')),
+      h('section', null,
+        h('div', { className: 'ff-section-title' }, h(Icon, { name: 'folder', size: 13 }), ' ', t('privacy.stays')),
+        h('ul', { className: 'ff-privacy-list' }, stays.map((item, index) => h('li', { key: index }, item)))),
+      h('section', null,
+        h('div', { className: 'ff-section-title' }, h(Icon, { name: 'warning', size: 13 }), ' ', t('privacy.leaves')),
+        h('ul', { className: 'ff-privacy-list' }, leaves.map((item, index) => h('li', { key: index }, item))),
+        h('div', { className: 'ff-small ff-muted', style: { marginTop: 6 } }, t('privacy.leavesNote'))),
+      h('section', { className: 'ff-note ff-note-warn' },
+        h('div', { className: 'ff-row' }, h(Icon, { name: 'sparkles', size: 13 }), h('strong', null, t('privacy.localModelTitle'))),
+        h('div', { style: { marginTop: 4 } }, t('privacy.localModel'))))
     }
 
     // ------------------------------------------------------------------ entry
