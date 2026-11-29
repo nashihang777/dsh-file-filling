@@ -144,7 +144,7 @@ const names = {
   ParsedModal: 'ParsedModal', ConfirmModal: 'ConfirmModal', ProposalModal: 'ProposalModal', PreviewPane: 'PreviewPane',
   MarksPanel: 'MarksPanel', TasksTab: 'TasksTab', TaskDetail: 'TaskDetail', ProfilesTab: 'ProfilesTab',
   SkillsTab: 'SkillsTab', SettingsTab: 'SettingsTab', Badge: 'Badge', RenderPane: 'RenderPane',
-  TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab',
+  TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab', TaskManager: 'TaskManager', clampSummary: 'clampSummary',
   ProfileImportModal: 'ProfileImportModal', ProfileDuplicateModal: 'ProfileDuplicateModal',
 }
 const testExport = `    return {
@@ -389,6 +389,10 @@ check('RenderPane', {
 check('RecognizeTab', { state: stateWithMark, t, selectedId: null, onSelect: noop, detail: null, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.empty'))
 check('RecognizeTab', { state: stateWithMark, t, selectedId: recognition.recognitionId, onSelect: noop, detail: recognitionDetail, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.run'))
 
+check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.title'))
+check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, '月报')
+check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.deleteTitle'))
+check('TaskManager', { state: { ...stateWithMark, tasks: [] }, t, selectedTaskId: null, onSelectTask: async () => {}, reload: noop, notify: noop }, t('tasks.emptyTitle'))
 check('TasksTab', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: noop, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, taskSeed: null, onClearTaskSeed: noop, onSelectMark: noop, selectedMarkId: null })
 check('TaskDetail', { state: stateWithMark, task: taskWithMark, t, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, onSelectMark: noop, selectedMarkId: null }, '月报')
 check('ProfilesTab', { state, t, reload: noop, notify: noop, uiWorkspace: undefined, openProfileEditor: noop, onCreateTask: noop }, t('profile.importAction'))

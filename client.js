@@ -81,6 +81,32 @@ window.__ModuleLoader__.load({
       'tab.profiles': '档案',
       'tab.skills': '技能与类别',
       'tab.settings': '设置',
+      'manager.title': '任务管理',
+      'manager.hint': '点任意一行即可进入该任务继续填写；删除任务不会删除已经生成的文件。',
+      'manager.search': '搜索任务、类别或档案',
+      'manager.allCategories': '全部类别',
+      'manager.sortUpdated': '按更新时间',
+      'manager.sortVersions': '按版本数',
+      'manager.sortMarks': '按待批改数',
+      'manager.sortName': '按名称',
+      'manager.colName': '任务',
+      'manager.colCategory': '类别',
+      'manager.colProfile': '档案',
+      'manager.colVersions': '版本',
+      'manager.colMarks': '待批改',
+      'manager.colStatus': '状态',
+      'manager.colUpdated': '更新时间',
+      'manager.open': '进入',
+      'manager.continue': '继续',
+      'manager.generated': '已有版本',
+      'manager.draft': '待填写',
+      'manager.running': '生成中',
+      'manager.noVersion': '还没有版本',
+      'manager.noMatch': '没有匹配的任务',
+      'manager.emptyBody': '创建任务后，这里会列出所有任务，方便你回头继续或清理。',
+      'manager.deleteTitle': '删除任务',
+      'manager.deleteBody': '删除任务「{name}」？任务与版本历史会从数据库移除，已生成的文件仍保留在本地磁盘。',
+      'manager.deleted': '任务已删除',
       'tasks.title': '填写任务',
       'tasks.subtitle': '从任务开始：选档案、加模板与要求、生成、批改、迭代',
       'tasks.create': '新建填写任务',
@@ -545,6 +571,32 @@ window.__ModuleLoader__.load({
       'tab.profiles': 'Profiles',
       'tab.skills': 'Skills & categories',
       'tab.settings': 'Settings',
+      'manager.title': 'Task management',
+      'manager.hint': 'Click any row to open that task and continue filling; deleting a task never deletes files already generated.',
+      'manager.search': 'Search task, category or profile',
+      'manager.allCategories': 'All categories',
+      'manager.sortUpdated': 'By last update',
+      'manager.sortVersions': 'By version count',
+      'manager.sortMarks': 'By open marks',
+      'manager.sortName': 'By name',
+      'manager.colName': 'Task',
+      'manager.colCategory': 'Category',
+      'manager.colProfile': 'Profile',
+      'manager.colVersions': 'Versions',
+      'manager.colMarks': 'Open marks',
+      'manager.colStatus': 'Status',
+      'manager.colUpdated': 'Updated',
+      'manager.open': 'Open',
+      'manager.continue': 'Resume',
+      'manager.generated': 'Has versions',
+      'manager.draft': 'Not filled yet',
+      'manager.running': 'Generating',
+      'manager.noVersion': 'No version yet',
+      'manager.noMatch': 'No matching task',
+      'manager.emptyBody': 'Once you create a task, every task is listed here so you can come back or clean up.',
+      'manager.deleteTitle': 'Delete task',
+      'manager.deleteBody': 'Delete task "{name}"? The task and its version history are removed from the database; files already generated stay on disk.',
+      'manager.deleted': 'Task deleted',
       'tasks.title': 'Filling tasks',
       'tasks.subtitle': 'Start from a task: pick a profile, add templates and requirements, generate, review, iterate',
       'tasks.create': 'New filling task',
@@ -1166,6 +1218,10 @@ window.__ModuleLoader__.load({
 .ff-branch-row{appearance:none;font:inherit;text-align:left;color:inherit;display:flex;flex-direction:column;gap:3px;border:var(--ff-border);background:var(--ff-surface);border-radius:9px;padding:9px 10px;cursor:pointer}
 .ff-branch-row:hover{background:var(--ff-surface-2)}
 .ff-branch-row.is-active{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-manager{margin-top:22px;padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1)}
+.ff-manager-row{cursor:pointer}
+.ff-manager-row:hover td{background:var(--ff-surface-2)}
+.ff-manager-row.is-selected td{background:var(--ff-tint-brand)}
 .ff-recognize{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
 .ff-recognize-list{display:flex;flex-direction:column;gap:6px}
 .ff-recognize-detail{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -1903,7 +1959,15 @@ window.__ModuleLoader__.load({
                   },
                 }) : null,
                 tab === 'skills' ? h(SkillsTab, { state, t, reload, notify }) : null,
-                tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null))),
+                tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null,
+                tab === 'tasks' ? h(TaskManager, {
+                  state,
+                  t,
+                  selectedTaskId,
+                  onSelectTask: selectTask,
+                  reload,
+                  notify,
+                }) : null))),
           h('div', {
             className: 'ff-splitter',
             role: 'separator',
@@ -1945,6 +2009,155 @@ window.__ModuleLoader__.load({
     }
 
     // ------------------------------------------------------------------ tasks
+
+    /**
+     * Task management: browse every task, open one to continue it, or delete it.
+     * Sits under the filling page so a long task detail never hides the list.
+     */
+    function TaskManager({ state, t, selectedTaskId, onSelectTask, reload, notify }) {
+      const [query, setQuery] = useState('')
+      const [categoryId, setCategoryId] = useState('')
+      const [sort, setSort] = useState('updated')
+      const [confirm, setConfirm] = useState(null)
+
+      const tasks = state.tasks ?? []
+      const categories = (state.categories ?? []).filter(category => tasks.some(task => task.categoryId === category.id))
+      const filtered = useMemo(() => {
+        const needle = query.trim().toLowerCase()
+        const rows = tasks.filter(task => {
+          if (categoryId !== '' && task.categoryId !== categoryId) return false
+          if (needle === '') return true
+          return [task.name, task.categoryName, task.profileName, task.summary]
+            .some(value => String(value ?? '').toLowerCase().includes(needle))
+        })
+        const sorted = [...rows]
+        if (sort === 'name') sorted.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-CN'))
+        else if (sort === 'versions') sorted.sort((a, b) => (b.nodeCount ?? 0) - (a.nodeCount ?? 0))
+        else if (sort === 'marks') sorted.sort((a, b) => (b.openMarks ?? 0) - (a.openMarks ?? 0))
+        else sorted.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+        return sorted
+      }, [tasks, query, categoryId, sort])
+
+      const open = (taskId) => {
+        onSelectTask(taskId)
+        // The filling page sits above the manager, so bring it back into view.
+        const scroller = document.querySelector('.ff-content')
+        if (scroller !== null && typeof scroller.scrollTo === 'function') {
+          scroller.scrollTo({ top: 0, behavior: 'smooth' })
+        } else if (typeof window.scrollTo === 'function') {
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+      }
+
+      const remove = (task) => {
+        setConfirm({
+          title: t('manager.deleteTitle'),
+          body: fill(t('manager.deleteBody'), { name: task.name }),
+          danger: true,
+          onConfirm: async () => {
+            try {
+              await callAction('task.delete', { taskId: task.id })
+              setConfirm(null)
+              notify(t('manager.deleted'))
+              const remaining = tasks.filter(item => item.id !== task.id)
+              await onSelectTask(task.id === selectedTaskId ? (remaining[0]?.id ?? null) : selectedTaskId)
+            } catch (failure) {
+              notify(String(failure?.message ?? failure), 'error')
+            }
+          },
+        })
+      }
+
+      const statusBadge = (task) => {
+        if (task.lastJob?.status === 'running') return h(Badge, { tone: 'warn' }, t('manager.running'))
+        if (task.lastJob?.status === 'error') return h(Badge, { tone: 'error' }, t('tasks.lastFailed'))
+        if ((task.nodeCount ?? 0) > 0) return h(Badge, { tone: 'success' }, t('manager.generated'))
+        return h(Badge, { tone: 'idle' }, t('manager.draft'))
+      }
+
+      return h('section', { className: 'ff-manager' },
+        h('div', { className: 'ff-section-head' },
+          h('h2', null, t('manager.title'), h('span', { className: 'ff-badge ff-badge-idle', style: { marginLeft: 8 } }, tasks.length)),
+          h('div', { className: 'ff-row' },
+            h('div', { style: { position: 'relative' } },
+              h('input', {
+                className: 'ff-input',
+                value: query,
+                onChange: event => setQuery(event.target.value),
+                placeholder: t('manager.search'),
+                style: { paddingLeft: 30, width: 220 },
+              }),
+              h('span', { style: { position: 'absolute', left: 9, top: 9, color: 'var(--dsw-alias-label-secondary)' } }, h(Icon, { name: 'search', size: 14 }))),
+            h('select', { className: 'ff-select', style: { width: 160 }, value: categoryId, onChange: event => setCategoryId(event.target.value) },
+              h('option', { value: '' }, t('manager.allCategories')),
+              categories.map(category => h('option', { key: category.id, value: category.id }, category.name))),
+            h('select', { className: 'ff-select', style: { width: 150 }, value: sort, onChange: event => setSort(event.target.value) },
+              h('option', { value: 'updated' }, t('manager.sortUpdated')),
+              h('option', { value: 'versions' }, t('manager.sortVersions')),
+              h('option', { value: 'marks' }, t('manager.sortMarks')),
+              h('option', { value: 'name' }, t('manager.sortName'))))),
+        h('div', { className: 'ff-hint', style: { marginBottom: 8 } }, t('manager.hint')),
+        tasks.length === 0
+          ? h('div', { className: 'ff-empty', style: { padding: '20px 16px' } },
+            h('strong', null, t('tasks.emptyTitle')),
+            h('div', { className: 'ff-hint' }, t('manager.emptyBody')))
+          : h('div', { className: 'ff-card', style: { padding: 0, overflow: 'hidden' } },
+            h('table', { className: 'ff-table' },
+              h('thead', null,
+                h('tr', null,
+                  h('th', null, t('manager.colName')),
+                  h('th', null, t('manager.colCategory')),
+                  h('th', null, t('manager.colProfile')),
+                  h('th', null, t('manager.colVersions')),
+                  h('th', null, t('manager.colMarks')),
+                  h('th', null, t('manager.colStatus')),
+                  h('th', null, t('manager.colUpdated')),
+                  h('th', null, ''))),
+              h('tbody', null,
+                filtered.map(task => h('tr', {
+                  key: task.id,
+                  className: `ff-manager-row${task.id === selectedTaskId ? ' is-selected' : ''}`,
+                  onClick: () => open(task.id),
+                },
+                h('td', null,
+                  h('div', { style: { fontWeight: 600 } }, task.name),
+                  task.summary ? h('div', { className: 'ff-small ff-muted' }, clampSummary(task.summary)) : null),
+                h('td', null, h('span', { className: 'ff-badge ff-badge-idle' }, task.categoryName)),
+                h('td', null, task.profileName || t('app.none')),
+                h('td', null, (task.nodeCount ?? 0) === 0
+                  ? t('manager.noVersion')
+                  : `v${task.sequence ?? task.nodeCount} · ${fill(t('pane.nodes'), { n: task.nodeCount })}`),
+                h('td', null, (task.openMarks ?? 0) > 0
+                  ? h(Badge, { tone: 'warn' }, String(task.openMarks))
+                  : h('span', { className: 'ff-small ff-muted' }, '—')),
+                h('td', null, statusBadge(task)),
+                h('td', { className: 'ff-small ff-muted' }, formatTime(task.updatedAt)),
+                h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
+                  h(Button, {
+                    variant: task.id === selectedTaskId ? 'soft' : 'ghost',
+                    size: 'sm',
+                    icon: 'arrowRight',
+                    onClick: (event) => { event.stopPropagation(); open(task.id) },
+                  }, task.id === selectedTaskId ? t('manager.continue') : t('manager.open')),
+                  h(Button, {
+                    variant: 'ghost',
+                    size: 'sm',
+                    icon: 'trash',
+                    title: t('manager.deleteTitle'),
+                    'aria-label': t('manager.deleteTitle'),
+                    onClick: (event) => { event.stopPropagation(); remove(task) },
+                  }))))))),
+        filtered.length === 0 && tasks.length > 0
+          ? h('div', { className: 'ff-hint', style: { padding: '10px 2px' } }, t('manager.noMatch'))
+          : null,
+        confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: false, onClose: () => setConfirm(null) }) : null)
+    }
+
+    /** One-line version summary for the manager table. */
+    function clampSummary(summary) {
+      const text = String(summary ?? '').replace(/\s+/g, ' ').trim()
+      return text.length > 60 ? `${text.slice(0, 60)}…` : text
+    }
 
     function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, taskSeed, onClearTaskSeed, onSelectMark, selectedMarkId }) {
       const [creating, setCreating] = useState(false)
