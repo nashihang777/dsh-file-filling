@@ -76,7 +76,12 @@ const React = {
   useState(initial) {
     const scope = current
     const index = scope.cursor++
-    if (index >= scope.values.length) scope.values[index] = typeof initial === 'function' ? initial() : initial
+    if (index >= scope.values.length) {
+      const plan = scope.plan
+      scope.values[index] = plan !== undefined && index < plan.length
+        ? plan[index]
+        : (typeof initial === 'function' ? initial() : initial)
+    }
     return [scope.values[index], () => {}]
   },
   useRef(initial) {
@@ -174,6 +179,29 @@ const ctx = {
 plugin.apply(ctx)
 const t = (key) => (dictionary.zh && Object.prototype.hasOwnProperty.call(dictionary.zh, key) ? dictionary.zh[key] : key)
 
+// ------------------------------------------------------------------- plans
+// App's hook slots, in call order. Seeding them renders the real shell instead of
+// the loading skeleton, so every tab body is exercised.
+const plans = {
+  App: [
+    stateWithMark,   // state
+    false,           // loading
+    '',              // error
+    'tasks',         // tab
+    task.taskId,     // selectedTaskId
+    null,            // toast
+    null,            // profileEditor
+    null,            // liveJob
+    null,            // taskSeed
+    false,           // showPrivacy
+    42,              // paneRatio
+    recognition.recognitionId, // recognitionId
+    recognitionDetail,         // recognition
+    null,            // liveRecJob
+    null,            // selectedMarkId
+  ],
+}
+
 // ------------------------------------------------------------------- renderer
 function render(node, depth = 0) {
   if (depth > 80 || node === null || node === undefined || typeof node === 'boolean') return
@@ -192,6 +220,7 @@ function render(node, depth = 0) {
     return
   }
   const restore = pushScope()
+  if (plans[type.name] !== undefined) current.plan = plans[type.name]
   let output
   try { output = type(props) } catch (error) { errors.push({ name: type.name || 'anonymous', error }) } finally { restore() }
   if (output !== undefined) render(output, depth + 1)
@@ -220,7 +249,8 @@ function check(name, props, expectation) {
 const noop = () => {}
 const tree = taskWithMark.tree
 
-check('Panel', { t })
+check('App', { t, uiWorkspace: undefined }, '2026 年 11 月月报')
+check('App', { t, uiWorkspace: undefined }, t('tab.recognize'))
 check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.title'))
 check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.localModelTitle'))
 check('ProfileEditorModal', { profile: state.profiles[0], t, onClose: noop, onSaved: noop })
@@ -280,6 +310,34 @@ check('BranchMenu', {
 check('RenderPane', {
   t,
   tab: 'recognize',
+  task: null,
+  recognition: null,
+  recognitionId: null,
+  selectedMarkId: null,
+  onSelectMark: noop,
+  onAddMark: async () => ({ ok: true }),
+  onCheckout: async () => {},
+  onRetryConvert: noop,
+  onSelectAttempt: noop,
+  notify: noop,
+}, t('pane.empty'))
+check('RenderPane', {
+  t,
+  tab: 'recognize',
+  task: null,
+  recognition: recognitionDetail,
+  recognitionId: recognition.recognitionId,
+  selectedMarkId: null,
+  onSelectMark: noop,
+  onAddMark: async () => ({ ok: true }),
+  onCheckout: async () => {},
+  onRetryConvert: noop,
+  onSelectAttempt: noop,
+  notify: noop,
+}, '扫描模板')
+check('RenderPane', {
+  t,
+  tab: 'tasks',
   task: null,
   recognition: null,
   recognitionId: null,

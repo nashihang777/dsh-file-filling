@@ -1498,7 +1498,7 @@ window.__ModuleLoader__.load({
 
     // --------------------------------------------------------------- app shell
 
-        function App({ t, uiWorkspace }) {
+    function App({ t, uiWorkspace }) {
       const [state, setState] = useState(null)
       const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
@@ -1525,6 +1525,8 @@ window.__ModuleLoader__.load({
       }, [])
 
       useEffect(() => () => { if (toastTimer.current !== null) clearTimeout(toastTimer.current) }, [])
+
+      const openProfileEditor = useCallback((profile) => setProfileEditor({ profile }), [])
 
       const load = useCallback(async (taskId) => {
         try {
@@ -1875,7 +1877,7 @@ window.__ModuleLoader__.load({
 
     // ------------------------------------------------------------------ tasks
 
-        function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, taskSeed, onClearTaskSeed, onSelectMark, selectedMarkId }) {
+    function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, taskSeed, onClearTaskSeed, onSelectMark, selectedMarkId }) {
       const [creating, setCreating] = useState(false)
       const [query, setQuery] = useState('')
       useEffect(() => {
@@ -2227,7 +2229,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-        function TaskDetail({ state, task, t, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, onSelectMark, selectedMarkId }) {
+    function TaskDetail({ state, task, t, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, onSelectMark, selectedMarkId }) {
       const [intent, setIntent] = useState(task.intent ?? { text: '', principles: '', notes: '' })
       const [formats, setFormats] = useState(task.formats ?? [])
       const [busy, setBusy] = useState('')
@@ -2749,7 +2751,7 @@ window.__ModuleLoader__.load({
       h('div', { className: 'ff-hint' }, t('review.pdfHint')))
     }
 
-        function offsetInBlock(root, node, offset) {
+    function offsetInBlock(root, node, offset) {
       let total = 0
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       let current = walker.nextNode()
@@ -3917,16 +3919,18 @@ window.__ModuleLoader__.load({
           }
         }
       } else if (tab === 'recognize' && recognition !== null && recognition !== undefined) {
-        title = recognition.name
-        const attempts = recognition.attempts ?? []
-        const selected = attempts.find(attempt => attempt.id === recognition.selectedAttemptId) ?? attempts[attempts.length - 1] ?? null
+        // The host returns { ok, recognition, job }; accept either shape.
+        const record = recognition.recognition ?? recognition
+        title = record.name
+        const attempts = record.attempts ?? []
+        const selected = attempts.find(attempt => attempt.id === record.selectedAttemptId) ?? attempts[attempts.length - 1] ?? null
         subtitle = selected === null ? t('recognize.noAttempt') : `${selected.summary} · ${formatTime(selected.at)}`
         timeline = attempts.length === 0 ? null : h('div', { className: 'ff-timeline' },
           attempts.map((attempt, index) => h('div', { key: attempt.id, className: 'ff-tl-item' },
             index === 0 ? null : h('span', { className: 'ff-tl-seg', 'aria-hidden': true }),
             h('button', {
               type: 'button',
-              className: `ff-tl-dot${attempt.id === recognition.selectedAttemptId ? ' is-current' : ''}`,
+              className: `ff-tl-dot${attempt.id === record.selectedAttemptId ? ' is-current' : ''}`,
               onClick: () => onSelectAttempt(attempt.id),
               title: attempt.summary,
             }, h('span', { className: 'ff-tl-seq' }, `#${index + 1}`)))))
