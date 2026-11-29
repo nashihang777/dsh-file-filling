@@ -392,7 +392,42 @@ check('RecognizeTab', { state: stateWithMark, t, selectedId: recognition.recogni
 check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.title'))
 check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, '月报')
 check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.deleteTitle'))
+check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.selectAll'))
+check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.archive'))
+check('TaskManager', {
+  state: { ...stateWithMark, tasks: stateWithMark.tasks.map(item => ({ ...item, archived: true })) },
+  t,
+  selectedTaskId: task.taskId,
+  onSelectTask: async () => {},
+  reload: noop,
+  notify: noop,
+}, t('manager.showArchived').split('{')[0])
+check('TaskManager', {
+  state: { ...stateWithMark, tasks: stateWithMark.tasks.map(item => ({ ...item, archived: true })) },
+  t,
+  selectedTaskId: task.taskId,
+  onSelectTask: async () => {},
+  reload: noop,
+  notify: noop,
+}, t('manager.archivedHidden').split('{')[0])
 check('TaskManager', { state: { ...stateWithMark, tasks: [] }, t, selectedTaskId: null, onSelectTask: async () => {}, reload: noop, notify: noop }, t('tasks.emptyTitle'))
+// An archived task must leave the rail, while the one being worked on stays.
+check('TasksTab', {
+  state: { ...stateWithMark, tasks: stateWithMark.tasks.map(item => ({ ...item, archived: item.id !== task.taskId })) },
+  t,
+  selectedTaskId: task.taskId,
+  onSelectTask: noop,
+  reload: noop,
+  notify: noop,
+  openProfileEditor: noop,
+  goProfiles: noop,
+  uiWorkspace: undefined,
+  liveJob: null,
+  taskSeed: null,
+  onClearTaskSeed: noop,
+  onSelectMark: noop,
+  selectedMarkId: null,
+}, task.name)
 check('TasksTab', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: noop, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, taskSeed: null, onClearTaskSeed: noop, onSelectMark: noop, selectedMarkId: null })
 check('TaskDetail', { state: stateWithMark, task: taskWithMark, t, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, onSelectMark: noop, selectedMarkId: null }, '月报')
 check('ProfilesTab', { state, t, reload: noop, notify: noop, uiWorkspace: undefined, openProfileEditor: noop, onCreateTask: noop }, t('profile.importAction'))

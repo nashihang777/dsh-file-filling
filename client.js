@@ -81,6 +81,23 @@ window.__ModuleLoader__.load({
       'tab.profiles': '档案',
       'tab.skills': '技能与类别',
       'tab.settings': '设置',
+      'manager.selectAll': '全选',
+      'manager.selectOne': '选择任务「{name}」',
+      'manager.selectHint': '勾选左侧方框可批量处理',
+      'manager.selectedN': '已选 {n} 个',
+      'manager.archive': '归档',
+      'manager.unarchive': '取消归档',
+      'manager.deleteSelected': '删除所选',
+      'manager.deleteNTitle': '删除 {n} 个任务',
+      'manager.deleteBatchHint': '删除后任务与版本历史会从数据库移除，已生成的文件仍保留在本地磁盘。',
+      'manager.deleteBatchConfirm': '确认删除',
+      'manager.deletedN': '已删除 {n} 个任务',
+      'manager.archivedN': '已归档 {n} 个任务',
+      'manager.unarchivedN': '已取消归档 {n} 个任务',
+      'manager.partial': '已处理 {n} 个，{failed} 个失败',
+      'manager.showArchived': '显示已归档（{n}）',
+      'manager.archivedTag': '已归档',
+      'manager.archivedHidden': '还有 {n} 个已归档的任务，勾选上面的「显示已归档」即可看到。',
       'manager.title': '任务管理',
       'manager.hint': '点任意一行即可进入该任务继续填写；删除任务不会删除已经生成的文件。',
       'manager.search': '搜索任务、类别或档案',
@@ -571,6 +588,23 @@ window.__ModuleLoader__.load({
       'tab.profiles': 'Profiles',
       'tab.skills': 'Skills & categories',
       'tab.settings': 'Settings',
+      'manager.selectAll': 'Select all',
+      'manager.selectOne': 'Select task "{name}"',
+      'manager.selectHint': 'Tick the boxes on the left to act on several tasks',
+      'manager.selectedN': '{n} selected',
+      'manager.archive': 'Archive',
+      'manager.unarchive': 'Restore',
+      'manager.deleteSelected': 'Delete selected',
+      'manager.deleteNTitle': 'Delete {n} tasks',
+      'manager.deleteBatchHint': 'Deleting removes the tasks and their version history from the database; files already generated stay on disk.',
+      'manager.deleteBatchConfirm': 'Delete',
+      'manager.deletedN': 'Deleted {n} tasks',
+      'manager.archivedN': 'Archived {n} tasks',
+      'manager.unarchivedN': 'Restored {n} tasks',
+      'manager.partial': '{n} done, {failed} failed',
+      'manager.showArchived': 'Show archived ({n})',
+      'manager.archivedTag': 'Archived',
+      'manager.archivedHidden': '{n} archived task(s) are hidden; tick "Show archived" above to see them.',
       'manager.title': 'Task management',
       'manager.hint': 'Click any row to open that task and continue filling; deleting a task never deletes files already generated.',
       'manager.search': 'Search task, category or profile',
@@ -1218,6 +1252,10 @@ window.__ModuleLoader__.load({
 .ff-branch-row{appearance:none;font:inherit;text-align:left;color:inherit;display:flex;flex-direction:column;gap:3px;border:var(--ff-border);background:var(--ff-surface);border-radius:9px;padding:9px 10px;cursor:pointer}
 .ff-branch-row:hover{background:var(--ff-surface-2)}
 .ff-branch-row.is-active{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-manager-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border:var(--ff-border);border-radius:8px;background:var(--ff-surface-2)}
+.ff-manager-row.is-checked td{background:var(--ff-tint-brand)}
+.ff-manager-row.is-archived td{opacity:.72}
+.ff-manager-row.is-archived .ff-manager-row:hover td{opacity:1}
 .ff-manager{margin-top:22px;padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1)}
 .ff-manager-row{cursor:pointer}
 .ff-manager-row:hover td{background:var(--ff-surface-2)}
@@ -2014,17 +2052,28 @@ window.__ModuleLoader__.load({
      * Task management: browse every task, open one to continue it, or delete it.
      * Sits under the filling page so a long task detail never hides the list.
      */
+        /**
+     * Task management: browse every task, open one to continue it, archive a
+     * batch, or delete a batch. Sits under the filling page so a long task
+     * detail never hides the list.
+     */
     function TaskManager({ state, t, selectedTaskId, onSelectTask, reload, notify }) {
       const [query, setQuery] = useState('')
       const [categoryId, setCategoryId] = useState('')
       const [sort, setSort] = useState('updated')
+      const [showArchived, setShowArchived] = useState(false)
+      const [selected, setSelected] = useState(() => new Set())
       const [confirm, setConfirm] = useState(null)
+      const [busy, setBusy] = useState('')
 
       const tasks = state.tasks ?? []
       const categories = (state.categories ?? []).filter(category => tasks.some(task => task.categoryId === category.id))
+      const archivedCount = tasks.filter(task => task.archived === true).length
+
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
         const rows = tasks.filter(task => {
+          if (showArchived === false && task.archived === true) return false
           if (categoryId !== '' && task.categoryId !== categoryId) return false
           if (needle === '') return true
           return [task.name, task.categoryName, task.profileName, task.summary]
@@ -2036,7 +2085,31 @@ window.__ModuleLoader__.load({
         else if (sort === 'marks') sorted.sort((a, b) => (b.openMarks ?? 0) - (a.openMarks ?? 0))
         else sorted.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
         return sorted
-      }, [tasks, query, categoryId, sort])
+      }, [tasks, query, categoryId, sort, showArchived])
+
+      // A selection must never outlive the rows it pointed at.
+      useEffect(() => {
+        const visible = new Set(filtered.map(task => task.id))
+        setSelected(previous => {
+          const next = new Set([...previous].filter(id => visible.has(id)))
+          if (next.size === previous.size) return previous
+          return next
+        })
+      }, [filtered])
+
+      const selectedIds = [...selected]
+      const allVisibleSelected = filtered.length > 0 && filtered.every(task => selected.has(task.id))
+      const toggleOne = (taskId) => {
+        setSelected(previous => {
+          const next = new Set(previous)
+          if (next.has(taskId)) next.delete(taskId)
+          else next.add(taskId)
+          return next
+        })
+      }
+      const toggleAll = () => {
+        setSelected(allVisibleSelected ? new Set() : new Set(filtered.map(task => task.id)))
+      }
 
       const open = (taskId) => {
         onSelectTask(taskId)
@@ -2049,20 +2122,52 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const remove = (task) => {
+      const afterRemoval = async (removedIds) => {
+        setSelected(new Set())
+        if (removedIds.includes(selectedTaskId)) {
+          const remaining = tasks.filter(task => !removedIds.includes(task.id) && task.archived !== true)
+          await onSelectTask(remaining[0]?.id ?? null)
+        } else {
+          await reload()
+        }
+      }
+
+      const setArchived = async (ids, archived) => {
+        setBusy(archived ? 'archive' : 'unarchive')
+        try {
+          const result = await callAction(archived ? 'task.archive' : 'task.unarchive', { taskIds: ids })
+          const done = (result.updated ?? []).length
+          const failed = result.failed ?? []
+          if (failed.length === 0) notify(fill(archived ? t('manager.archivedN') : t('manager.unarchivedN'), { n: done }))
+          else notify(fill(t('manager.partial'), { n: done, failed: failed.length }) + `：${failed.map(item => item.error).join('；')}`, 'error')
+          await afterRemoval(archived ? ids : [])
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const removeMany = (ids) => {
+        const names = tasks.filter(task => ids.includes(task.id)).map(task => task.name)
         setConfirm({
-          title: t('manager.deleteTitle'),
-          body: fill(t('manager.deleteBody'), { name: task.name }),
+          title: fill(t('manager.deleteNTitle'), { n: ids.length }),
+          body: `${fill(t('manager.deleteBody'), { name: names.slice(0, 3).join('、') + (names.length > 3 ? ' 等' : '') })}\n\n${t('manager.deleteBatchHint')}`,
           danger: true,
           onConfirm: async () => {
+            setBusy('delete')
             try {
-              await callAction('task.delete', { taskId: task.id })
+              const result = await callAction('task.deleteMany', { taskIds: ids })
+              const done = (result.deleted ?? []).map(item => item.id)
+              const failed = result.failed ?? []
               setConfirm(null)
-              notify(t('manager.deleted'))
-              const remaining = tasks.filter(item => item.id !== task.id)
-              await onSelectTask(task.id === selectedTaskId ? (remaining[0]?.id ?? null) : selectedTaskId)
+              if (failed.length === 0) notify(fill(t('manager.deletedN'), { n: done.length }))
+              else notify(fill(t('manager.partial'), { n: done.length, failed: failed.length }) + `：${failed.map(item => item.error).join('；')}`, 'error')
+              await afterRemoval(done)
             } catch (failure) {
               notify(String(failure?.message ?? failure), 'error')
+            } finally {
+              setBusy('')
             }
           },
         })
@@ -2085,18 +2190,60 @@ window.__ModuleLoader__.load({
                 value: query,
                 onChange: event => setQuery(event.target.value),
                 placeholder: t('manager.search'),
-                style: { paddingLeft: 30, width: 220 },
+                style: { paddingLeft: 30, width: 210 },
               }),
               h('span', { style: { position: 'absolute', left: 9, top: 9, color: 'var(--dsw-alias-label-secondary)' } }, h(Icon, { name: 'search', size: 14 }))),
-            h('select', { className: 'ff-select', style: { width: 160 }, value: categoryId, onChange: event => setCategoryId(event.target.value) },
+            h('select', { className: 'ff-select', style: { width: 150 }, value: categoryId, onChange: event => setCategoryId(event.target.value) },
               h('option', { value: '' }, t('manager.allCategories')),
               categories.map(category => h('option', { key: category.id, value: category.id }, category.name))),
-            h('select', { className: 'ff-select', style: { width: 150 }, value: sort, onChange: event => setSort(event.target.value) },
+            h('select', { className: 'ff-select', style: { width: 145 }, value: sort, onChange: event => setSort(event.target.value) },
               h('option', { value: 'updated' }, t('manager.sortUpdated')),
               h('option', { value: 'versions' }, t('manager.sortVersions')),
               h('option', { value: 'marks' }, t('manager.sortMarks')),
               h('option', { value: 'name' }, t('manager.sortName'))))),
         h('div', { className: 'ff-hint', style: { marginBottom: 8 } }, t('manager.hint')),
+        h('div', { className: 'ff-manager-bar' },
+          h('label', { className: 'ff-check' },
+            h('input', {
+              type: 'checkbox',
+              checked: allVisibleSelected,
+              disabled: filtered.length === 0,
+              onChange: toggleAll,
+              'aria-label': t('manager.selectAll'),
+            }),
+            t('manager.selectAll')),
+          archivedCount > 0
+            ? h('label', { className: 'ff-check' },
+              h('input', { type: 'checkbox', checked: showArchived, onChange: () => setShowArchived(value => !value) }),
+              fill(t('manager.showArchived'), { n: archivedCount }))
+            : null,
+          h('span', { className: 'ff-spacer' }),
+          selectedIds.length > 0
+            ? h('span', { className: 'ff-badge ff-badge-brand' }, fill(t('manager.selectedN'), { n: selectedIds.length }))
+            : h('span', { className: 'ff-small ff-muted' }, t('manager.selectHint')),
+          h(Button, {
+            variant: 'soft',
+            size: 'sm',
+            icon: 'folder',
+            disabled: selectedIds.length === 0 || busy !== '',
+            onClick: () => setArchived(selectedIds, true),
+          }, busy === 'archive' ? h(Spinner) : null, t('manager.archive')),
+          showArchived
+            ? h(Button, {
+              variant: 'ghost',
+              size: 'sm',
+              icon: 'refresh',
+              disabled: selectedIds.length === 0 || busy !== '',
+              onClick: () => setArchived(selectedIds, false),
+            }, busy === 'unarchive' ? h(Spinner) : null, t('manager.unarchive'))
+            : null,
+          h(Button, {
+            variant: 'danger',
+            size: 'sm',
+            icon: 'trash',
+            disabled: selectedIds.length === 0 || busy !== '',
+            onClick: () => removeMany(selectedIds),
+          }, busy === 'delete' ? h(Spinner) : null, t('manager.deleteSelected'))),
         tasks.length === 0
           ? h('div', { className: 'ff-empty', style: { padding: '20px 16px' } },
             h('strong', null, t('tasks.emptyTitle')),
@@ -2105,6 +2252,7 @@ window.__ModuleLoader__.load({
             h('table', { className: 'ff-table' },
               h('thead', null,
                 h('tr', null,
+                  h('th', { style: { width: 34 } }),
                   h('th', null, t('manager.colName')),
                   h('th', null, t('manager.colCategory')),
                   h('th', null, t('manager.colProfile')),
@@ -2116,11 +2264,20 @@ window.__ModuleLoader__.load({
               h('tbody', null,
                 filtered.map(task => h('tr', {
                   key: task.id,
-                  className: `ff-manager-row${task.id === selectedTaskId ? ' is-selected' : ''}`,
+                  className: `ff-manager-row${task.id === selectedTaskId ? ' is-selected' : ''}${task.archived === true ? ' is-archived' : ''}${selected.has(task.id) ? ' is-checked' : ''}`,
                   onClick: () => open(task.id),
                 },
+                h('td', { onClick: (event) => event.stopPropagation() },
+                  h('input', {
+                    type: 'checkbox',
+                    checked: selected.has(task.id),
+                    onChange: () => toggleOne(task.id),
+                    'aria-label': fill(t('manager.selectOne'), { name: task.name }),
+                  })),
                 h('td', null,
-                  h('div', { style: { fontWeight: 600 } }, task.name),
+                  h('div', { style: { fontWeight: 600 } },
+                    task.name,
+                    task.archived === true ? h('span', { className: 'ff-badge ff-badge-idle', style: { marginLeft: 6 } }, t('manager.archivedTag')) : null),
                   task.summary ? h('div', { className: 'ff-small ff-muted' }, clampSummary(task.summary)) : null),
                 h('td', null, h('span', { className: 'ff-badge ff-badge-idle' }, task.categoryName)),
                 h('td', null, task.profileName || t('app.none')),
@@ -2132,25 +2289,46 @@ window.__ModuleLoader__.load({
                   : h('span', { className: 'ff-small ff-muted' }, '—')),
                 h('td', null, statusBadge(task)),
                 h('td', { className: 'ff-small ff-muted' }, formatTime(task.updatedAt)),
-                h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' } },
+                h('td', { style: { textAlign: 'right', whiteSpace: 'nowrap' }, onClick: (event) => event.stopPropagation() },
                   h(Button, {
                     variant: task.id === selectedTaskId ? 'soft' : 'ghost',
                     size: 'sm',
                     icon: 'arrowRight',
-                    onClick: (event) => { event.stopPropagation(); open(task.id) },
+                    onClick: () => open(task.id),
                   }, task.id === selectedTaskId ? t('manager.continue') : t('manager.open')),
+                  task.archived === true
+                    ? h(Button, {
+                      variant: 'ghost',
+                      size: 'sm',
+                      icon: 'refresh',
+                      disabled: busy !== '',
+                      onClick: () => setArchived([task.id], false),
+                    }, t('manager.unarchive'))
+                    : h(Button, {
+                      variant: 'ghost',
+                      size: 'sm',
+                      icon: 'folder',
+                      disabled: busy !== '',
+                      'aria-label': t('manager.archive'),
+                      title: t('manager.archive'),
+                      onClick: () => setArchived([task.id], true),
+                    }),
                   h(Button, {
                     variant: 'ghost',
                     size: 'sm',
                     icon: 'trash',
                     title: t('manager.deleteTitle'),
                     'aria-label': t('manager.deleteTitle'),
-                    onClick: (event) => { event.stopPropagation(); remove(task) },
+                    onClick: () => removeMany([task.id]),
                   }))))))),
         filtered.length === 0 && tasks.length > 0
-          ? h('div', { className: 'ff-hint', style: { padding: '10px 2px' } }, t('manager.noMatch'))
+          ? h('div', { className: 'ff-hint', style: { padding: '10px 2px' } },
+            t('manager.noMatch'),
+            archivedCount > 0 && showArchived === false
+              ? h('div', { style: { marginTop: 4 } }, fill(t('manager.archivedHidden'), { n: archivedCount }))
+              : null)
           : null,
-        confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: false, onClose: () => setConfirm(null) }) : null)
+        confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: busy === 'delete', onClose: () => setConfirm(null) }) : null)
     }
 
     /** One-line version summary for the manager table. */
@@ -2166,11 +2344,16 @@ window.__ModuleLoader__.load({
         if (taskSeed !== null && taskSeed !== undefined) setCreating(true)
       }, [taskSeed?.nonce])
       const tasks = state.tasks ?? []
+      // Archived tasks leave the rail; the one being worked on stays visible.
+      const visibleTasks = useMemo(
+        () => tasks.filter(task => task.archived !== true || task.id === selectedTaskId),
+        [tasks, selectedTaskId],
+      )
       const filtered = useMemo(() => {
         const needle = query.trim().toLowerCase()
-        if (needle === '') return tasks
-        return tasks.filter(task => [task.name, task.categoryName, task.profileName].some(value => String(value ?? '').toLowerCase().includes(needle)))
-      }, [tasks, query])
+        if (needle === '') return visibleTasks
+        return visibleTasks.filter(task => [task.name, task.categoryName, task.profileName].some(value => String(value ?? '').toLowerCase().includes(needle)))
+      }, [visibleTasks, query])
       const selected = state.task?.id === selectedTaskId ? state.task : null
 
       return h('div', { className: 'ff-task-layout' },
@@ -2187,8 +2370,8 @@ window.__ModuleLoader__.load({
               h('span', { style: { position: 'absolute', left: 9, top: 9, color: 'var(--dsw-alias-label-secondary)' } }, h(Icon, { name: 'search', size: 14 }))),
             h(Button, { variant: 'primary', size: 'sm', icon: 'plus', onClick: () => setCreating(true) }, t('tasks.create'))),
           filtered.length === 0 ? h('div', { className: 'ff-empty', style: { padding: '18px 12px' } },
-            h('strong', null, tasks.length === 0 ? t('tasks.emptyTitle') : t('tasks.noMatch')),
-            tasks.length === 0 ? h('div', { className: 'ff-hint' }, t('tasks.emptyBody')) : null) : null,
+            h('strong', null, visibleTasks.length === 0 ? t('tasks.emptyTitle') : t('tasks.noMatch')),
+            visibleTasks.length === 0 ? h('div', { className: 'ff-hint' }, t('tasks.emptyBody')) : null) : null,
           filtered.map(task => h('button', {
             key: task.id,
             type: 'button',

@@ -250,6 +250,9 @@ function actionHandler(service) {
       case 'task.create': return service.createTask(payload)
       case 'task.update': return service.updateTask(payload.taskId, payload)
       case 'task.delete': return service.deleteTask(payload.taskId)
+      case 'task.archive': return service.archiveTasks(payload.taskIds, true)
+      case 'task.unarchive': return service.archiveTasks(payload.taskIds, false)
+      case 'task.deleteMany': return service.deleteTasks(payload.taskIds)
       case 'task.template.add': return service.addTaskTemplate(payload.taskId, payload)
       case 'task.template.remove': return service.removeTaskTemplate(payload.taskId, payload.templateRefId)
       case 'task.template.primary': return service.setPrimaryTemplate(payload.taskId, payload.templateRefId)
@@ -379,7 +382,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.5.0', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.6.0', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {
