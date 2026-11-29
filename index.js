@@ -135,7 +135,7 @@ function toolDefinition(service) {
     name: 'file_filling',
     description: [
       'Work with the local file-filling workbench: list profiles, task categories and filling tasks; read one task brief (profile, category skill, the template the user pointed at, parsed requirements/references, previous review marks, output directory); create a task; ask the workbench model to generate a version; or register files you produced yourself as a new version.',
-      'Typical main-agent flow: file_filling { action: "get_task", taskId } → write the document with your own file tools into the returned outputDir → file_filling { action: "submit_version", taskId, files: [absolute paths], summary, changes }. Old versions are never deleted; every version and review mark is stored in the local database.',
+      'Typical main-agent flow: file_filling { action: "get_task", taskId } → rewrite the working file it returns in place (or write a new file and pass its path) → file_filling { action: "submit_edit", taskId, files: [absolute paths], summary, changes }. The plugin keeps every version on a timeline and never deletes one; editing from an older version forks the timeline.',
       'Templates are not stored: a task keeps the absolute path the user chose and the plugin reads that file from its own location when it fills a version.',
       'Task, profile, skill and history data stay in the local DSH profile database. Filling and parsing run through the model route configured in DSH, so the relevant content (profile fields, template structure and text, parsed material, previous version text and review marks) is sent to that provider while the call runs.',
       'Category skills are registered as `file-filling-*`; load one with the skill tool when you need the full filling standards.',
@@ -145,7 +145,7 @@ function toolDefinition(service) {
       properties: {
         action: {
           type: 'string',
-          enum: ['overview', 'list_tasks', 'get_task', 'create_task', 'start_generation', 'job_status', 'submit_version', 'list_skills'],
+          enum: ['overview', 'list_tasks', 'get_task', 'create_task', 'start_generation', 'job_status', 'submit_edit', 'list_skills'],
           description: 'Operation to perform.',
         },
         taskId: { type: 'string', description: 'Filling task id.' },
@@ -218,16 +218,16 @@ function toolDefinition(service) {
         const job = result.job
         return { ...result, summary: `作业 ${job.status}：${job.stage}${job.error ? `（${job.error}）` : ''}` }
       }
-      if (action === 'submit_version') {
-        if (typeof args?.taskId !== 'string' || args.taskId === '') throw new Error('submit_version 需要 taskId')
-        const result = service.submitAgentVersion(args.taskId, {
+      if (action === 'submit_edit' || action === 'submit_version') {
+        if (typeof args?.taskId !== 'string' || args.taskId === '') throw new Error('submit_edit 需要 taskId')
+        const result = service.submitEdit(args.taskId, {
           files: args?.files,
           summary: args?.summary,
           changes: args?.changes,
         })
         return {
           ...result,
-          summary: `已登记 v${result.versionNumber}（${result.files.map(file => file.format).join('、')}）${result.warnings.length > 0 ? `；警告：${result.warnings.join('；')}` : ''}`,
+          summary: `已在时间轴上登记版本 ${result.sequence}（${result.files.map(file => file.format).join('、')}）${result.warnings.length > 0 ? `；警告：${result.warnings.join('；')}` : ''}`,
         }
       }
       throw new Error(`未知操作：${action}`)
@@ -256,8 +256,15 @@ function actionHandler(service) {
       case 'task.input.parse': return service.parseInput(payload.taskId, payload.inputId)
       case 'task.input.parseAll': return service.parseAllInputs(payload.taskId)
       case 'task.generate': return service.startGeneration(payload.taskId, payload)
-      case 'task.convert': return service.retryConversion(payload.taskId, payload.versionId)
-      case 'version.get': return service.versionDetail(payload.taskId, payload.versionId)
+      case 'task.convert': return service.retryConversion(payload.taskId, payload.nodeId)
+      case 'node.get': return service.nodeDetail(payload.taskId, payload.nodeId)
+      case 'node.checkout': return service.checkoutNode(payload.taskId, payload.nodeId)
+      case 'recognition.create': return service.createRecognition(payload)
+      case 'recognition.list': return { ok: true, recognitions: service.listRecognitions() }
+      case 'recognition.get': return service.recognitionDetail(payload.recognitionId)
+      case 'recognition.delete': return service.deleteRecognition(payload.recognitionId)
+      case 'recognition.run': return service.startRecognition(payload.recognitionId)
+      case 'recognition.select': return service.selectRecognitionAttempt(payload.recognitionId, payload.attemptId)
       case 'review.mark.add': return service.addMark(payload.taskId, payload)
       case 'review.mark.update': return service.updateMark(payload.taskId, payload.markId, payload)
       case 'review.mark.delete': return service.deleteMark(payload.taskId, payload.markId)
@@ -367,7 +374,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.2.2', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.3.0', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {

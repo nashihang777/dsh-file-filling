@@ -2,9 +2,9 @@
 
 [中文](README.md) · [GitHub](https://github.com/nashihang777/dsh-file-filling) · [Gitee](https://gitee.com/shijiehanghai/dsh-file-filling)
 
-A local-first filing workflow plugin for DeepSeek Harness: one icon in the left sidebar opens a dedicated main-column page that manages fill-in profiles, per-category skills, and filling tasks. It generates DOCX/DOC/PDF (XLSX/PDF for Excel templates), lets you select text in the in-page preview and mark problems, and turns those marks into new skill versions. Every version and file is kept forever.
+A local-first filing workflow plugin for DeepSeek Harness: one icon in the left sidebar opens a dedicated main-column page that manages fill-in profiles, per-category skills, template recognition and filling tasks. A **render column** on the right always shows the file the agent is editing; versions live on a **single timeline** that can fork from any past version.
 
-**Templates are never imported, copied or stored**: a task only remembers the absolute path you picked, and the plugin reads that file where it lives when it generates. Requirement and reference files work the same way, so the plugin folder holds generated outputs and nothing else of yours.
+**Templates are never imported as a library or modified**: a task remembers the absolute path you picked, copies it once into a task working file, and the agent always rewrites that working file in place instead of producing a new document. Your original template stays at the start of the timeline and the file you pointed at is never touched.
 
 ## What it does
 
@@ -12,10 +12,13 @@ A local-first filing workflow plugin for DeepSeek Harness: one icon in the left 
 - **Profiles**: background, role, organization, responsibilities, writing style and constraints. Keep several; they live only in the local database.
 - **Templates by path**: pick a `.docx` / `.xlsx` with the built-in file browser (or type a path); the plugin reads its structure and lists placeholders on the spot but copies nothing. Editing the template takes effect on the next generation; moving or deleting it marks the task and asks you to point at the file again.
 - **Agent parsing**: requirement and reference files are parsed into a summary, explicit requirements, usable facts and figures, formatting conventions, constraints and open risks. The analysis is stored; your original files stay where they are.
-- **Version generation**: the category skill drives the filling agent. Word templates with placeholders are filled per placeholder (formatting preserved), Excel templates are written cell by cell (styles, merges and formulas preserved), and documents without a template get a full structure. Default outputs are DOCX, DOC and PDF; Excel tasks produce XLSX and PDF. Old versions and files are never deleted.
+- **Render column (always on)**: the right column renders the current file; click any version on the timeline to switch to it, and drag the splitter to resize. While the agent works, it shows the very file being edited.
+- **One timeline, with forks**: every filling round rewrites the working file and snapshots the result as a new version (each version is written to disk and never deleted). Checking out an older version and editing there **forks** the timeline; fork points are highlighted, and clicking one lists its branches so you can switch. The visible timeline then shows only the selected branch — one timeline may contain several fork points.
+- **Template recognition**: separate from filling tasks. A photo, scan or badly laid out document is read by local OCR (Windows OCR, offline), then the agent rebuilds a usable `.docx` starting template. Edit it in another app or use it as-is; results render in the same right-hand column.
+- **Generation**: the category skill drives the agent. Word is filled placeholder by placeholder (formatting preserved), Excel cell by cell (styles, merges and formulas preserved). DOCX, DOC and PDF are attached by default (XLSX and PDF for Excel).
 - **Review**: select text in the preview, mark it as wrong fact, needs work, remove, formatting, table, image, missing or other, with a note. PDF can be opened for layout checking.
 - **Skill memory**: a skill-maintenance agent generalizes the marks into transferable rules and writes a new version of that category's skill; older versions can be restored. Categories are editable; built-in ones are General, Daily statistics and Task book writing.
-- **Iteration**: point at a different template, add requirements or references, or switch the profile, then generate again to get the next version.
+- **Iteration**: point at a different template, add requirements or references, or switch the profile, then generate again; the working file stays the same and history accumulates on the timeline.
 - **Change history**: profile edits, skill versions, task actions, version generation, review marks and skill applications are all recorded in the local database.
 
 ## Install

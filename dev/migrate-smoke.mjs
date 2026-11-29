@@ -69,7 +69,7 @@ function check(label, condition, detail = '') {
 const service = new FileFillingService({ dataDir: root, config: { autoRegisterSkills: false } })
 const db = service.db
 
-check('database upgraded to v2', db.version === 2, String(db.version))
+check('database upgraded to v3', db.version === 3, String(db.version))
 check('template library dropped', db.templates === undefined)
 check('template copies deleted', existsSync(join(root, 'templates')) === false)
 check('input copies deleted', existsSync(join(root, 'tasks', 'task_old', 'inputs')) === false)

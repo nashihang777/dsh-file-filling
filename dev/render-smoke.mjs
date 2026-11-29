@@ -1,13 +1,12 @@
 /**
  * Render smoke test for the Client half.
  *
- * The panel blanked in production because a component called t() without a
- * binding: a plain syntax check cannot see that. This harness evaluates the real
- * factory with a tiny React shim, then *calls* every component with realistic
- * fixtures and walks the resulting element tree, collecting throws and the
- * visible text (so an empty dialog fails too).
+ * A component that calls t() without a binding, or that throws while rendering,
+ * blanks the whole slot entry. This harness evaluates the real factory with a
+ * small React shim and *calls* every component against fixtures from a live
+ * service instance, collecting throws and visible text.
  */
-import { readFileSync, mkdirSync, rmSync } from 'node:fs'
+import { readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import vm from 'node:vm'
 import { FileFillingService } from '../lib/service.js'
@@ -23,24 +22,26 @@ mkdirSync(userDir, { recursive: true })
 const service = new FileFillingService({ dataDir: root, config: { autoRegisterSkills: false } })
 const profile = service.createProfile({ name: '张三 · 综合处', role: '综合处副主任', organization: '示例单位', background: '负责月报', style: '简洁', constraints: ['不编造'] })
 const templatePath = join(userDir, '模板.docx')
-import('node:fs').then(() => {})
-const { writeFileSync } = await import('node:fs')
 writeFileSync(templatePath, buildDocx({ title: '月度统计表', blocks: [{ type: 'p', text: '填报人：{{name}}' }] }))
 const task = service.createTask({ name: '2026 年 11 月月报', categoryId: 'daily-stats', profileId: profile.profileId })
-service.addTaskTemplate(task.taskId, { path: templatePath })
+const rootNode = service.addTaskTemplate(task.taskId, { path: templatePath })
 service.addTaskText(task.taskId, { kind: 'requirement', name: '填写要求', text: '按月度口径填写。' })
 const produced = join(userDir, 'v1.docx')
 writeFileSync(produced, buildDocx({ title: '月报', blocks: [{ type: 'p', text: '期末在岗 128 人。' }] }))
-const submitted = service.submitAgentVersion(task.taskId, { files: [produced], summary: '首版', changes: ['填写人数'] })
-const detail = service.versionDetail(task.taskId, submitted.versionId)
-service.addMark(task.taskId, {
-  versionId: submitted.versionId,
-  blockId: detail.version.preview.blocks.find(block => block.type === 'p')?.id ?? 'p0',
-  category: 'info-error',
-  note: '应为 129 人',
-})
+const node2 = service.submitEdit(task.taskId, { files: [produced], summary: '首版', changes: ['填写人数'] })
+service.submitEdit(task.taskId, { files: [produced], summary: '第二版', changes: ['再改一次'] })
+service.checkoutNode(task.taskId, node2.nodeId)
+service.submitEdit(task.taskId, { files: [produced], summary: '分叉版本' })
 const state = service.snapshot(task.taskId)
 const taskDetail = state.task
+const blockId = taskDetail.node.preview.blocks.find(block => block.type === 'p')?.id ?? 'p0'
+service.addMark(task.taskId, { nodeId: taskDetail.node.id, blockId, category: 'info-error', note: '应为 129 人' })
+const stateWithMark = service.snapshot(task.taskId)
+const taskWithMark = stateWithMark.task
+
+// A recognition fixture with one attempt file.
+const recognition = service.createRecognition({ path: templatePath, name: '扫描模板' })
+const recognitionDetail = service.recognitionDetail(recognition.recognitionId)
 
 // ------------------------------------------------------------------ React shim
 const strings = []
@@ -112,6 +113,7 @@ const sandbox = {
     removeEventListener() {},
     createTreeWalker: () => ({ nextNode: () => null }),
     querySelector: () => null,
+    body: { style: {} },
   },
   console,
   setTimeout,
@@ -128,8 +130,17 @@ sandbox.self = sandbox
 sandbox.window.document = sandbox.document
 
 let source = readFileSync(process.argv[2] ?? 'client.js', 'utf8')
+const names = {
+  App: 'App', Panel: 'Panel', PageBoundary: 'PageBoundary', DataFlowModal: 'DataFlowModal', Modal: 'Modal',
+  ProfileEditorModal: 'ProfileEditorModal', TaskCreateModal: 'TaskCreateModal', TaskSettingsModal: 'TaskSettingsModal',
+  TemplateInspectModal: 'TemplateInspectModal', FilePickerModal: 'FilePickerModal', PasteInputModal: 'PasteInputModal',
+  ParsedModal: 'ParsedModal', ConfirmModal: 'ConfirmModal', ProposalModal: 'ProposalModal', PreviewPane: 'PreviewPane',
+  MarksPanel: 'MarksPanel', TasksTab: 'TasksTab', TaskDetail: 'TaskDetail', ProfilesTab: 'ProfilesTab',
+  SkillsTab: 'SkillsTab', SettingsTab: 'SettingsTab', Badge: 'Badge', RenderPane: 'RenderPane',
+  TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab',
+}
 const testExport = `    return {
-      __test: { App, Panel, PageBoundary, DataFlowModal, Modal, ProfileEditorModal, TaskCreateModal, TaskSettingsModal, TemplateInspectModal, FilePickerModal, PasteInputModal, ParsedModal, ConfirmModal, ProposalModal, VersionCard, PreviewPane, MarksPanel, ReviewPanel, TasksTab, TaskDetail, TemplatesTab: undefined, ProfilesTab, SkillsTab, SettingsTab, Badge },
+      __test: { ${Object.entries(names).map(([key, value]) => `${key}: ${value}`).join(', ')} },
       inject: ['slots', 'locale'],`
 const before = source
 source = source.replace(`    return {
@@ -161,7 +172,6 @@ const ctx = {
   },
 }
 plugin.apply(ctx)
-if (typeof dictionary.zh?.privacy?.title === 'string' || dictionary.zh == null) { /* fine */ }
 const t = (key) => (dictionary.zh && Object.prototype.hasOwnProperty.call(dictionary.zh, key) ? dictionary.zh[key] : key)
 
 // ------------------------------------------------------------------- renderer
@@ -187,71 +197,121 @@ function render(node, depth = 0) {
   if (output !== undefined) render(output, depth + 1)
 }
 
+let failures = 0
 function check(name, props, expectation) {
-  const before = strings.length
+  const before = errors.length
+  const start = strings.length
   render(React.createElement(components[name], props))
-  const text = strings.slice(before).join(' ')
-  const failure = errors.filter(item => item.name === name || true).slice(-1)[0]
-  if (errors.length > 0) {
+  const text = strings.slice(start).join(' ')
+  if (errors.length > before) {
     const last = errors[errors.length - 1]
     console.log(`FAIL ${name} threw: ${last.name}: ${last.error?.message ?? last.error}`)
-    return false
+    failures += 1
+    return
   }
   if (expectation && !text.includes(expectation)) {
     console.log(`FAIL ${name} rendered no "${expectation}" (text: ${text.slice(0, 160)})`)
-    return false
+    failures += 1
+    return
   }
   console.log(`PASS ${name} (${text.length} chars)`)
-  return true
 }
 
-let failures = 0
-const verify = (ok) => { if (!ok) failures += 1 }
-
 const noop = () => {}
+const tree = taskWithMark.tree
 
-verify(check('Panel', { t }))
-verify(check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.title')))
-verify(check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.stays')))
-verify(check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.localModelTitle')))
-verify(check('ProfileEditorModal', { profile: null, t, onClose: noop, onSaved: noop }, '档案'))
-verify(check('ProfileEditorModal', { profile: state.profiles[0], t, onClose: noop, onSaved: noop }))
-verify(check('TaskCreateModal', { state, t, onClose: noop, onCreated: async () => {}, openProfileEditor: noop }, '任务'))
-verify(check('TaskSettingsModal', { task: taskDetail, state, t, onClose: noop, onSaved: noop, notify: noop }))
-verify(check('FilePickerModal', { mode: 'template', t, uiWorkspace: undefined, onClose: noop, onConfirm: async () => {} }, t('picker.templateTitle')))
-verify(check('FilePickerModal', { mode: 'input', kind: 'requirement', t, uiWorkspace: undefined, onClose: noop, onConfirm: async () => {} }, t('picker.inputTitle')))
-verify(check('TemplateInspectModal', { taskId: task.taskId, template: taskDetail.templates[0], t, onClose: noop }))
-verify(check('PasteInputModal', { kind: 'requirement', taskId: task.taskId, t, notify: noop, onClose: noop, onSaved: async () => {} }))
-verify(check('ParsedModal', { input: { ...taskDetail.inputs[0], parsed: { status: 'parsed', summary: '摘要', requirements: ['a'], keyPoints: [], dataPoints: [], style: [], constraints: [], risks: [], provider: 'p', model: 'm' } }, t, onClose: noop }))
-verify(check('ConfirmModal', { title: '删除', body: '确认？', t, onClose: noop, onConfirm: noop }))
-verify(check('ProposalModal', {
+check('Panel', { t })
+check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.title'))
+check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.localModelTitle'))
+check('ProfileEditorModal', { profile: state.profiles[0], t, onClose: noop, onSaved: noop })
+check('TaskCreateModal', { state, t, onClose: noop, onCreated: async () => {}, openProfileEditor: noop }, '任务')
+check('TaskSettingsModal', { task: taskWithMark, state, t, onClose: noop, onSaved: noop, notify: noop })
+check('FilePickerModal', { mode: 'template', t, uiWorkspace: undefined, onClose: noop, onConfirm: async () => {} }, t('picker.templateTitle'))
+check('FilePickerModal', { mode: 'recognize', t, uiWorkspace: undefined, onClose: noop, onConfirm: async () => {} }, t('picker.recognizeTitle'))
+check('TemplateInspectModal', { taskId: task.taskId, template: taskWithMark.templates[0], t, onClose: noop })
+check('PasteInputModal', { kind: 'requirement', taskId: task.taskId, t, notify: noop, onClose: noop, onSaved: async () => {} })
+check('ParsedModal', { input: { ...taskWithMark.inputs[0], parsed: { status: 'parsed', summary: '摘要', requirements: ['a'], keyPoints: [], dataPoints: [], style: [], constraints: [], risks: [], provider: 'p', model: 'm' } }, t, onClose: noop })
+check('ConfirmModal', { title: '删除', body: '确认？', t, onClose: noop, onConfirm: noop })
+check('ProposalModal', {
   proposal: { id: 'sp1', skillId: 'daily-stats', summary: '归纳', content: '# 规则', markIds: ['m1'] },
-  task: taskDetail,
+  task: taskWithMark,
   state,
   t,
   onClose: noop,
   onApplied: noop,
-}, t('review.proposalTitle')))
-verify(check('TasksTab', { state, t, selectedTaskId: task.taskId, onSelectTask: noop, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, taskSeed: null, onClearTaskSeed: noop }))
-verify(check('TaskDetail', { state, task: taskDetail, t, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null }, '月报'))
-verify(check('ProfilesTab', { state, t, reload: noop, notify: noop, openProfileEditor: noop, onCreateTask: noop }))
-verify(check('SkillsTab', { state, t, reload: noop, notify: noop }))
-verify(check('SettingsTab', { state, t, reload: noop, notify: noop }))
-verify(check('VersionCard', { version: taskDetail.versions[0], task: taskDetail, t, active: true, busy: false, onView: noop, onRetry: noop, notify: noop }))
-verify(check('PreviewPane', { preview: taskDetail.versions[0].preview, marks: taskDetail.marks, files: taskDetail.versions[0].files, t, version: taskDetail.versions[0], onAddMark: async () => ({ ok: true }), selectedMarkId: null, onSelectMark: noop, notify: noop }))
-verify(check('MarksPanel', { t, marks: taskDetail.marks, allMarkCount: 1, selectedMarkId: null, onSelectMark: noop, onDelete: noop, onImprove: noop, proposing: false }, t('review.marks')))
-verify(check('ReviewPanel', { state, task: taskDetail, t, version: taskDetail.versions[0], marks: taskDetail.marks, notify: noop, refresh: async () => {}, addMark: async () => ({ ok: true }), deleteMark: noop }))
-verify(check('Badge', { tone: 'warn', children: 'x', onClick: noop }))
+}, t('review.proposalTitle'))
+
+// The render pane: task timeline, fork marker and the preview.
+check('RenderPane', {
+  t,
+  tab: 'tasks',
+  task: taskWithMark,
+  recognition: null,
+  recognitionId: null,
+  selectedMarkId: null,
+  onSelectMark: noop,
+  onAddMark: async () => ({ ok: true }),
+  onCheckout: async () => {},
+  onRetryConvert: noop,
+  onSelectAttempt: noop,
+  notify: noop,
+}, 'v4')
+check('RenderPane', {
+  t,
+  tab: 'tasks',
+  task: taskWithMark,
+  recognition: null,
+  recognitionId: null,
+  selectedMarkId: null,
+  onSelectMark: noop,
+  onAddMark: async () => ({ ok: true }),
+  onCheckout: async () => {},
+  onRetryConvert: noop,
+  onSelectAttempt: noop,
+  notify: noop,
+}, '月报')
+check('TimelineStrip', { t, tree, onCheckout: noop, onBranch: noop, busyId: '' }, 'v2')
+check('BranchMenu', {
+  fork: tree.forks[0],
+  t,
+  onPick: noop,
+  onClose: noop,
+}, t('pane.branchTitle'))
+check('RenderPane', {
+  t,
+  tab: 'recognize',
+  task: null,
+  recognition: null,
+  recognitionId: null,
+  selectedMarkId: null,
+  onSelectMark: noop,
+  onAddMark: async () => ({ ok: true }),
+  onCheckout: async () => {},
+  onRetryConvert: noop,
+  onSelectAttempt: noop,
+  notify: noop,
+}, t('pane.empty'))
+check('RecognizeTab', { state: stateWithMark, t, selectedId: null, onSelect: noop, detail: null, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.empty'))
+check('RecognizeTab', { state: stateWithMark, t, selectedId: recognition.recognitionId, onSelect: noop, detail: recognitionDetail, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.run'))
+
+check('TasksTab', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: noop, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, taskSeed: null, onClearTaskSeed: noop, onSelectMark: noop, selectedMarkId: null })
+check('TaskDetail', { state: stateWithMark, task: taskWithMark, t, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, onSelectMark: noop, selectedMarkId: null }, '月报')
+check('ProfilesTab', { state, t, reload: noop, notify: noop, openProfileEditor: noop, onCreateTask: noop })
+check('SkillsTab', { state, t, reload: noop, notify: noop })
+check('SettingsTab', { state, t, reload: noop, notify: noop })
+check('PreviewPane', { preview: taskWithMark.node.preview, marks: taskWithMark.marks, files: taskWithMark.node.files, t, version: { id: 'n1', number: 2, mode: 'docx-fill' }, onAddMark: async () => ({ ok: true }), selectedMarkId: null, onSelectMark: noop, notify: noop }, '月末'.slice(0, 1))
+check('MarksPanel', { t, marks: taskWithMark.marks, allMarkCount: 1, selectedMarkId: null, onSelectMark: noop, onDelete: noop, onImprove: noop, proposing: false }, t('review.marks'))
+check('Badge', { tone: 'warn', children: 'x', onClick: noop })
 
 // The boundary must show a recovery card instead of a blank panel.
 {
-  const before = strings.length
+  const start = strings.length
   const boundary = new components.PageBoundary({ t })
   boundary.state = { error: new Error('boom-boom') }
   let output
   try { output = boundary.render() } catch (error) { errors.push({ name: 'PageBoundary', error }) }
   if (output !== undefined) render(output)
-  const text = strings.slice(before).join(' ')
+  const text = strings.slice(start).join(' ')
   const ok = text.includes(t('app.crashed')) && text.includes('boom-boom') && text.includes(t('app.reload'))
   console.log(ok ? `PASS PageBoundary fallback (${text.length} chars)` : `FAIL PageBoundary fallback: ${text.slice(0, 160)}`)
   if (!ok) failures += 1

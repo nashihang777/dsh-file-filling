@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "File filling workbench",
-    "description": "A local-first workbench for recurring document filling: maintain fill-in profiles, category skills, path-referenced Word/Excel templates and filling tasks; generate DOCX/DOC/PDF versions, mark problems directly on the preview, and let the skill agent turn those marks into new skill versions. Profiles, skills, task history and review marks live in the local DSH profile. Filling and parsing run through the agent calling a model API, so that content is sent to the model provider while the call runs; use a locally served model to keep it on this machine.",
+    "description": "A local-first workbench for recurring document filling: fill-in profiles, per-category skills, template recognition and filling tasks. A render column always shows the file the agent is rewriting, and versions live on a single timeline that can fork from any past version, with switchable branches at each fork point. Profiles, skills, timelines and review marks stay in the local DSH profile. Filling and parsing run through the agent calling a model API, so that content is sent to the model provider while the call runs; use a locally served model to keep it on this machine.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -113,6 +113,37 @@ window.__ModuleLoader__.load({
       'detail.inputMissing': '文件已移动或删除',
       'detail.confirmTemplate': '使用这个模板',
       'templates.notStored': '模板不导入、不复制：插件只在生成时读取你指定的文件位置。',
+      'tab.recognize': '模板识别',
+      'pane.title': '文件渲染',
+      'pane.empty': '还没有可渲染的文件',
+      'pane.emptyBody': '在左侧指定模板后，这里会实时显示智能体正在编辑的文件。',
+      'pane.noTemplateYet': '还没有模板',
+      'pane.noHistory': '还没有版本',
+      'pane.timeline': '版本时间轴',
+      'pane.nodes': '个版本',
+      'pane.branch': '分支',
+      'pane.branches': '分支',
+      'pane.branchTitle': '这个分叉点的分支',
+      'pane.branchHint': '选择一个分支后，时间轴只显示该分支',
+      'pane.currentBranch': '当前',
+      'pane.resize': '拖动调整渲染分栏宽度',
+      'recognize.title': '模板识别',
+      'recognize.subtitle': '把图片、扫描件或乱码文档交给智能体，重建出一个可用的 Word 模板',
+      'recognize.add': '选择文件',
+      'recognize.empty': '还没有识别任务',
+      'recognize.emptyBody': '选择一张模板照片或扫描件，智能体识别后生成初始模板。',
+      'recognize.pick': '选择一个识别任务',
+      'recognize.pickBody': '识别结果会在右侧渲染分栏里显示。',
+      'recognize.run': '开始识别',
+      'recognize.running': '识别中…',
+      'recognize.started': '已开始识别',
+      'recognize.done': '识别完成',
+      'recognize.failed': '识别失败',
+      'recognize.attempts': '次结果',
+      'recognize.noAttempt': '还没有识别结果',
+      'recognize.created': '已加入识别任务',
+      'recognize.hint': '插件只读取你指定的文件；生成的模板保存在本地，你可以用其他软件继续修改，再在填写任务里指定它。',
+      'recognize.copyName': '复制文件名',      'picker.recognizeTitle': '选择要识别的文件',
       'picker.templateTitle': '选择模板文件',
       'picker.inputTitle': '选择要求或参考文件',
       'picker.home': '主目录',
@@ -520,6 +551,37 @@ window.__ModuleLoader__.load({
       'detail.inputMissing': 'File moved or deleted',
       'detail.confirmTemplate': 'Use this template',
       'templates.notStored': 'Templates are not imported or copied: the plugin reads the location you point at, only when generating.',
+      'tab.recognize': 'Template recognition',
+      'pane.title': 'Rendered file',
+      'pane.empty': 'Nothing to render yet',
+      'pane.emptyBody': 'Point at a template on the left and the file the agent is editing appears here.',
+      'pane.noTemplateYet': 'No template yet',
+      'pane.noHistory': 'No version yet',
+      'pane.timeline': 'Version timeline',
+      'pane.nodes': 'versions',
+      'pane.branch': 'Branch',
+      'pane.branches': 'Branches',
+      'pane.branchTitle': 'Branches from this fork point',
+      'pane.branchHint': 'Pick a branch and the timeline shows only that branch',
+      'pane.currentBranch': 'Current',
+      'pane.resize': 'Drag to resize the render column',
+      'recognize.title': 'Template recognition',
+      'recognize.subtitle': 'Hand a photo, scan or garbled document to the agent and get a usable Word template back',
+      'recognize.add': 'Choose file',
+      'recognize.empty': 'No recognition yet',
+      'recognize.emptyBody': 'Pick a template photo or scan and the agent builds an initial template.',
+      'recognize.pick': 'Select a recognition',
+      'recognize.pickBody': 'The generated template renders in the column on the right.',
+      'recognize.run': 'Recognize',
+      'recognize.running': 'Recognizing…',
+      'recognize.started': 'Recognition started',
+      'recognize.done': 'Recognition finished',
+      'recognize.failed': 'Recognition failed',
+      'recognize.attempts': 'results',
+      'recognize.noAttempt': 'No result yet',
+      'recognize.created': 'Added to recognition',
+      'recognize.hint': 'The plugin only reads the file you chose; the generated template is stored locally, so you can keep editing it in another app and then point a filling task at it.',
+      'recognize.copyName': 'Copy file name',      'picker.recognizeTitle': 'Choose the file to recognize',
       'picker.templateTitle': 'Choose a template file',
       'picker.inputTitle': 'Choose a requirement or reference file',
       'picker.home': 'Home',
@@ -1022,6 +1084,41 @@ window.__ModuleLoader__.load({
 .ff-picker-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ff-picker-meta{font-size:11.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .ff-picker-manual{display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:var(--ff-border)}
+.ff-split{flex:1;min-height:0;display:flex;align-items:stretch;overflow:hidden}
+.ff-split-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.ff-splitter{flex:0 0 6px;cursor:col-resize;background:transparent;border-left:1px solid var(--dsw-alias-border-l1);transition:background .12s ease}
+.ff-splitter:hover{background:var(--ff-tint-brand-strong)}
+.ff-split-pane{flex:0 0 auto;min-width:280px;max-width:66%;display:flex;flex-direction:column;min-height:0;background:var(--ff-surface);border-left:1px solid var(--dsw-alias-border-l1)}
+.ff-pane{display:flex;flex-direction:column;height:100%;min-height:0}
+.ff-pane-head{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:var(--ff-border)}
+.ff-pane-title{font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-pane-sub{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-pane-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.ff-pane-body>.ff-preview-wrap{border:0;border-radius:0;flex:1}
+.ff-timeline{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:8px 12px;overflow-x:auto;border-bottom:var(--ff-border);background:var(--ff-surface-2)}
+.ff-timeline.is-empty{justify-content:center}
+.ff-tl-item{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.ff-tl-seg{display:inline-block;width:16px;height:2px;background:var(--dsw-alias-border-l2)}
+.ff-tl-dot{appearance:none;font:inherit;font-size:11px;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.ff-tl-dot:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}
+.ff-tl-dot.is-current{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand);color:var(--dsw-alias-brand-primary);font-weight:650}
+.ff-tl-dot.is-busy{opacity:.6}
+.ff-tl-seq{font-variant-numeric:tabular-nums}
+.ff-tl-mark{font-size:10px;background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary);border-radius:999px;padding:0 4px}
+.ff-tl-fork{appearance:none;font:inherit;font-size:10.5px;display:inline-flex;align-items:center;gap:2px;margin-left:-2px;border:1px solid var(--dsw-alias-state-warn-primary);background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary);border-radius:6px;padding:2px 5px;cursor:pointer}
+.ff-tl-fork.is-stale{opacity:.75}
+.ff-branch-row{appearance:none;font:inherit;text-align:left;color:inherit;display:flex;flex-direction:column;gap:3px;border:var(--ff-border);background:var(--ff-surface);border-radius:9px;padding:9px 10px;cursor:pointer}
+.ff-branch-row:hover{background:var(--ff-surface-2)}
+.ff-branch-row.is-active{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-recognize{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
+.ff-recognize-list{display:flex;flex-direction:column;gap:6px}
+.ff-recognize-detail{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:1100px){
+  .ff-recognize{grid-template-columns:1fr}
+  .ff-split{flex-direction:column;overflow:auto}
+  .ff-splitter{display:none}
+  .ff-split-pane{width:100%!important;max-width:none;border-left:0;border-top:1px solid var(--dsw-alias-border-l1);min-height:320px}
+}
 .ff-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:24px}
 .ff-modal{width:min(680px,94vw);max-height:88vh;background:var(--dsw-alias-bg-overlay);border:var(--ff-border-strong);border-radius:14px;box-shadow:0 24px 64px color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent);display:flex;flex-direction:column;overflow:hidden}
 .ff-modal.is-wide{width:min(960px,96vw)}
@@ -1401,7 +1498,7 @@ window.__ModuleLoader__.load({
 
     // --------------------------------------------------------------- app shell
 
-    function App({ t, uiWorkspace }) {
+        function App({ t, uiWorkspace }) {
       const [state, setState] = useState(null)
       const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
@@ -1412,8 +1509,14 @@ window.__ModuleLoader__.load({
       const [liveJob, setLiveJob] = useState(null)
       const [taskSeed, setTaskSeed] = useState(null)
       const [showPrivacy, setShowPrivacy] = useState(false)
+      const [paneRatio, setPaneRatio] = useState(42)
+      const [recognitionId, setRecognitionId] = useState(null)
+      const [recognition, setRecognition] = useState(null)
+      const [liveRecJob, setLiveRecJob] = useState(null)
+      const [selectedMarkId, setSelectedMarkId] = useState(null)
       const selectedRef = useRef(null)
       const toastTimer = useRef(null)
+      const splitRef = useRef(null)
 
       const notify = useCallback((message, tone = 'info') => {
         setToast({ message: String(message ?? ''), tone })
@@ -1451,6 +1554,8 @@ window.__ModuleLoader__.load({
               const full = await fetchState(first)
               if (alive) setState(full)
             }
+            const firstRecognition = data?.recognitions?.[0]?.id
+            if (typeof firstRecognition === 'string') setRecognitionId(firstRecognition)
           } catch (failure) {
             if (alive) setError(String(failure?.message ?? failure))
           } finally {
@@ -1466,8 +1571,54 @@ window.__ModuleLoader__.load({
         selectedRef.current = taskId
         setSelectedTaskId(taskId)
         setLiveJob(null)
+        setSelectedMarkId(null)
         await load(taskId)
       }, [load])
+
+      const loadRecognition = useCallback(async (id) => {
+        if (typeof id !== 'string' || id === '') { setRecognition(null); return }
+        try {
+          const detail = await callAction('recognition.get', { recognitionId: id })
+          setRecognition(detail)
+        } catch (failure) {
+          setRecognition(null)
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }, [notify])
+
+      useEffect(() => {
+        if (tab !== 'recognize') return
+        if (recognitionId === null) { setRecognition(null); return }
+        loadRecognition(recognitionId)
+      }, [tab, recognitionId, loadRecognition])
+
+      // Recognition jobs report their own progress.
+      const runningRecognition = (recognition?.job ?? []).find(job => job.status === 'running')
+      const recJobId = runningRecognition?.id
+      useEffect(() => {
+        if (typeof recJobId !== 'string') return undefined
+        let alive = true
+        const tick = async () => {
+          try {
+            const response = await callAction('job.get', { jobId: recJobId })
+            if (!alive) return
+            setLiveRecJob(response.job)
+            if (response.job.status !== 'running') {
+              alive = false
+              if (response.job.status === 'done') notify(t('recognize.done'))
+              else if (response.job.status === 'error') notify(`${t('recognize.failed')}：${response.job.error ?? ''}`, 'error')
+              setLiveRecJob(null)
+              await loadRecognition(recognitionId)
+              await reload()
+            }
+          } catch (failure) {
+            if (alive) notify(String(failure?.message ?? failure), 'error')
+          }
+        }
+        tick()
+        const timer = setInterval(tick, 1500)
+        return () => { alive = false; clearInterval(timer) }
+      }, [recJobId, recognitionId, loadRecognition, reload, notify, t])
 
       const runningJob = state?.task?.jobs?.find(job => job.status === 'running')
       const runningId = runningJob?.id
@@ -1481,14 +1632,9 @@ window.__ModuleLoader__.load({
             setLiveJob(response.job)
             if (response.job.status !== 'running') {
               alive = false
-              if (response.job.status === 'done') {
-                const number = response.job.result?.versionNumber
-                notify(fill(t('gen.done'), { n: number ?? '' }))
-              } else if (response.job.status === 'cancelled') {
-                notify(t('gen.cancelled'))
-              } else {
-                notify(`${t('gen.failed')}：${response.job.error ?? ''}`, 'error')
-              }
+              if (response.job.status === 'done') notify(fill(t('gen.done'), { n: response.job.result?.sequence ?? '' }))
+              else if (response.job.status === 'cancelled') notify(t('gen.cancelled'))
+              else notify(`${t('gen.failed')}：${response.job.error ?? ''}`, 'error')
               setLiveJob(null)
               await reload()
             }
@@ -1501,7 +1647,81 @@ window.__ModuleLoader__.load({
         return () => { alive = false; clearInterval(timer) }
       }, [runningId, reload, notify, t])
 
-      const openProfileEditor = useCallback((profile) => setProfileEditor({ profile }), [])
+      // Splitter: the render pane keeps a share of the width the user chose.
+      const startDrag = (event) => {
+        event.preventDefault()
+        const container = splitRef.current
+        if (container === null) return
+        const rect = container.getBoundingClientRect()
+        const move = (moveEvent) => {
+          const ratio = ((rect.right - moveEvent.clientX) / rect.width) * 100
+          setPaneRatio(Math.max(24, Math.min(66, ratio)))
+        }
+        const up = () => {
+          window.removeEventListener('mousemove', move)
+          window.removeEventListener('mouseup', up)
+          document.body.style.cursor = ''
+        }
+        document.body.style.cursor = 'col-resize'
+        window.addEventListener('mousemove', move)
+        window.addEventListener('mouseup', up)
+      }
+
+      const checkout = useCallback(async (nodeId) => {
+        const taskId = selectedRef.current
+        if (typeof taskId !== 'string') return
+        try {
+          await callAction('node.checkout', { taskId, nodeId })
+          await load(taskId)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }, [load, notify])
+
+      const addMark = useCallback(async (payload) => {
+        const taskId = selectedRef.current
+        if (typeof taskId !== 'string') return { ok: false, error: t('tasks.noneSelected') }
+        try {
+          await callAction('review.mark.add', { taskId, ...payload })
+          notify(t('review.markAdded'))
+          await load(taskId)
+          return { ok: true }
+        } catch (failure) {
+          const message = String(failure?.message ?? failure)
+          notify(message, 'error')
+          return { ok: false, error: message }
+        }
+      }, [load, notify, t])
+
+      const retryConvert = useCallback(async (nodeId) => {
+        const taskId = selectedRef.current
+        if (typeof taskId !== 'string') return
+        try {
+          const result = await callAction('task.convert', { taskId, nodeId })
+          if (Array.isArray(result.warnings) && result.warnings.length > 0) notify(result.warnings.join('；'), 'error')
+          else notify(t('gen.retried'))
+          await load(taskId)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }, [load, notify, t])
+
+      const selectRecognition = useCallback(async (id) => {
+        setRecognitionId(id)
+        setLiveRecJob(null)
+        if (id === null) setRecognition(null)
+        else await loadRecognition(id)
+      }, [loadRecognition])
+
+      const selectAttempt = useCallback(async (attemptId) => {
+        if (recognitionId === null) return
+        try {
+          await callAction('recognition.select', { recognitionId, attemptId })
+          await loadRecognition(recognitionId)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }, [recognitionId, loadRecognition, notify])
 
       if (loading) {
         return h('div', { className: 'ff-root' },
@@ -1523,7 +1743,8 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ff-header' },
             h('div', { className: 'ff-headrow' },
               h('div', { className: 'ff-logo' }, h(Icon, { name: 'logo', size: 20 })),
-              h('div', { className: 'ff-headtext' }, h('h1', { className: 'ff-title' }, t('app.title'))))),
+              h('div', { className: 'ff-headtext' }, h('h1', { className: 'ff-title' }, t('app.title')))),
+          ),
           h('div', { className: 'ff-content' },
             h('div', { className: 'ff-content-inner' },
               h(EmptyState, {
@@ -1536,6 +1757,7 @@ window.__ModuleLoader__.load({
       const tasks = state.tasks ?? []
       const tabs = [
         { id: 'tasks', label: t('tab.tasks'), count: tasks.length },
+        { id: 'recognize', label: t('tab.recognize'), count: (state.recognitions ?? []).length },
         { id: 'profiles', label: t('tab.profiles'), count: (state.profiles ?? []).length },
         { id: 'skills', label: t('tab.skills'), count: (state.skills ?? []).length },
         { id: 'settings', label: t('tab.settings'), count: null },
@@ -1567,34 +1789,73 @@ window.__ModuleLoader__.load({
               'aria-selected': tab === item.id,
               onClick: () => setTab(item.id),
             }, item.label, item.count !== null ? h('span', { className: 'ff-tab-count' }, item.count) : null)))),
-        h('div', { className: 'ff-content' },
-          h('div', { className: 'ff-content-inner' },
-            tab === 'tasks' ? h(TasksTab, {
-              state,
+        h('div', { className: 'ff-split', ref: splitRef },
+          h('div', { className: 'ff-split-main' },
+            h('div', { className: 'ff-content' },
+              h('div', { className: 'ff-content-inner' },
+                tab === 'tasks' ? h(TasksTab, {
+                  state,
+                  t,
+                  selectedTaskId,
+                  onSelectTask: selectTask,
+                  reload,
+                  notify,
+                  openProfileEditor,
+                  goProfiles: () => setTab('profiles'),
+                  uiWorkspace,
+                  liveJob,
+                  taskSeed,
+                  onClearTaskSeed: () => setTaskSeed(null),
+                  onSelectMark: setSelectedMarkId,
+                  selectedMarkId,
+                }) : null,
+                tab === 'recognize' ? h(RecognizeTab, {
+                  state,
+                  t,
+                  selectedId: recognitionId,
+                  onSelect: selectRecognition,
+                  detail: recognition,
+                  liveJob: liveRecJob,
+                  reload: async () => { await reload(); if (recognitionId !== null) await loadRecognition(recognitionId) },
+                  notify,
+                  uiWorkspace,
+                  onSelectAttempt: selectAttempt,
+                }) : null,
+                tab === 'profiles' ? h(ProfilesTab, {
+                  state,
+                  t,
+                  reload,
+                  notify,
+                  openProfileEditor,
+                  onCreateTask: (profileId) => {
+                    setTab('tasks')
+                    setTaskSeed({ profileId, nonce: Date.now() })
+                  },
+                }) : null,
+                tab === 'skills' ? h(SkillsTab, { state, t, reload, notify }) : null,
+                tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null))),
+          h('div', {
+            className: 'ff-splitter',
+            role: 'separator',
+            'aria-orientation': 'vertical',
+            title: t('pane.resize'),
+            onMouseDown: startDrag,
+          }),
+          h('div', { className: 'ff-split-pane', style: { width: `${paneRatio}%` } },
+            h(RenderPane, {
               t,
-              selectedTaskId,
-              onSelectTask: selectTask,
-              reload,
+              tab,
+              task: state.task,
+              recognition,
+              recognitionId,
+              selectedMarkId,
+              onSelectMark: setSelectedMarkId,
+              onAddMark: addMark,
+              onCheckout: checkout,
+              onRetryConvert: retryConvert,
+              onSelectAttempt: selectAttempt,
               notify,
-              openProfileEditor,
-              goProfiles: () => setTab('profiles'),
-              liveJob,
-              taskSeed,
-              onClearTaskSeed: () => setTaskSeed(null),
-            }) : null,
-            tab === 'profiles' ? h(ProfilesTab, {
-              state,
-              t,
-              reload,
-              notify,
-              openProfileEditor,
-              onCreateTask: (profileId) => {
-                setTab('tasks')
-                setTaskSeed({ profileId, nonce: Date.now() })
-              },
-            }) : null,
-            tab === 'skills' ? h(SkillsTab, { state, t, reload, notify }) : null,
-            tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null)),
+            }))),
         showPrivacy ? h(DataFlowModal, {
           t,
           onClose: () => setShowPrivacy(false),
@@ -1614,7 +1875,7 @@ window.__ModuleLoader__.load({
 
     // ------------------------------------------------------------------ tasks
 
-    function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, taskSeed, onClearTaskSeed }) {
+        function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, taskSeed, onClearTaskSeed, onSelectMark, selectedMarkId }) {
       const [creating, setCreating] = useState(false)
       const [query, setQuery] = useState('')
       useEffect(() => {
@@ -1653,7 +1914,9 @@ window.__ModuleLoader__.load({
           h('span', { className: 'ff-task-name' }, task.name),
           h('span', { className: 'ff-task-meta' },
             h('span', { className: 'ff-badge ff-badge-idle' }, task.categoryName),
-            task.currentVersionNumber > 0 ? h('span', null, fill(t('tasks.currentVersion'), { n: task.currentVersionNumber })) : h('span', null, t('ver.empty')),
+            task.sequence > 0
+              ? h('span', null, `v${task.sequence} · ${task.nodeCount} ${t('pane.nodes')}`)
+              : h('span', null, t('ver.empty')),
             task.openMarks > 0 ? h('span', { className: 'ff-badge ff-badge-warn' }, fill(t('tasks.marks'), { n: task.openMarks })) : null),
           task.lastJob?.status === 'error' ? h('span', { className: 'ff-badge ff-badge-error' }, t('tasks.lastFailed')) : null))),
         h('div', { className: 'ff-task-detail' },
@@ -1673,6 +1936,8 @@ window.__ModuleLoader__.load({
               goProfiles,
               uiWorkspace,
               liveJob,
+              onSelectMark,
+              selectedMarkId,
             })),
         creating ? h(TaskCreateModal, {
           state,
@@ -1962,7 +2227,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-    function TaskDetail({ state, task, t, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob }) {
+        function TaskDetail({ state, task, t, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, onSelectMark, selectedMarkId }) {
       const [intent, setIntent] = useState(task.intent ?? { text: '', principles: '', notes: '' })
       const [formats, setFormats] = useState(task.formats ?? [])
       const [busy, setBusy] = useState('')
@@ -1970,48 +2235,20 @@ window.__ModuleLoader__.load({
       const [pasteKind, setPasteKind] = useState(null)
       const [parsedInput, setParsedInput] = useState(null)
       const [confirm, setConfirm] = useState(null)
-      const [versionId, setVersionId] = useState(null)
-      const [versionData, setVersionData] = useState(null)
-      const [versionLoading, setVersionLoading] = useState(false)
       const [picker, setPicker] = useState(null)
       const [inspectingTemplate, setInspectingTemplate] = useState(null)
-      const [view, setView] = useState(task.versions.length > 0 ? 'review' : 'prepare')
+      const [proposal, setProposal] = useState(null)
+      const [proposing, setProposing] = useState(false)
+      const [view, setView] = useState(task.node === null ? 'prepare' : 'review')
       const prepareAnchor = useRef(null)
       const reviewAnchor = useRef(null)
 
       useEffect(() => {
         setIntent(task.intent ?? { text: '', principles: '', notes: '' })
         setFormats(task.formats ?? [])
-        setVersionId(null)
-        setVersionData(null)
         setBusy('')
-        setView(task.versions.length > 0 ? 'review' : 'prepare')
+        setView(task.node === null ? 'prepare' : 'review')
       }, [task.id])
-
-      const refresh = useCallback(async () => {
-        await reload()
-        if (versionId !== null && versionId !== task.currentVersionId) {
-          try {
-            const response = await callAction('version.get', { taskId: task.id, versionId })
-            setVersionData(response)
-          } catch { /* the version may have been removed */ }
-        }
-      }, [reload, versionId, task.id, task.currentVersionId])
-
-      useEffect(() => {
-        if (versionId === null || versionId === task.currentVersionId) {
-          setVersionData(null)
-          return undefined
-        }
-        let alive = true
-        setVersionLoading(true)
-        setVersionData(null)
-        callAction('version.get', { taskId: task.id, versionId })
-          .then((response) => { if (alive) setVersionData(response) })
-          .catch((failure) => { if (alive) notify(String(failure?.message ?? failure), 'error') })
-          .finally(() => { if (alive) setVersionLoading(false) })
-        return () => { alive = false }
-      }, [versionId, task.id, task.currentVersionId, notify])
 
       const profiles = state.profiles ?? []
       const profile = profiles.find(item => item.id === task.profileId) ?? task.profile ?? null
@@ -2019,10 +2256,7 @@ window.__ModuleLoader__.load({
       const primaryTemplate = templates.find(item => item.isPrimary) ?? templates[0] ?? null
       const isXlsx = primaryTemplate?.kind === 'xlsx'
       const availableFormats = isXlsx ? ['xlsx', 'pdf'] : ['docx', 'doc', 'pdf']
-      const currentVersion = task.versions.find(item => item.isCurrent) ?? task.versions[0] ?? null
-      const viewVersion = versionId !== null && versionId !== currentVersion?.id ? (versionData?.version ?? null) : currentVersion
-      const viewMarks = versionId !== null && versionId !== currentVersion?.id ? (versionData?.marks ?? []) : (task.marks ?? [])
-      const viewingHistory = viewVersion !== null && currentVersion !== null && viewVersion.id !== currentVersion.id
+      const node = task.node
       const requirements = (task.inputs ?? []).filter(input => input.kind === 'requirement')
       const references = (task.inputs ?? []).filter(input => input.kind === 'reference')
       const openMarks = (task.marks ?? []).filter(mark => mark.status !== 'absorbed').length
@@ -2031,11 +2265,17 @@ window.__ModuleLoader__.load({
       const shownJob = liveJob?.status === 'running' ? liveJob : (task.lastJob ?? null)
       const jobProgress = Math.max(3, Math.min(100, Number(shownJob?.progress) || 0))
 
+      const jumpTo = (target) => {
+        setView(target)
+        const anchor = target === 'review' ? reviewAnchor.current : prepareAnchor.current
+        if (anchor !== null) anchor.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      }
+
       const addTemplateByPath = async (path) => {
         await callAction('task.template.add', { taskId: task.id, path })
         setPicker(null)
         notify(t('app.saved'))
-        await refresh()
+        await reload()
       }
 
       const addInputByPath = async (path) => {
@@ -2053,13 +2293,13 @@ window.__ModuleLoader__.load({
             setBusy('')
           }
         }
-        await refresh()
+        await reload()
       }
 
       const makePrimary = async (template) => {
         try {
           await callAction('task.template.primary', { taskId: task.id, templateRefId: template.id })
-          await refresh()
+          await reload()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
         }
@@ -2074,7 +2314,7 @@ window.__ModuleLoader__.load({
             try {
               await callAction('task.template.remove', { taskId: task.id, templateRefId: template.id })
               setConfirm(null)
-              await refresh()
+              await reload()
             } catch (failure) {
               notify(String(failure?.message ?? failure), 'error')
             }
@@ -2082,18 +2322,12 @@ window.__ModuleLoader__.load({
         })
       }
 
-      const jumpTo = (target) => {
-        setView(target)
-        const anchor = target === 'review' ? reviewAnchor.current : prepareAnchor.current
-        if (anchor !== null) anchor.scrollIntoView({ block: 'start', behavior: 'smooth' })
-      }
-
       const parseInput = async (input) => {
         setBusy(`parse-${input.id}`)
         try {
           await callAction('task.input.parse', { taskId: task.id, inputId: input.id })
           notify(t('app.saved'))
-          await refresh()
+          await reload()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
         } finally {
@@ -2109,7 +2343,7 @@ window.__ModuleLoader__.load({
           const failed = results.filter(item => item?.ok !== true)
           if (failed.length === 0) notify(t('parse.allOk'))
           else notify(fill(t('parse.partial'), { ok: results.length - failed.length, failed: failed.length }), 'error')
-          await refresh()
+          await reload()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
         } finally {
@@ -2118,8 +2352,7 @@ window.__ModuleLoader__.load({
       }
 
       const toggleFormat = async (format) => {
-        if (format === 'docx' && !isXlsx) return
-        if (format === 'xlsx' && isXlsx) return
+        if (format === (isXlsx ? 'xlsx' : 'docx')) return
         const next = formats.includes(format) ? formats.filter(item => item !== format) : [...formats, format]
         setFormats(next)
         try {
@@ -2134,7 +2367,7 @@ window.__ModuleLoader__.load({
         try {
           await callAction('task.update', { taskId: task.id, intent })
           notify(t('detail.intentSaved'))
-          await refresh()
+          await reload()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
         } finally {
@@ -2147,7 +2380,7 @@ window.__ModuleLoader__.load({
         try {
           await callAction('task.update', { taskId: task.id, profileId })
           notify(t('detail.savedProfile'))
-          await refresh()
+          await reload()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
         } finally {
@@ -2162,7 +2395,7 @@ window.__ModuleLoader__.load({
           await callAction('task.generate', { taskId: task.id, formats: formats.filter(format => availableFormats.includes(format)) })
           notify(t('gen.generating'))
           jumpTo('review')
-          await refresh()
+          await reload()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
         } finally {
@@ -2175,36 +2408,9 @@ window.__ModuleLoader__.load({
         try {
           await callAction('job.cancel', { jobId: shownJob.id })
           notify(t('gen.cancelled'))
-          await refresh()
+          await reload()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
-        }
-      }
-
-      const retryConversion = async (version) => {
-        setBusy(`convert-${version.id}`)
-        try {
-          const result = await callAction('task.convert', { taskId: task.id, versionId: version.id })
-          if (Array.isArray(result.warnings) && result.warnings.length > 0) notify(result.warnings.join('；'), 'error')
-          else notify(t('gen.retried'))
-          await refresh()
-        } catch (failure) {
-          notify(String(failure?.message ?? failure), 'error')
-        } finally {
-          setBusy('')
-        }
-      }
-
-      const addMark = async (payload) => {
-        try {
-          await callAction('review.mark.add', { taskId: task.id, versionId: viewVersion.id, ...payload })
-          notify(t('review.markAdded'))
-          await refresh()
-          return { ok: true }
-        } catch (failure) {
-          const message = String(failure?.message ?? failure)
-          notify(message, 'error')
-          return { ok: false, error: message }
         }
       }
 
@@ -2217,12 +2423,25 @@ window.__ModuleLoader__.load({
             try {
               await callAction('review.mark.delete', { taskId: task.id, markId: mark.id })
               setConfirm(null)
-              await refresh()
+              await reload()
             } catch (failure) {
               notify(String(failure?.message ?? failure), 'error')
             }
           },
         })
+      }
+
+      const improveSkill = async () => {
+        if (openMarks === 0) { notify(t('review.noMarksForSkill'), 'error'); return }
+        setProposing(true)
+        try {
+          const result = await callAction('review.propose', { taskId: task.id, nodeId: node?.id })
+          setProposal(result.proposal)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setProposing(false)
+        }
       }
 
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 14 } },
@@ -2231,10 +2450,10 @@ window.__ModuleLoader__.load({
             h('h2', { className: 'ff-detail-title' }, task.name),
             h('div', { className: 'ff-row', style: { marginTop: 4 } },
               h(Badge, { tone: 'brand' }, task.categoryName),
-              currentVersion ? h(Badge, { tone: 'idle' }, `v${currentVersion.number}`) : h(Badge, { tone: 'idle' }, t('ver.empty')),
+              node === null ? h(Badge, { tone: 'idle' }, t('pane.noTemplateYet')) : h(Badge, { tone: 'idle' }, `v${node.sequence}`),
+              h(Badge, { tone: 'idle' }, `${(task.tree?.nodes ?? []).length} ${t('pane.nodes')}`),
               profile ? h(Badge, { tone: 'idle' }, profile.name) : h(Badge, { tone: 'warn' }, t('detail.noProfileTitle')),
               openMarks > 0 ? h(Badge, { tone: 'warn' }, fill(t('review.thisVersion'), { n: openMarks })) : null,
-              (task.allMarkCount ?? 0) > openMarks ? h(Badge, { tone: 'idle' }, fill(t('review.allVersions'), { n: task.allMarkCount })) : null,
               h('span', { className: 'ff-small ff-muted' }, formatTime(task.updatedAt)))),
           h('div', { className: 'ff-row' },
             h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => setEditing(true) }, t('app.edit')),
@@ -2333,7 +2552,7 @@ window.__ModuleLoader__.load({
               try {
                 await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
                 setConfirm(null)
-                await refresh()
+                await reload()
               } catch (failure) {
                 notify(String(failure?.message ?? failure), 'error')
               }
@@ -2358,7 +2577,7 @@ window.__ModuleLoader__.load({
               try {
                 await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
                 setConfirm(null)
-                await refresh()
+                await reload()
               } catch (failure) {
                 notify(String(failure?.message ?? failure), 'error')
               }
@@ -2405,7 +2624,7 @@ window.__ModuleLoader__.load({
           index: 4,
           title: t('detail.step4'),
           desc: isXlsx ? t('detail.step4DescXlsx') : t('detail.step4Desc'),
-          done: currentVersion !== null,
+          done: node !== null,
           t,
         },
         h('div', { className: 'ff-row' },
@@ -2413,7 +2632,7 @@ window.__ModuleLoader__.load({
           availableFormats.map(format => h('label', { key: format, className: 'ff-check' },
             h('input', {
               type: 'checkbox',
-              checked: formats.includes(format) || (format === (isXlsx ? 'xlsx' : 'docx')),
+              checked: formats.includes(format) || format === (isXlsx ? 'xlsx' : 'docx'),
               disabled: format === (isXlsx ? 'xlsx' : 'docx'),
               onChange: () => toggleFormat(format),
             }),
@@ -2424,68 +2643,34 @@ window.__ModuleLoader__.load({
           running ? h(Button, { variant: 'ghost', onClick: cancelJob }, t('gen.cancel')) : null,
           h('span', { className: 'ff-hint' }, t('gen.hint'))),
         profile === null ? h('div', { className: 'ff-note ff-note-warn' }, t('gen.needProfileHint')) : null,
+        node === null ? h('div', { className: 'ff-note' }, t('detail.noTemplateBody')) : null,
         shownJob !== null ? h('div', { className: 'ff-note' + (shownJob.status === 'error' ? ' ff-note-error' : shownJob.status === 'done' ? ' ff-note-success' : ''), 'aria-live': 'polite' },
           h('div', { className: 'ff-row' },
             h('strong', null, shownJob.status === 'running' ? t('gen.generating') : shownJob.status === 'done' ? t('gen.ready') : shownJob.status === 'cancelled' ? t('gen.cancelled') : t('gen.failed')),
             h('span', { className: 'ff-small ff-muted' }, shownJob.stage ?? ''),
             shownJob.status === 'running' ? h('span', { className: 'ff-small ff-muted' }, fill(t('gen.progress'), { n: jobProgress })) : null),
           running ? h('div', { className: 'ff-progress', style: { marginTop: 6 } }, h('div', { className: 'ff-progress-bar', style: { width: `${jobProgress}%` } })) : null,
-          shownJob.error ? h('div', { className: 'ff-small', style: { marginTop: 4 } }, `${t('gen.failedDetail')}：${shownJob.error}`) : null) : null,
-        viewVersion !== null && (viewVersion.warnings ?? []).length > 0 && !viewingHistory ? h('details', { className: 'ff-details' },
-          h('summary', null, t('gen.warnings')),
-          h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, viewVersion.warnings.map((warning, index) => h('li', { key: index }, warning)))) : null),
+          shownJob.error ? h('div', { className: 'ff-small', style: { marginTop: 4 } }, `${t('gen.failedDetail')}：${shownJob.error}`) : null) : null),
 
         h('div', { ref: reviewAnchor, className: 'ff-anchor-target' }),
 
         h('section', { className: 'ff-card' },
           h('div', { className: 'ff-card-head' },
             h('div', null,
-              h('h3', { className: 'ff-card-title' }, t('ver.title'), h('span', { className: 'ff-badge ff-badge-idle' }, task.versions.length)),
-              h('div', { className: 'ff-card-desc' }, t('ver.subtitle'))),
-            h('div', { className: 'ff-row' },
-              h('select', {
-                className: 'ff-select',
-                style: { width: 170 },
-                value: versionId ?? currentVersion?.id ?? '',
-                onChange: event => setVersionId(event.target.value === (currentVersion?.id ?? '') ? null : event.target.value),
-              },
-              task.versions.map(version => h('option', { key: version.id, value: version.id }, `v${version.number} · ${formatTime(version.at)}`))))),
-          task.versions.length === 0
-            ? h(EmptyState, { title: t('ver.empty'), body: t('ver.emptyBody'), icon: 'layers' })
-            : h('div', { className: 'ff-list' },
-              task.versions.map(version => h(VersionCard, {
-                key: version.id,
-                version,
-                task,
-                t,
-                active: (versionId ?? currentVersion?.id) === version.id,
-                busy: busy === `convert-${version.id}`,
-                onView: () => setVersionId(version.id),
-                onRetry: () => retryConversion(version),
-                notify,
-              })))),
-
-        task.versions.length > 0 ? h('section', { className: 'ff-card' },
-          h('div', { className: 'ff-card-head' },
-            h('div', null,
               h('h3', { className: 'ff-card-title' }, t('review.title')),
-              h('div', { className: 'ff-card-desc' }, t('review.desc'))),
-            h('div', { className: 'ff-row' },
-              viewingHistory ? h(Button, { variant: 'soft', size: 'sm', icon: 'arrowLeft', onClick: () => setVersionId(null) }, t('ver.backToCurrent')) : null)),
-          viewingHistory ? h('div', { className: 'ff-note' }, t('ver.readonly')) : null,
-          versionLoading || viewVersion === null
-            ? h(Spinner, { label: t('app.loading') })
-            : h(ReviewPanel, {
-              state,
-              task,
+              h('div', { className: 'ff-card-desc' }, t('review.desc')))),
+          node === null
+            ? h('div', { className: 'ff-hint' }, t('review.noPreviewBody'))
+            : h(MarksPanel, {
               t,
-              version: viewVersion,
-              marks: viewMarks,
-              notify,
-              refresh,
-              addMark,
-              deleteMark,
-            })) : null,
+              marks: task.marks ?? [],
+              allMarkCount: task.allMarkCount ?? 0,
+              selectedMarkId,
+              onSelectMark,
+              onDelete: deleteMark,
+              onImprove: improveSkill,
+              proposing,
+            })),
 
         h('details', { className: 'ff-details' },
           h('summary', null, t('history.title'), ` · ${(task.history ?? []).length}`),
@@ -2500,7 +2685,7 @@ window.__ModuleLoader__.load({
           t,
           notify,
           onClose: () => setEditing(false),
-          onSaved: refresh,
+          onSaved: reload,
         }) : null,
         pasteKind !== null ? h(PasteInputModal, {
           kind: pasteKind,
@@ -2508,7 +2693,7 @@ window.__ModuleLoader__.load({
           t,
           notify,
           onClose: () => setPasteKind(null),
-          onSaved: async () => { setPasteKind(null); notify(t('app.saved')); await refresh() },
+          onSaved: async () => { setPasteKind(null); notify(t('app.saved')); await reload() },
         }) : null,
         parsedInput !== null ? h(ParsedModal, { input: parsedInput, t, onClose: () => setParsedInput(null) }) : null,
         picker !== null ? h(FilePickerModal, {
@@ -2533,6 +2718,18 @@ window.__ModuleLoader__.load({
           onConfirm: confirm.onConfirm,
           onClose: () => setConfirm(null),
           t,
+        }) : null,
+        proposal !== null ? h(ProposalModal, {
+          proposal,
+          task,
+          state,
+          t,
+          onClose: () => setProposal(null),
+          onApplied: async (result) => {
+            setProposal(null)
+            notify(fill(t('review.applied'), { n: result.skillVersion }))
+            await reload()
+          },
         }) : null)
     }
 
@@ -2552,52 +2749,7 @@ window.__ModuleLoader__.load({
       h('div', { className: 'ff-hint' }, t('review.pdfHint')))
     }
 
-    function VersionCard({ version, task, t, active, busy, onView, onRetry, notify }) {
-      const [pdfFile, setPdfFile] = useState(null)
-      const missing = missingFormatsOf(version)
-      return h('div', { className: `ff-version${version.isCurrent ? ' is-current' : ''}` },
-        h('div', { className: 'ff-version-head' },
-          h('span', { className: 'ff-version-title' }, `v${version.number}`),
-          version.isCurrent ? h(Badge, { tone: 'success' }, t('ver.current')) : h(Badge, { tone: 'idle' }, t('ver.history')),
-          h(Badge, { tone: 'idle' }, t(`mode.${version.mode ?? 'document'}`)),
-          h('span', { className: 'ff-small ff-muted' }, formatTime(version.at)),
-          (version.marksCount ?? 0) > 0 ? h(Badge, { tone: 'warn' }, fill(t('ver.marks'), { n: version.marksCount })) : null,
-          h('span', { className: 'ff-spacer' }),
-          h(Button, { variant: 'ghost', size: 'sm', onClick: onView, disabled: active }, t('ver.view'))),
-        version.summary ? h('div', { className: 'ff-version-summary' }, version.summary) : null,
-        h('div', { className: 'ff-file-links' },
-          (version.files ?? []).map(file => h('a', {
-            key: file.id,
-            className: 'ff-file-link',
-            href: fileUrl(file.id, false),
-            download: file.name,
-            title: `${file.name} · ${formatBytes(file.size)}`,
-          }, h(Icon, { name: 'download', size: 12 }), file.format.toUpperCase())),
-          (version.files ?? []).some(file => file.format === 'pdf')
-            ? h('button', {
-              type: 'button',
-              className: 'ff-file-link',
-              style: { border: '1px solid var(--dsw-alias-border-l1)' },
-              onClick: () => setPdfFile((version.files ?? []).find(file => file.format === 'pdf')),
-            }, h(Icon, { name: 'eye', size: 12 }), t('ver.pdfPreview'))
-            : null,
-          missing.length > 0 ? h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: onRetry }, busy ? h(Spinner) : null, t('gen.retry')) : null),
-        (version.changes ?? []).length > 0 || (version.notes ?? []).length > 0 || (version.warnings ?? []).length > 0
-          ? h('details', { className: 'ff-details', style: { padding: '6px 8px' } },
-            h('summary', null, t('ver.changes')),
-            (version.changes ?? []).length > 0 ? h('ul', { className: 'ff-small', style: { margin: '0 0 4px', paddingLeft: 18 } }, version.changes.map((change, index) => h('li', { key: index }, change))) : null,
-            (version.notes ?? []).length > 0 ? h('div', null,
-              h('div', { className: 'ff-section-title' }, t('ver.notes')),
-              h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, version.notes.map((note, index) => h('li', { key: index }, note)))) : null,
-            (version.warnings ?? []).length > 0 ? h('div', null,
-              h('div', { className: 'ff-section-title' }, t('ver.warning')),
-              h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, version.warnings.map((warning, index) => h('li', { key: index }, warning)))) : null)
-          : null,
-        version.model ? h('div', { className: 'ff-small ff-muted' }, `${t('ver.model')}：${version.model.provider} / ${version.model.model}`) : null,
-        pdfFile !== null ? h(PdfPreviewModal, { file: pdfFile, t, onClose: () => setPdfFile(null) }) : null)
-    }
-
-    function offsetInBlock(root, node, offset) {
+        function offsetInBlock(root, node, offset) {
       let total = 0
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       let current = walker.nextNode()
@@ -2633,7 +2785,7 @@ window.__ModuleLoader__.load({
       return output
     }
 
-    function PreviewPane({ preview, marks, files, t, version, onAddMark, selectedMarkId, onSelectMark, notify }) {
+    function PreviewPane({ preview, marks, files, t, version, onAddMark, selectedMarkId, onSelectMark, notify, readOnly }) {
       const [pdfFile, setPdfFile] = useState(null)
       const [sheetIndex, setSheetIndex] = useState(0)
       const [selection, setSelection] = useState(null)
@@ -2689,6 +2841,7 @@ window.__ModuleLoader__.load({
       const sheet = preview?.kind === 'xlsx' ? (preview.sheets ?? [])[Math.min(sheetIndex, Math.max(0, (preview.sheets ?? []).length - 1))] : null
 
       const captureSelection = () => {
+        if (readOnly === true) return
         if (preview === null || preview.kind === 'none') return
         const selectionValue = window.getSelection()
         if (selectionValue === null || selectionValue.isCollapsed || selectionValue.rangeCount === 0) return
@@ -2814,7 +2967,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'ff-small ff-muted' }, `v${version.number}`),
             version.mode ? h(Badge, { tone: 'brand' }, t(`mode.${version.mode}`)) : null,
             h('span', { className: 'ff-spacer' }),
-            h(Button, { variant: 'ghost', size: 'sm', icon: 'sparkles', onClick: captureSelection, title: t('mark.keyboardHint') }, t('mark.markSelection')),
+            readOnly === true ? null : h(Button, { variant: 'ghost', size: 'sm', icon: 'sparkles', onClick: captureSelection, title: t('mark.keyboardHint') }, t('mark.markSelection')),
             (files ?? []).some(file => file.format === 'pdf')
               ? h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', onClick: () => setPdfFile((files ?? []).find(file => file.format === 'pdf')) }, t('ver.pdfPreview'))
               : null),
@@ -2961,70 +3114,16 @@ window.__ModuleLoader__.load({
       h('div', { className: 'ff-hint' }, t('review.applyHint')))
     }
 
-    function ReviewPanel({ state, task, t, version, marks, notify, refresh, addMark, deleteMark }) {
-      const [selectedMarkId, setSelectedMarkId] = useState(null)
-      const [proposal, setProposal] = useState(null)
-      const [proposing, setProposing] = useState(false)
-      useEffect(() => { setSelectedMarkId(null) }, [version.id])
-      const openMarks = marks.filter(mark => mark.status !== 'absorbed')
-      const improve = async () => {
-        if (openMarks.length === 0) { notify(t('review.noMarksForSkill'), 'error'); return }
-        setProposing(true)
-        try {
-          const result = await callAction('review.propose', { taskId: task.id, versionId: version.id })
-          setProposal(result.proposal)
-        } catch (failure) {
-          notify(String(failure?.message ?? failure), 'error')
-        } finally {
-          setProposing(false)
-        }
-      }
-      return h('div', null,
-        h('div', { className: 'ff-review-grid' },
-          h(PreviewPane, {
-            preview: version.preview,
-            marks,
-            files: version.files,
-            t,
-            version,
-            onAddMark: addMark,
-            selectedMarkId,
-            onSelectMark: setSelectedMarkId,
-            notify,
-          }),
-          h(MarksPanel, {
-            t,
-            marks,
-            allMarkCount: task.allMarkCount,
-            selectedMarkId,
-            onSelectMark: setSelectedMarkId,
-            onDelete: deleteMark,
-            onImprove: improve,
-            proposing,
-          })),
-        proposal !== null ? h(ProposalModal, {
-          proposal,
-          task,
-          state,
-          t,
-          onClose: () => setProposal(null),
-          onApplied: async (result) => {
-            setProposal(null)
-            notify(fill(t('review.applied'), { n: result.skillVersion }))
-            await refresh()
-          },
-        }) : null)
-    }
-
-    const TEMPLATE_EXTENSIONS = ['docx', 'xlsx']
+        const TEMPLATE_EXTENSIONS = ['docx', 'xlsx']
     const INPUT_EXTENSIONS = ['docx', 'xlsx', 'pdf', 'txt', 'md', 'csv', 'json', 'html', 'htm', 'rtf', 'doc']
+    const RECOGNIZE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'bmp', 'webp', 'gif', 'tif', 'tiff', 'pdf', 'doc', 'docx', 'xlsx', 'rtf', 'txt', 'md', 'html', 'htm']
 
     /**
      * In-page file picker. Nothing is uploaded: the user browses their own disk,
      * and the chosen absolute path is all the task keeps.
      */
     function FilePickerModal({ mode, kind, t, uiWorkspace, onClose, onConfirm }) {
-      const allowed = mode === 'template' ? TEMPLATE_EXTENSIONS : INPUT_EXTENSIONS
+      const allowed = mode === 'template' ? TEMPLATE_EXTENSIONS : (mode === 'recognize' ? RECOGNIZE_EXTENSIONS : INPUT_EXTENSIONS)
       const [listing, setListing] = useState(null)
       const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
@@ -3101,7 +3200,7 @@ window.__ModuleLoader__.load({
       const entries = listing?.entries ?? []
       const directories = entries.filter(entry => entry.isDir)
       const files = entries.filter(entry => !entry.isDir && allowed.includes(entry.ext))
-      const title = mode === 'template' ? t('picker.templateTitle') : t('picker.inputTitle')
+      const title = mode === 'template' ? t('picker.templateTitle') : (mode === 'recognize' ? t('picker.recognizeTitle') : t('picker.inputTitle'))
 
       const entryRow = (entry) => h('button', {
         key: entry.path,
@@ -3135,7 +3234,7 @@ window.__ModuleLoader__.load({
           h(Button, {
             key: 'ok',
             variant: 'primary',
-            disabled: busy || (mode === 'template' && inspection === null) || (mode === 'input' && manualPath.trim() === ''),
+            disabled: busy || (mode === 'template' && inspection === null) || (mode !== 'template' && manualPath.trim() === ''),
             onClick: confirm,
             icon: 'check',
           }, busy ? h(Spinner) : null, mode === 'template' ? t('picker.confirmTemplate') : t('picker.confirm')),
@@ -3684,6 +3783,346 @@ window.__ModuleLoader__.load({
     /** Slot entry: the boundary keeps a crash from taking the panel with it. */
     function Panel(props) {
       return h(PageBoundary, { t: props.t }, h(App, props))
+    }
+
+    // -------------------------------------------------------------- render pane
+
+    /** Fork picker: every branch that starts at one fork point. */
+    function BranchMenu({ fork, t, onPick, onClose }) {
+      return h(Modal, {
+        title: t('pane.branchTitle'),
+        subtitle: t('pane.branchHint'),
+        onClose,
+        size: 'narrow',
+        footer: h(Button, { variant: 'soft', onClick: onClose }, t('app.close')),
+      },
+      h('div', { className: 'ff-list' },
+        fork.children.map(child => h('button', {
+          key: child.id,
+          type: 'button',
+          className: `ff-branch-row${child.active ? ' is-active' : ''}`,
+          onClick: () => onPick(child.leafId),
+        },
+        h('div', { className: 'ff-row' },
+          h(Icon, { name: 'branch', size: 14 }),
+          h('strong', null, `${t('pane.branch')} · ${child.nodes} ${t('pane.nodes')}`),
+          child.active ? h(Badge, { tone: 'brand' }, t('pane.currentBranch')) : null),
+        h('div', { className: 'ff-small ff-muted' }, child.summary || t('app.none')),
+        h('div', { className: 'ff-small ff-muted ff-mono' }, formatTime(child.at))))))
+    }
+
+    /** The single timeline above the preview, with fork points marked. */
+    function TimelineStrip({ t, tree, onCheckout, onBranch, busyId }) {
+      if (tree === null || tree === undefined) return null
+      const byId = new Map((tree.nodes ?? []).map(node => [node.id, node]))
+      const forks = new Map((tree.forks ?? []).map(fork => [fork.id, fork]))
+      const path = tree.path ?? []
+      if (path.length === 0) {
+        return h('div', { className: 'ff-timeline is-empty' }, h('span', { className: 'ff-small ff-muted' }, t('pane.noHistory')))
+      }
+      const items = []
+      for (const id of path) {
+        const node = byId.get(id) ?? { id, sequence: '?', summary: '' }
+        const fork = forks.get(id)
+        items.push(h('div', { key: id, className: 'ff-tl-item' },
+          items.length === 0 ? null : h('span', { className: 'ff-tl-seg', 'aria-hidden': true }),
+          h('button', {
+            type: 'button',
+            className: `ff-tl-dot${id === tree.selectedId ? ' is-current' : ''}${busyId === id ? ' is-busy' : ''}`,
+            title: `v${node.sequence} · ${node.summary || ''}`,
+            'aria-label': `v${node.sequence} ${node.summary || ''}`,
+            onClick: () => onCheckout(id),
+          },
+          h('span', { className: 'ff-tl-seq' }, `v${node.sequence ?? ''}`),
+          (node.marksCount ?? 0) > 0 ? h('span', { className: 'ff-tl-mark' }, node.marksCount) : null),
+          fork === undefined ? null : h('button', {
+            type: 'button',
+            className: `${fork.children.some(child => child.active) ? 'ff-tl-fork' : 'ff-tl-fork is-stale'}`,
+            title: t('pane.branchHint'),
+            onClick: () => onBranch(fork),
+          }, h(Icon, { name: 'branch', size: 11 }), String(fork.children.length))))
+      }
+      return h('div', { className: 'ff-timeline', role: 'list', 'aria-label': t('pane.timeline') }, items)
+    }
+
+    /**
+     * The right-hand rendering column. It is always present: it renders the
+     * template being recognized, or the task's current file (a checked-out
+     * historical version included).
+     */
+    function RenderPane({ t, tab, task, recognition, recognitionId, selectedMarkId, onSelectMark, onAddMark, onCheckout, onRetryConvert, onSelectAttempt, notify }) {
+      const [branchFork, setBranchFork] = useState(null)
+      const [pdfFile, setPdfFile] = useState(null)
+      const [busyId, setBusyId] = useState('')
+
+      useEffect(() => { setBranchFork(null); setPdfFile(null) }, [tab, task?.id, recognitionId])
+
+      const pickBranch = async (leafId) => {
+        setBranchFork(null)
+        setBusyId(leafId)
+        try {
+          await onCheckout(leafId)
+        } finally {
+          setBusyId('')
+        }
+      }
+
+      const checkout = async (nodeId) => {
+        if (task === null || task === undefined || task.node?.id === nodeId) return
+        setBusyId(nodeId)
+        try {
+          await onCheckout(nodeId)
+        } finally {
+          setBusyId('')
+        }
+      }
+
+      let title = t('pane.title')
+      let subtitle = t('pane.emptyBody')
+      let timeline = null
+      let preview = null
+      let files = []
+      let marks = []
+      let version = null
+      let readOnly = true
+      let extraActions = []
+
+      if (tab === 'tasks' && task !== null && task !== undefined) {
+        title = task.name
+        subtitle = task.node === null || task.node === undefined
+          ? t('pane.noTemplateYet')
+          : `v${task.node.sequence} · ${task.node.summary || t('app.none')}`
+        timeline = h(TimelineStrip, {
+          t,
+          tree: task.tree,
+          onCheckout: checkout,
+          onBranch: fork => setBranchFork(fork),
+          busyId,
+        })
+        if (task.node !== null && task.node !== undefined) {
+          preview = task.node.preview
+          files = task.node.files
+          marks = task.marks ?? []
+          version = { id: task.node.id, number: task.node.sequence, mode: task.node.mode }
+          readOnly = false
+          const missingPdf = (task.formats ?? []).includes('pdf') && !(task.node.files ?? []).some(file => file.format === 'pdf')
+          if (missingPdf) {
+            extraActions.push(h(Button, {
+              key: 'convert',
+              variant: 'ghost',
+              size: 'sm',
+              icon: 'refresh',
+              onClick: () => onRetryConvert(task.node.id),
+            }, t('gen.retry')))
+          }
+        }
+      } else if (tab === 'recognize' && recognition !== null && recognition !== undefined) {
+        title = recognition.name
+        const attempts = recognition.attempts ?? []
+        const selected = attempts.find(attempt => attempt.id === recognition.selectedAttemptId) ?? attempts[attempts.length - 1] ?? null
+        subtitle = selected === null ? t('recognize.noAttempt') : `${selected.summary} · ${formatTime(selected.at)}`
+        timeline = attempts.length === 0 ? null : h('div', { className: 'ff-timeline' },
+          attempts.map((attempt, index) => h('div', { key: attempt.id, className: 'ff-tl-item' },
+            index === 0 ? null : h('span', { className: 'ff-tl-seg', 'aria-hidden': true }),
+            h('button', {
+              type: 'button',
+              className: `ff-tl-dot${attempt.id === recognition.selectedAttemptId ? ' is-current' : ''}`,
+              onClick: () => onSelectAttempt(attempt.id),
+              title: attempt.summary,
+            }, h('span', { className: 'ff-tl-seq' }, `#${index + 1}`)))))
+        if (selected !== null) {
+          preview = selected.preview
+          files = selected.files
+          version = { id: selected.id, number: 1, mode: 'document' }
+          readOnly = true
+        }
+      }
+
+      return h('section', { className: 'ff-pane', 'aria-label': title },
+        h('div', { className: 'ff-pane-head' },
+          h('div', { style: { minWidth: 0 } },
+            h('div', { className: 'ff-pane-title' }, title),
+            h('div', { className: 'ff-pane-sub' }, subtitle)),
+          h('div', { className: 'ff-row' },
+            ...extraActions,
+            files.some(file => file.format === 'pdf')
+              ? h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', onClick: () => setPdfFile(files.find(file => file.format === 'pdf')) }, t('ver.pdfPreview'))
+              : null,
+            files.length > 0
+              ? h('div', { className: 'ff-file-links' },
+                files.map(file => h('a', {
+                  key: file.id,
+                  className: 'ff-file-link',
+                  href: fileUrl(file.id, false),
+                  download: file.name,
+                  title: file.name,
+                }, h(Icon, { name: 'download', size: 12 }), file.format.toUpperCase())))
+              : null)),
+        timeline,
+        h('div', { className: 'ff-pane-body' },
+          preview === null || version === null
+            ? h(EmptyState, { title: t('pane.empty'), body: t('pane.emptyBody'), icon: 'file' })
+            : h(PreviewPane, {
+              preview,
+              marks,
+              files,
+              t,
+              version,
+              onAddMark,
+              selectedMarkId,
+              onSelectMark,
+              notify,
+              readOnly,
+            })),
+        branchFork !== null ? h(BranchMenu, {
+          fork: branchFork,
+          t,
+          onPick: pickBranch,
+          onClose: () => setBranchFork(null),
+        }) : null,
+        pdfFile !== null ? h(PdfPreviewModal, { file: pdfFile, t, onClose: () => setPdfFile(null) }) : null)
+    }
+
+    // ------------------------------------------------------------------ recognize
+
+    function RecognizeTab({ state, t, selectedId, onSelect, detail, liveJob, reload, notify, uiWorkspace, onSelectAttempt }) {
+      const [picker, setPicker] = useState(false)
+      const [busy, setBusy] = useState('')
+      const items = state.recognitions ?? []
+      const current = detail
+
+      const create = async (path) => {
+        setBusy('create')
+        try {
+          const created = await callAction('recognition.create', { path })
+          setPicker(false)
+          await onSelect(created.recognitionId)
+          notify(t('recognize.created'))
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const run = async () => {
+        if (current === null) return
+        setBusy('run')
+        try {
+          await callAction('recognition.run', { recognitionId: current.recognition.id })
+          notify(t('recognize.started'))
+          await reload()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const remove = async () => {
+        if (current === null) return
+        try {
+          await callAction('recognition.delete', { recognitionId: current.recognition.id })
+          await onSelect(null)
+          await reload()
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }
+
+      const copyPath = async () => {
+        const attempt = (current?.recognition.attempts ?? []).find(item => item.id === current?.recognition.selectedAttemptId)
+          ?? (current?.recognition.attempts ?? [])[(current?.recognition.attempts ?? []).length - 1]
+        const file = attempt?.files?.[0]
+        if (file === undefined) return
+        try {
+          await navigator.clipboard.writeText(file.name)
+          notify(t('app.copied'))
+        } catch {
+          notify(file.name, 'info')
+        }
+      }
+
+      const running = liveJob?.status === 'running' || (current?.job ?? []).some(job => job.status === 'running')
+
+      return h('div', { className: 'ff-recognize' },
+        h('aside', { className: 'ff-recognize-list' },
+          h('div', { className: 'ff-row', style: { gap: 6 } },
+            h('strong', { style: { flex: 1 } }, t('recognize.title')),
+            h(Button, { variant: 'primary', size: 'sm', icon: 'plus', disabled: busy === 'create', onClick: () => setPicker(true) }, t('recognize.add'))),
+          h('div', { className: 'ff-hint', style: { margin: '6px 0 10px' } }, t('recognize.subtitle')),
+          items.length === 0
+            ? h('div', { className: 'ff-empty', style: { padding: '16px 12px' } },
+              h('strong', null, t('recognize.empty')),
+              h('div', { className: 'ff-hint' }, t('recognize.emptyBody')))
+            : items.map(item => h('button', {
+              key: item.id,
+              type: 'button',
+              className: `ff-task-item${item.id === selectedId ? ' is-active' : ''}`,
+              onClick: () => onSelect(item.id),
+            },
+            h('span', { className: 'ff-task-name' }, item.name),
+            h('span', { className: 'ff-task-meta' },
+              h('span', { className: 'ff-badge ff-badge-idle' }, item.sourceKind),
+              h('span', null, `${(item.attemptCount ?? 0)} ${t('recognize.attempts')}`),
+              item.lastJob?.status === 'running' ? h('span', { className: 'ff-badge ff-badge-warn' }, t('recognize.running')) : null,
+              item.lastJob?.status === 'error' ? h('span', { className: 'ff-badge ff-badge-error' }, t('recognize.failed')) : null)))),
+        h('div', { className: 'ff-recognize-detail' },
+          current === null
+            ? h(EmptyState, { title: t('recognize.pick'), body: t('recognize.pickBody'), icon: 'sparkles' })
+            : h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+              h('div', { className: 'ff-card' },
+                h('div', { className: 'ff-card-head' },
+                  h('div', null,
+                    h('h3', { className: 'ff-card-title' }, current.recognition.name),
+                    h('div', { className: 'ff-card-desc ff-mono' }, current.recognition.sourcePath)),
+                  h('div', { className: 'ff-row' },
+                    h(Button, { variant: 'primary', icon: 'sparkles', disabled: running || busy === 'run', onClick: run },
+                      running ? h(Spinner, { label: t('recognize.running') }) : null, t('recognize.run')),
+                    h(Button, { variant: 'ghost', size: 'sm', icon: 'trash', onClick: remove }, t('app.delete')))),
+                h('div', { className: 'ff-hint' }, t('recognize.hint'))),
+              liveJob?.status === 'running' || running
+                ? h('div', { className: 'ff-note' },
+                  h('div', { className: 'ff-row' },
+                    h(Spinner),
+                    h('strong', null, liveJob?.stage ?? t('recognize.running'))),
+                  h('div', { className: 'ff-progress', style: { marginTop: 6 } },
+                    h('div', { className: 'ff-progress-bar', style: { width: `${Math.max(5, Math.min(100, Number(liveJob?.progress) || 0))}%` } })))
+                : null,
+              (current.recognition.attempts ?? []).length === 0
+                ? h('div', { className: 'ff-hint' }, t('recognize.noAttempt'))
+                : h('div', { className: 'ff-list' },
+                  [...current.recognition.attempts].reverse().map(attempt => h('div', {
+                    key: attempt.id,
+                    className: `ff-version${attempt.id === current.recognition.selectedAttemptId ? ' is-current' : ''}`,
+                  },
+                  h('div', { className: 'ff-version-head' },
+                    h('span', { className: 'ff-version-title' }, formatTime(attempt.at)),
+                    h(Badge, { tone: 'idle' }, attempt.engine),
+                    attempt.id === current.recognition.selectedAttemptId ? h(Badge, { tone: 'success' }, t('app.current')) : null,
+                    h('span', { className: 'ff-spacer' }),
+                    h(Button, { variant: 'ghost', size: 'sm', onClick: () => onSelectAttempt(attempt.id) }, t('ver.view'))),
+                  h('div', { className: 'ff-version-summary' }, attempt.summary),
+                  h('div', { className: 'ff-file-links' },
+                    (attempt.files ?? []).map(file => h('a', {
+                      key: file.id,
+                      className: 'ff-file-link',
+                      href: fileUrl(file.id, false),
+                      download: file.name,
+                    }, h(Icon, { name: 'download', size: 12 }), file.format.toUpperCase())),
+                    h('button', { type: 'button', className: 'ff-file-link', onClick: copyPath }, h(Icon, { name: 'copy', size: 12 }), t('recognize.copyName'))),
+                  (attempt.warnings ?? []).length > 0
+                    ? h('details', { className: 'ff-details', style: { padding: '6px 8px' } },
+                      h('summary', null, t('gen.warnings')),
+                      h('ul', { className: 'ff-small', style: { margin: 0, paddingLeft: 18 } }, attempt.warnings.map((warning, index) => h('li', { key: index }, warning))))
+                    : null))))),
+        picker ? h(FilePickerModal, {
+          mode: 'recognize',
+          t,
+          uiWorkspace,
+          onClose: () => setPicker(false),
+          onConfirm: create,
+        }) : null)
     }
 
     // ------------------------------------------------------------------ entry

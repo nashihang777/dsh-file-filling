@@ -1,9 +1,9 @@
 /**
- * Host smoke test: profiles, path-only template/input references, agent-submitted
- * version, review mark, persistence — and that nothing is copied into the data
- * directory except generated outputs.
+ * Host smoke test: profiles, path-only template/input references, the working
+ * copy, timeline commits, marks and persistence — and that nothing is copied
+ * into the data directory except generated outputs and version snapshots.
  */
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { buildDocx } from '../lib/docx.js'
 import { FileFillingService } from '../lib/service.js'
@@ -40,7 +40,7 @@ const templateDocx = buildDocx({
   blocks: [
     { type: 'p', text: '填报单位：{{unit}}' },
     { type: 'p', text: '填报人：{{name}}' },
-    { type: 'table', header: ['项目', '数量', '金额（万元）'], rows: [['人员', '{{people}}', '{{amount}}'], ['合计', '', '{{total}}']] },
+    { type: 'table', header: ['项目', '数量'], rows: [['人员', '{{people}}']] },
   ],
 })
 const templatePath = join(userDir, '月度统计表.docx')
@@ -48,17 +48,19 @@ writeFileSync(templatePath, templateDocx)
 
 const inspected = service.inspectTemplatePath(templatePath)
 check('template inspected by path', inspected.ok === true && inspected.kind === 'docx')
-check('placeholders detected live', inspected.placeholders.length >= 4, JSON.stringify(inspected.placeholders))
+check('placeholders detected live', inspected.placeholders.length >= 3, JSON.stringify(inspected.placeholders))
 
 const task = service.createTask({ name: '2026 年 11 月月报', categoryId: 'daily-stats', profileId: profile.profileId })
-check('task created without templates', Array.isArray(service.getTask(task.taskId).templates) && service.getTask(task.taskId).templates.length === 0)
+check('task starts empty', service.getTask(task.taskId).tree.rootId === null)
 
 const added = service.addTaskTemplate(task.taskId, { path: templatePath })
 check('template reference added', added.ok === true && added.template.path === templatePath)
-check('template stored as path only', JSON.stringify(service.getTask(task.taskId).templates).includes('{{unit}}') === false)
+check('template becomes the root node', added.snapshot.task.node.kind === 'template')
+check('working copy created', existsSync(added.snapshot.task.workPath))
+check('original template untouched', existsSync(templatePath))
 
 const requirementPath = join(userDir, '要求.txt')
-writeFileSync(requirementPath, '按月度口径填写，人员数为期末数，金额单位万元，保留一位小数。')
+writeFileSync(requirementPath, '按月度口径填写，人员数为期末数。')
 const input = service.addTaskInput(task.taskId, { path: requirementPath, kind: 'requirement' })
 check('input reference added', typeof input.inputId === 'string')
 const storedInput = service.getTask(task.taskId).inputs[0]
@@ -67,53 +69,43 @@ check('input has no copied text', storedInput.text === undefined)
 check('no file copies under tasks dir', existsSync(join(root, 'tasks', task.taskId, 'inputs')) === false)
 check('no templates dir', existsSync(join(root, 'templates')) === false)
 
-const agentDocx = buildDocx({
-  title: '2026 年 11 月月报',
-  blocks: [
-    { type: 'p', text: '一、总体情况' },
-    { type: 'p', text: '截至 2026 年 11 月末，本单位人员 128 人，本期金额合计 356.8 万元。' },
-    { type: 'table', header: ['项目', '数量', '金额（万元）'], rows: [['人员', '128', '—'], ['合计', '128', '356.8']] },
-  ],
-})
-const agentPath = join(userDir, 'agent-v1.docx')
-writeFileSync(agentPath, agentDocx)
-
-const submitted = service.submitAgentVersion(task.taskId, {
-  files: [agentPath],
-  summary: '按参考数据生成首版',
-  changes: ['填写人员与金额', '增加合计行'],
-})
-check('version submitted', submitted.ok === true && submitted.versionNumber === 1)
-const versionId = submitted.versionId
-const detail = service.versionDetail(task.taskId, versionId)
-check('preview has blocks', detail.version.preview.blocks.length > 0)
-check('preview text contains 128', detail.version.preview.text.includes('128'))
+const edited = join(userDir, 'edited.docx')
+writeFileSync(edited, buildDocx({ title: '月报', blocks: [{ type: 'p', text: '期末在岗 128 人。' }] }))
+const committed = service.submitEdit(task.taskId, { files: [edited], summary: '首版', changes: ['填写人数'] })
+check('edit committed as a node', committed.ok === true && committed.sequence === 2)
+const detail = service.taskDetail(service.getTask(task.taskId))
+check('timeline has a single line', detail.tree.path.length === 2)
+check('preview has blocks', detail.node.preview.blocks.length > 0)
+check('preview text contains 128', detail.node.preview.text.includes('128'))
+check('snapshot on disk', readdirSync(join(root, 'tasks', task.taskId, 'history')).some(name => name.endsWith('.docx')))
 
 const mark = service.addMark(task.taskId, {
-  versionId,
-  blockId: detail.version.preview.blocks.find(block => block.type === 'p')?.id ?? detail.version.preview.blocks[0].id,
+  nodeId: detail.node.id,
+  blockId: detail.node.preview.blocks.find(block => block.type === 'p')?.id ?? 'p0',
   quote: '128',
   category: 'info-error',
   note: '应为 129 人',
 })
-check('mark added', mark.ok === true && mark.mark.note.includes('129'))
+check('mark added to the node', mark.ok === true && mark.mark.nodeId === detail.node.id)
 
 const snapshot = service.snapshot(task.taskId)
 check('snapshot has task detail', snapshot.task?.id === task.taskId)
 check('snapshot exposes template path', snapshot.task.templates[0]?.path === templatePath)
 check('snapshot has no template library', snapshot.templates === undefined)
 check('snapshot input is not missing', snapshot.task.inputs[0]?.missing === false)
+check('snapshot lists recognitions', Array.isArray(snapshot.recognitions))
 
-// Only generated output files may live under the data directory.
+// Data directory: db.json, task snapshots and the work copy — nothing of the user's.
 const dataEntries = readdirSync(root).sort()
 check('data dir holds only db.json and tasks', JSON.stringify(dataEntries) === JSON.stringify(['db.json', 'tasks']), dataEntries.join(','))
+const taskEntries = readdirSync(join(root, 'tasks', task.taskId)).sort()
+check('task dir holds history, outputs and work only', JSON.stringify(taskEntries) === JSON.stringify(['history', 'work']), taskEntries.join(','))
 
 const reopened = new FileFillingService({ dataDir: root, config: { autoRegisterSkills: false } })
-const reopenedTask = reopened.snapshot(task.taskId).task
-check('task persisted', reopenedTask?.id === task.taskId)
-check('version persisted', reopenedTask?.versions.length === 1)
-check('mark persisted', reopenedTask?.marks.length === 1)
-check('template reference persisted', reopenedTask?.templates[0]?.path === templatePath)
+const reopenedTask = reopened.taskDetail(reopened.getTask(task.taskId))
+check('node persisted', reopenedTask.tree.nodes.length === 2)
+check('mark persisted', reopenedTask.marks.length === 1)
+check('template reference persisted', reopenedTask.templates[0]?.path === templatePath)
 
 console.log(failures === 0 ? '\nPASS service smoke complete' : `\nFAIL ${failures} checks`)
 process.exit(failures === 0 ? 0 : 1)
