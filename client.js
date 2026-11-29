@@ -19,6 +19,9 @@ window.__ModuleLoader__.load({
     const zh = {
       'app.title': '文件填写工作台',
       'app.subtitle': '本地优先的填写任务 · 档案 · 模板 · 批改沉淀',
+      'app.crashed': '这个页面出错了',
+      'app.crashedBody': '页面在渲染时遇到错误，你的数据仍保存在本地。可以点“重试”回到工作台，或刷新页面。',
+      'app.reload': '刷新页面',
       'app.localStore': '档案与历史本地保存',
       'app.modelNotice': '调用模型时会发送数据',
       'app.modelNoticeHint': '点击查看数据流向与本地模型建议',
@@ -423,6 +426,9 @@ window.__ModuleLoader__.load({
     const en = {
       'app.title': 'File filling workbench',
       'app.subtitle': 'Local-first filling tasks, profiles, templates and review memory',
+      'app.crashed': 'This page hit an error',
+      'app.crashedBody': 'Something failed while rendering; your data is still stored locally. Try again, or reload the page.',
+      'app.reload': 'Reload page',
       'app.localStore': 'Profiles and history stay local',
       'app.modelNotice': 'Data goes to the model provider when called',
       'app.modelNoticeHint': 'See what is sent and how to keep it on this machine',
@@ -1136,6 +1142,11 @@ window.__ModuleLoader__.load({
     // discard the outer form.
     let modalStack = []
 
+    // Shared chrome (the dialog close button) needs translated text but is not
+    // handed `t` by every caller; `apply` points this at the locale binding.
+    let translate = (key) => String(key)
+
+
     const TONES = {
       'info-error': 'error',
       'needs-work': 'warn',
@@ -1298,7 +1309,7 @@ window.__ModuleLoader__.load({
             h('div', null,
               h('h2', { className: 'ff-modal-title' }, title),
               subtitle ? h('div', { className: 'ff-modal-sub' }, subtitle) : null),
-            h(Button, { variant: 'ghost', size: 'sm', icon: 'close', onClick: onClose, title: t('modal.closeLabel'), className: 'ff-modal-close', 'aria-label': t('modal.closeLabel') })),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'close', onClick: onClose, title: translate('modal.closeLabel'), className: 'ff-modal-close', 'aria-label': translate('modal.closeLabel') })),
           h('div', { className: 'ff-modal-body' }, children),
           footer ? h('div', { className: 'ff-modal-foot' }, footer) : null))
     }
@@ -3632,6 +3643,49 @@ window.__ModuleLoader__.load({
         h('div', { style: { marginTop: 4 } }, t('privacy.localModel'))))
     }
 
+    /**
+     * A render error inside a plugin slot blanks the whole entry, which strands
+     * the user on an empty panel. Catch it here and offer a way out.
+     */
+    class PageBoundary extends React.Component {
+      constructor(props) {
+        super(props)
+        this.state = { error: null }
+      }
+
+      static getDerivedStateFromError(error) {
+        return { error }
+      }
+
+      componentDidCatch(error, info) {
+        try {
+          console.error('[file-filling] panel crashed', error, info)
+        } catch { /* logging is best effort */ }
+      }
+
+      render() {
+        if (this.state.error === null) return this.props.children
+        const t = this.props.t
+        const detail = String(this.state.error?.message ?? this.state.error)
+        const title = h('div', { className: 'ff-note ff-note-error' },
+          h('div', { className: 'ff-card-title' }, h(Icon, { name: 'warning', size: 14 }), ' ', t('app.crashed')))
+        const actions = h('div', { className: 'ff-row', style: { marginTop: 12 } },
+          h(Button, { variant: 'primary', icon: 'refresh', onClick: () => this.setState({ error: null }) }, t('app.retry')),
+          h(Button, { variant: 'ghost', onClick: () => window.location.reload() }, t('app.reload')))
+        const inner = h('div', { className: 'ff-content-inner' },
+          title,
+          h('div', { className: 'ff-hint' }, t('app.crashedBody')),
+          h('pre', { className: 'ff-pre ff-mono', style: { marginTop: 8 } }, detail),
+          actions)
+        return h('div', { className: 'ff-root' }, h('style', null, CSS), h('div', { className: 'ff-content' }, inner))
+      }
+    }
+
+    /** Slot entry: the boundary keeps a crash from taking the panel with it. */
+    function Panel(props) {
+      return h(PageBoundary, { t: props.t }, h(App, props))
+    }
+
     // ------------------------------------------------------------------ entry
 
     /** Left-rail entry icon; the sidebar supplies size and selection state. */
@@ -3657,6 +3711,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'file filling: dictionaries')
         const t = ctx.locale.bind(NS)
+        translate = t
         // Optional: the host's native directory picker. Without it the picker
         // still works from the home directory and a typed absolute path.
         let uiWorkspace
@@ -3677,7 +3732,7 @@ window.__ModuleLoader__.load({
           label: () => t('app.title'),
           locale: NS,
           inject: () => ({ t, uiWorkspace }),
-        }, App)), 'file filling: main panel')
+        }, Panel)), 'file filling: main panel')
       },
     }
   },

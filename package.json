@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-file-filling",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "本地优先的文件填写工作台：可维护的填写档案、按类别维护的填写技能、按路径引用的模板、可批改的文件版本与 Skill 经验沉淀。模板与材料文件不会被复制或保存；填写与解析由智能体调用模型 API，数据会随调用发送给所选模型供应商。",
