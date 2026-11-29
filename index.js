@@ -134,9 +134,10 @@ function toolDefinition(service) {
   return {
     name: 'file_filling',
     description: [
-      'Work with the local file-filling workbench: list profiles, task categories, templates and filling tasks; read one task brief (profile, category skill, template structure, parsed requirements/references, previous review marks, output directory); create a task; ask the workbench model to generate a version; or register files you produced yourself as a new version.',
+      'Work with the local file-filling workbench: list profiles, task categories and filling tasks; read one task brief (profile, category skill, the template the user pointed at, parsed requirements/references, previous review marks, output directory); create a task; ask the workbench model to generate a version; or register files you produced yourself as a new version.',
       'Typical main-agent flow: file_filling { action: "get_task", taskId } → write the document with your own file tools into the returned outputDir → file_filling { action: "submit_version", taskId, files: [absolute paths], summary, changes }. Old versions are never deleted; every version and review mark is stored in the local database.',
-      'All task/profile/template data stays in the local DSH profile database. Only the model calls the user configured in DSH send content to that provider.',
+      'Templates are not stored: a task keeps the absolute path the user chose and the plugin reads that file from its own location when it fills a version.',
+      'All task/profile data stays in the local DSH profile database. Only the model calls the user configured in DSH send content to that provider.',
       'Category skills are registered as `file-filling-*`; load one with the skill tool when you need the full filling standards.',
     ].join(' '),
     parameters: {
@@ -240,16 +241,15 @@ function actionHandler(service) {
       case 'profile.create': return service.createProfile(payload)
       case 'profile.update': return service.updateProfile(payload.profileId, payload)
       case 'profile.delete': return service.deleteProfile(payload.profileId)
-      case 'template.create': return service.createTemplate(payload)
-      case 'template.update': return service.updateTemplate(payload.templateId, payload)
-      case 'template.delete': return service.deleteTemplate(payload.templateId)
-      case 'template.get': return service.templateDetail(payload.templateId)
+      case 'dir.list': return service.listDirectory(payload?.path)
+      case 'template.inspect': return service.inspectTemplatePath(payload?.path)
       case 'task.create': return service.createTask(payload)
       case 'task.update': return service.updateTask(payload.taskId, payload)
       case 'task.delete': return service.deleteTask(payload.taskId)
-      case 'task.template.add': return service.addTaskTemplate(payload.taskId, payload.templateId)
-      case 'task.template.remove': return service.removeTaskTemplate(payload.taskId, payload.templateId)
-      case 'task.template.primary': return service.setPrimaryTemplate(payload.taskId, payload.templateId)
+      case 'task.template.add': return service.addTaskTemplate(payload.taskId, payload)
+      case 'task.template.remove': return service.removeTaskTemplate(payload.taskId, payload.templateRefId)
+      case 'task.template.primary': return service.setPrimaryTemplate(payload.taskId, payload.templateRefId)
+      case 'task.template.inspect': return service.inspectTaskTemplate(payload.taskId, payload.templateRefId)
       case 'task.input.add': return service.addTaskInput(payload.taskId, payload)
       case 'task.input.addText': return service.addTaskText(payload.taskId, payload)
       case 'task.input.remove': return service.removeTaskInput(payload.taskId, payload.inputId)
@@ -367,7 +367,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.1.0', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.2.0', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {
@@ -377,18 +377,6 @@ export function apply(ctx, config = {}) {
             }
             if (route.startsWith('file/')) {
               const file = service.resolveVersionFile(route.slice('file/'.length))
-              serveFile(request, response, file, { inline: url.searchParams.get('inline') === '1' })
-              return
-            }
-            if (route.startsWith('template/')) {
-              const file = service.resolveTemplateFile(route.slice('template/'.length))
-              serveFile(request, response, file, { inline: false })
-              return
-            }
-            if (route.startsWith('input/')) {
-              const [, taskId, inputId] = route.split('/')
-              if (taskId === undefined || inputId === undefined) throw new Error('缺少参数')
-              const file = service.resolveInputFile(taskId, inputId)
               serveFile(request, response, file, { inline: url.searchParams.get('inline') === '1' })
               return
             }

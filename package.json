@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-file-filling",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "本地优先的文件填写工作台：可维护的填写档案、按类别维护的填写技能、模板与填写任务、可批改的文件版本与 Skill 经验沉淀。",
+  "description": "本地优先的文件填写工作台：可维护的填写档案、按类别维护的填写技能、按路径引用的模板、可批改的文件版本与 Skill 经验沉淀。模板与材料文件不会被复制或保存。",
   "license": "MIT",
   "keywords": [
     "dsh-plugin",

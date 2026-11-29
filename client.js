@@ -87,6 +87,31 @@ window.__ModuleLoader__.load({
       'create.submit': '创建任务',
       'create.nameRequired': '请填写任务名称',
       'create.profileRequired': '请选择填写人档案',
+      'detail.addFile': '选择文件',
+      'detail.pasteContent': '粘贴内容',
+      'detail.noPath': '（还没有指定文件位置）',
+      'detail.inputMissing': '文件已移动或删除',
+      'detail.confirmTemplate': '使用这个模板',
+      'templates.notStored': '模板不导入、不复制：插件只在生成时读取你指定的文件位置。',
+      'picker.templateTitle': '选择模板文件',
+      'picker.inputTitle': '选择要求或参考文件',
+      'picker.home': '主目录',
+      'picker.up': '上一级',
+      'picker.refresh': '刷新',
+      'picker.empty': '这个目录里没有可用文件',
+      'picker.pickFileFirst': '请先选择一个文件',
+      'picker.loading': '正在读取目录…',
+      'picker.manual': '或直接填写绝对路径',
+      'picker.manualPlaceholder': 'C:\\资料\\月度模板.docx',
+      'picker.inspect': '检查',
+      'picker.confirm': '使用这个文件',
+      'picker.confirmTemplate': '使用这个模板',
+      'picker.onlyRead': '插件只读取这个文件，不会复制或保存到工作台目录。',
+      'picker.placeholders': '占位符',
+      'picker.noPlaceholders': '没有检测到 {{字段}} 形式的占位符',
+      'picker.preview': '内容预览',
+      'picker.kindDocx': 'Word 模板',
+      'picker.kindXlsx': 'Excel 模板',
       'detail.step1': '选择 Profile',
       'detail.subtabPrepare': '材料与生成',
       'detail.subtabReview': '版本与批改',      'detail.step1Desc': '确定填写背景、角色定位和写作风格',
@@ -354,6 +379,26 @@ window.__ModuleLoader__.load({
       'tone.warn': '需改进',
       'tone.info': '提示',
       'tone.idle': '其他',
+      'modal.closeLabel': '关闭',
+      'tasks.created': '任务已创建',
+      'detail.templateMissing': '模板文件已移动或删除，请重新指定',
+      'errors.pasteEmpty': '请先输入内容',
+      'templates.removeFromTask': '移除模板「{name}」？只影响当前任务，模板文件不会被改动。',
+      'parse.allOk': '全部解析完成',
+      'parse.partial': '解析完成：成功 {ok} 个，失败 {failed} 个',
+      'review.thisVersion': '本版本 {n} 条',
+      'review.allVersions': '全部 {n} 条',
+      'detail.step4DescXlsx': '填写智能体按类别 Skill 填写 Excel 模板，生成 XLSX 与 PDF',
+      'gen.needProfileHint': '还没有选择填写人档案：先在步骤 1 选择，否则生成会失败',
+      'gen.progress': '进度 {n}%',
+      'history.title': '变更历史',
+      'mark.multiBlock': '批改标记只能覆盖同一段落内的文字',
+      'mark.keyboardHint': '选中文字后即可标记；也可以用 Shift+方向键选择后点击「标记选中文字」',
+      'mark.markSelection': '标记选中文字',
+      'review.skillTarget': '写入「{name}」v{next}（当前 v{current}）',
+      'review.hideCurrent': '收起当前 Skill',
+      'review.showCurrent': '对比当前 Skill',
+      'errors.skillContent': '请填写技能名称，并写入至少 50 字的规范内容',
     }
 
     const en = {
@@ -427,6 +472,31 @@ window.__ModuleLoader__.load({
       'create.submit': 'Create task',
       'create.nameRequired': 'Enter a task name',
       'create.profileRequired': 'Choose a profile',
+      'detail.addFile': 'Choose file',
+      'detail.pasteContent': 'Paste content',
+      'detail.noPath': '(no file location yet)',
+      'detail.inputMissing': 'File moved or deleted',
+      'detail.confirmTemplate': 'Use this template',
+      'templates.notStored': 'Templates are not imported or copied: the plugin reads the location you point at, only when generating.',
+      'picker.templateTitle': 'Choose a template file',
+      'picker.inputTitle': 'Choose a requirement or reference file',
+      'picker.home': 'Home',
+      'picker.up': 'Up',
+      'picker.refresh': 'Refresh',
+      'picker.empty': 'No usable file in this folder',
+      'picker.pickFileFirst': 'Choose a file first',
+      'picker.loading': 'Reading the folder…',
+      'picker.manual': 'Or type an absolute path',
+      'picker.manualPlaceholder': 'C:\\Docs\\monthly-template.docx',
+      'picker.inspect': 'Inspect',
+      'picker.confirm': 'Use this file',
+      'picker.confirmTemplate': 'Use this template',
+      'picker.onlyRead': 'The plugin only reads this file; nothing is copied into the workbench folder.',
+      'picker.placeholders': 'Placeholders',
+      'picker.noPlaceholders': 'No {{field}} placeholders found',
+      'picker.preview': 'Content preview',
+      'picker.kindDocx': 'Word template',
+      'picker.kindXlsx': 'Excel template',
       'detail.step1': 'Choose a profile',
       'detail.subtabPrepare': 'Materials',
       'detail.subtabReview': 'Versions & review',
@@ -725,6 +795,7 @@ window.__ModuleLoader__.load({
       'tone.warn': 'Needs work',
       'tone.info': 'Info',
       'tone.idle': 'Other',
+      'detail.templateMissing': 'Template file moved or deleted, point at it again',
     }
 
     const CSS = `
@@ -894,6 +965,15 @@ window.__ModuleLoader__.load({
 .ff-sheet-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
 .ff-sheet-tab{font-size:12px;border:var(--ff-border);border-radius:6px;padding:3px 8px;background:var(--ff-surface-2);cursor:pointer;color:var(--dsw-alias-label-secondary)}
 .ff-sheet-tab.is-active{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-picker-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:6px;border-bottom:var(--ff-border)}
+.ff-picker-path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary)}
+.ff-picker-list{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:4px 0}
+.ff-picker-row{appearance:none;font:inherit;font-size:13px;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid transparent;background:transparent;color:var(--dsw-alias-label-primary);border-radius:6px;padding:6px 8px;cursor:pointer}
+.ff-picker-row:hover{background:var(--ff-surface-2)}
+.ff-picker-row.is-selected{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-picker-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ff-picker-meta{font-size:11.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.ff-picker-manual{display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:var(--ff-border)}
 .ff-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:24px}
 .ff-modal{width:min(680px,94vw);max-height:88vh;background:var(--dsw-alias-bg-overlay);border:var(--ff-border-strong);border-radius:14px;box-shadow:0 24px 64px color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent);display:flex;flex-direction:column;overflow:hidden}
 .ff-modal.is-wide{width:min(960px,96vw)}
@@ -1009,14 +1089,6 @@ window.__ModuleLoader__.load({
       return `${API}/file/${encodeURIComponent(fileId)}${inline ? '?inline=1' : ''}`
     }
 
-    function templateUrl(templateId) {
-      return `${API}/template/${encodeURIComponent(templateId)}`
-    }
-
-    function inputUrl(taskId, inputId) {
-      return `${API}/input/${encodeURIComponent(taskId)}/${encodeURIComponent(inputId)}`
-    }
-
     // Open-modal stack: only the topmost dialog answers Escape, so a dialog
     // opened from another dialog (a profile editor over task creation) does not
     // discard the outer form.
@@ -1041,15 +1113,6 @@ window.__ModuleLoader__.load({
       if (kind === 'docx') return t('templates.kindDocx')
       if (kind === 'xlsx') return t('templates.kindXlsx')
       return t('templates.kindOther')
-    }
-
-    function readFileBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onerror = () => reject(new Error('读取文件失败'))
-        reader.onload = () => resolve(String(reader.result ?? ''))
-        reader.readAsDataURL(file)
-      })
     }
 
     function useEscape(enabled, handler) {
@@ -1276,7 +1339,7 @@ window.__ModuleLoader__.load({
 
     // --------------------------------------------------------------- app shell
 
-    function App({ t }) {
+    function App({ t, uiWorkspace }) {
       const [state, setState] = useState(null)
       const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
@@ -1410,7 +1473,6 @@ window.__ModuleLoader__.load({
       const tasks = state.tasks ?? []
       const tabs = [
         { id: 'tasks', label: t('tab.tasks'), count: tasks.length },
-        { id: 'templates', label: t('tab.templates'), count: (state.templates ?? []).length },
         { id: 'profiles', label: t('tab.profiles'), count: (state.profiles ?? []).length },
         { id: 'skills', label: t('tab.skills'), count: (state.skills ?? []).length },
         { id: 'settings', label: t('tab.settings'), count: null },
@@ -1449,12 +1511,10 @@ window.__ModuleLoader__.load({
               notify,
               openProfileEditor,
               goProfiles: () => setTab('profiles'),
-              goTemplates: () => setTab('templates'),
               liveJob,
               taskSeed,
               onClearTaskSeed: () => setTaskSeed(null),
             }) : null,
-            tab === 'templates' ? h(TemplatesTab, { state, t, reload, notify }) : null,
             tab === 'profiles' ? h(ProfilesTab, {
               state,
               t,
@@ -1482,7 +1542,7 @@ window.__ModuleLoader__.load({
 
     // ------------------------------------------------------------------ tasks
 
-    function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, goTemplates, liveJob, taskSeed, onClearTaskSeed }) {
+    function TasksTab({ state, t, selectedTaskId, onSelectTask, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob, taskSeed, onClearTaskSeed }) {
       const [creating, setCreating] = useState(false)
       const [query, setQuery] = useState('')
       useEffect(() => {
@@ -1539,7 +1599,7 @@ window.__ModuleLoader__.load({
               notify,
               openProfileEditor,
               goProfiles,
-              goTemplates,
+              uiWorkspace,
               liveJob,
             })),
         creating ? h(TaskCreateModal, {
@@ -1632,25 +1692,89 @@ window.__ModuleLoader__.load({
       return h(Badge, { tone: 'idle' }, t('detail.raw'))
     }
 
-    function InputRow({ input, t, busy, onParse, onView, onRemove, taskId }) {
+    function InputRow({ input, t, busy, onParse, onView, onRemove }) {
       const parsed = input.parsed
       return h('div', { className: 'ff-material' },
         h('div', { className: 'ff-material-head' },
           h('div', { style: { flex: 1, minWidth: 0 } },
             h('div', { className: 'ff-material-name' }, input.name),
+            input.manual
+              ? null
+              : h('div', { className: 'ff-material-meta ff-mono', title: input.path }, input.path || t('detail.noPath')),
             h('div', { className: 'ff-material-meta' },
               statusBadge(parsed, t),
               input.manual ? h('span', { className: 'ff-badge ff-badge-idle' }, t('detail.manual')) : null,
               input.ext ? h('span', null, input.ext.toUpperCase()) : null,
               input.size ? h('span', null, formatBytes(input.size)) : null,
+              input.missing ? h('span', { className: 'ff-badge ff-badge-error' }, t('detail.inputMissing')) : null,
               h('span', null, formatTime(input.addedAt)))),
           h('div', { className: 'ff-material-actions' },
             h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: onParse }, busy ? h(Spinner) : h(Icon, { name: 'sparkles', size: 12 }), t('detail.parse')),
             parsed ? h(Button, { variant: 'ghost', size: 'sm', onClick: onView }, t('detail.viewParsed')) : null,
-            !input.manual ? h('a', { className: 'ff-btn ff-btn-ghost ff-btn-sm', href: inputUrl(taskId, input.id), download: input.fileName || input.name, title: t('detail.openFile'), 'aria-label': t('detail.openFile') }, h(Icon, { name: 'download', size: 12 })) : null,
             h(Button, { variant: 'ghost', size: 'sm', onClick: onRemove, title: t('detail.remove') }, h(Icon, { name: 'trash', size: 12 })))),
         parsed?.summary ? h('div', { className: 'ff-material-body' }, parsed.summary) : (input.textPreview ? h('div', { className: 'ff-material-body' }, input.textPreview) : null),
         input.warning ? h('div', { className: 'ff-note ff-note-warn' }, input.warning) : null)
+    }
+
+    function TemplateSection({ templates, t, onAdd, onInspect, onPrimary, onRemove }) {
+      const list = templates.map(template => h('div', { key: template.id, className: 'ff-material' },
+        h('div', { className: 'ff-material-head' },
+          h('div', { style: { flex: 1, minWidth: 0 } },
+            h('div', { className: 'ff-material-name' },
+              template.isPrimary ? h(Icon, { name: 'star', size: 11 }) : null,
+              ' ',
+              template.name),
+            h('div', { className: 'ff-material-meta ff-mono', title: template.path }, template.path),
+            h('div', { className: 'ff-material-meta' },
+              template.isPrimary ? h(Badge, { tone: 'brand' }, t('detail.primary')) : null,
+              h(Badge, { tone: 'idle' }, template.kind === 'xlsx' ? 'XLSX' : 'DOCX'),
+              template.exists
+                ? h(Badge, { tone: 'success' }, formatBytes(template.size))
+                : h(Badge, { tone: 'error' }, t('detail.templateMissing')))),
+          h('div', { className: 'ff-material-actions' },
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', onClick: () => onInspect(template) }, t('templates.view')),
+            template.isPrimary ? null : h(Button, { variant: 'ghost', size: 'sm', icon: 'star', onClick: () => onPrimary(template) }, t('detail.setPrimary')),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'trash', onClick: () => onRemove(template) }, t('detail.removeTemplate'))))))
+      return h('div', null,
+        h('div', { className: 'ff-note' },
+          h('div', { className: 'ff-row' },
+            h(Icon, { name: 'folder', size: 13 }),
+            h('strong', null, t('detail.templates')),
+            h('span', { className: 'ff-spacer' }),
+            h(Button, { variant: 'primary', size: 'sm', icon: 'plus', onClick: onAdd }, t('detail.addTemplate'))),
+          h('div', { className: 'ff-small ff-muted', style: { marginTop: 4 } }, t('templates.notStored'))),
+        templates.length === 0
+          ? h('div', { className: 'ff-hint', style: { marginTop: 8 } }, t('detail.noTemplateBody'))
+          : h('div', { className: 'ff-list', style: { marginTop: 8 } }, list))
+    }
+
+    function InputSection({ title, empty, inputs, t, busy, onAdd, onPaste, onParse, onView, onRemove }) {
+      const list = inputs.map(input => h(InputRow, {
+        key: input.id,
+        input,
+        t,
+        busy: busy === `parse-${input.id}`,
+        onParse: () => onParse(input),
+        onView: () => onView(input),
+        onRemove: () => onRemove(input),
+      }))
+      return h('div', { style: { marginTop: 14 } },
+        h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
+          h('div', { className: 'ff-section-title', style: { marginBottom: 0 } },
+            title,
+            h('span', { className: 'ff-badge ff-badge-idle' }, inputs.length)),
+          h('div', { className: 'ff-row' },
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'plus', onClick: onAdd }, t('detail.addFile')),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: onPaste }, t('detail.pasteContent')))),
+        h('div', { className: 'ff-list', style: { marginTop: 8 } },
+          inputs.length === 0 ? h('div', { className: 'ff-hint' }, empty) : list))
+    }
+
+    function ParseAllRow({ t, busy, onParseAll }) {
+      return h('div', { className: 'ff-row', style: { marginTop: 6 } },
+        h(Button, { variant: 'soft', size: 'sm', icon: 'sparkles', disabled: busy === 'parse-all', onClick: onParseAll },
+          busy === 'parse-all' ? h(Spinner) : null,
+          t('detail.parseAll')))
     }
 
     function PasteInputModal({ kind, taskId, t, onClose, onSaved, notify }) {
@@ -1766,7 +1890,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-    function TaskDetail({ state, task, t, reload, notify, openProfileEditor, goProfiles, goTemplates, liveJob }) {
+    function TaskDetail({ state, task, t, reload, notify, openProfileEditor, goProfiles, uiWorkspace, liveJob }) {
       const [intent, setIntent] = useState(task.intent ?? { text: '', principles: '', notes: '' })
       const [formats, setFormats] = useState(task.formats ?? [])
       const [busy, setBusy] = useState('')
@@ -1777,11 +1901,9 @@ window.__ModuleLoader__.load({
       const [versionId, setVersionId] = useState(null)
       const [versionData, setVersionData] = useState(null)
       const [versionLoading, setVersionLoading] = useState(false)
-      const [pickingTemplate, setPickingTemplate] = useState(false)
+      const [picker, setPicker] = useState(null)
+      const [inspectingTemplate, setInspectingTemplate] = useState(null)
       const [view, setView] = useState(task.versions.length > 0 ? 'review' : 'prepare')
-      const templateInput = useRef(null)
-      const requirementInput = useRef(null)
-      const referenceInput = useRef(null)
       const prepareAnchor = useRef(null)
       const reviewAnchor = useRef(null)
 
@@ -1837,49 +1959,55 @@ window.__ModuleLoader__.load({
       const shownJob = liveJob?.status === 'running' ? liveJob : (task.lastJob ?? null)
       const jobProgress = Math.max(3, Math.min(100, Number(shownJob?.progress) || 0))
 
-      const uploadFile = async (kind, file) => {
-        if (!file) return
-        if (file.size > 200 * 1024 * 1024) { notify(t('modal.fileTooLarge'), 'error'); return }
-        setBusy(`upload-${kind}`)
-        try {
-          const dataBase64 = await readFileBase64(file)
-          if (kind === 'template') {
-            const created = await callAction('template.create', {
-              name: file.name.replace(/\.[^.]+$/, '') || file.name,
-              fileName: file.name,
-              dataBase64,
-            })
-            await callAction('task.template.add', { taskId: task.id, templateId: created.templateId })
-            notify(t('templates.created'))
-          } else {
-            const added = await callAction('task.input.add', {
-              taskId: task.id,
-              kind,
-              fileName: file.name,
-              dataBase64,
-            })
-            notify(t('app.saved'))
-            if (state.settings?.autoParse === true && added.inputId) {
-              setBusy(`parse-${added.inputId}`)
-              try {
-                await callAction('task.input.parse', { taskId: task.id, inputId: added.inputId })
-              } catch (failure) {
-                notify(String(failure?.message ?? failure), 'error')
-              }
-            }
+      const addTemplateByPath = async (path) => {
+        await callAction('task.template.add', { taskId: task.id, path })
+        setPicker(null)
+        notify(t('app.saved'))
+        await refresh()
+      }
+
+      const addInputByPath = async (path) => {
+        const kind = picker?.kind ?? 'reference'
+        const added = await callAction('task.input.add', { taskId: task.id, kind, path })
+        setPicker(null)
+        notify(t('app.saved'))
+        if (state.settings?.autoParse === true && added.inputId) {
+          setBusy(`parse-${added.inputId}`)
+          try {
+            await callAction('task.input.parse', { taskId: task.id, inputId: added.inputId })
+          } catch (failure) {
+            notify(String(failure?.message ?? failure), 'error')
+          } finally {
+            setBusy('')
           }
+        }
+        await refresh()
+      }
+
+      const makePrimary = async (template) => {
+        try {
+          await callAction('task.template.primary', { taskId: task.id, templateRefId: template.id })
           await refresh()
         } catch (failure) {
           notify(String(failure?.message ?? failure), 'error')
-        } finally {
-          setBusy('')
         }
       }
 
-      const onPickFile = (kind) => async (event) => {
-        const file = event.target.files?.[0]
-        event.target.value = ''
-        await uploadFile(kind, file)
+      const removeTemplate = (template) => {
+        setConfirm({
+          title: t('detail.removeTemplate'),
+          body: fill(t('templates.removeFromTask'), { name: template.name }),
+          danger: true,
+          onConfirm: async () => {
+            try {
+              await callAction('task.template.remove', { taskId: task.id, templateRefId: template.id })
+              setConfirm(null)
+              await refresh()
+            } catch (failure) {
+              notify(String(failure?.message ?? failure), 'error')
+            }
+          },
+        })
       }
 
       const jumpTo = (target) => {
@@ -2106,114 +2234,66 @@ window.__ModuleLoader__.load({
           desc: t('detail.step2Desc'),
           done: templates.length > 0 || requirements.length > 0,
           t,
-          actions: [
-            h(Button, { key: 'library', variant: 'ghost', size: 'sm', icon: 'folder', onClick: () => setPickingTemplate(true) }, t('detail.fromLibrary')),
-            h(Button, { key: 'upload', variant: 'ghost', size: 'sm', icon: 'upload', disabled: busy === 'upload-template', onClick: () => templateInput.current?.click() }, busy === 'upload-template' ? h(Spinner) : t('detail.uploadTemplate')),
-          ],
         },
-        h('div', null,
-          h('div', { className: 'ff-section-title' }, t('detail.templates')),
-          templates.length === 0
-            ? h('div', { className: 'ff-hint' }, t('detail.noTemplateBody'))
-            : h('div', { className: 'ff-chip-list' },
-              templates.map(template => h('span', { key: template.id, className: `ff-chip${template.isPrimary ? ' is-primary' : ''}` },
-                template.isPrimary ? h(Icon, { name: 'star', size: 11 }) : h(Icon, { name: template.kind === 'xlsx' ? 'layers' : 'file', size: 11 }),
-                h('span', null, template.name),
-                !template.isPrimary ? h('button', {
-                  type: 'button',
-                  title: t('detail.setPrimary'),
-                  'aria-label': t('detail.setPrimary'),
-                  onClick: async () => {
-                    try {
-                      await callAction('task.template.primary', { taskId: task.id, templateId: template.id })
-                      await refresh()
-                    } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
-                  },
-                }, h(Icon, { name: 'star', size: 11 })) : null,
-                h('button', {
-                  type: 'button',
-                  title: t('detail.removeTemplate'),
-                  'aria-label': t('detail.removeTemplate'),
-                  onClick: () => setConfirm({
-                    title: t('detail.removeTemplate'),
-                    body: fill(t('templates.removeFromTask'), { name: template.name }),
-                    danger: true,
-                    onConfirm: async () => {
-                      try {
-                        await callAction('task.template.remove', { taskId: task.id, templateId: template.id })
-                        setConfirm(null)
-                        await refresh()
-                      } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
-                    },
-                  }),
-                }, h(Icon, { name: 'close', size: 11 }))))),
-
-        h('div', { style: { marginTop: 14 } },
-          h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
-            h('div', { className: 'ff-section-title', style: { marginBottom: 0 } }, t('detail.requirements'), h('span', { className: 'ff-badge ff-badge-idle' }, requirements.length)),
-            h('div', { className: 'ff-row' },
-              h(Button, { variant: 'ghost', size: 'sm', icon: 'upload', disabled: busy === 'upload-requirement', onClick: () => requirementInput.current?.click() }, t('detail.addRequirement')),
-              h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => setPasteKind('requirement') }, t('detail.pasteRequirement')))),
-          h('div', { className: 'ff-list', style: { marginTop: 8 } },
-            requirements.length === 0
-              ? h('div', { className: 'ff-hint' }, t('detail.noRequirementBody'))
-              : requirements.map(input => h(InputRow, {
-                key: input.id,
-                input,
-                t,
-                taskId: task.id,
-                busy: busy === `parse-${input.id}`,
-                onParse: () => parseInput(input),
-                onView: () => setParsedInput(input),
-                onRemove: () => setConfirm({
-                  title: t('detail.remove'),
-                  body: input.name,
-                  danger: true,
-                  onConfirm: async () => {
-                    try {
-                      await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
-                      setConfirm(null)
-                      await refresh()
-                    } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
-                  },
-                }),
-              })))),
-        requirements.length > 0 ? h('div', { className: 'ff-row', style: { marginTop: 6 } },
-          h(Button, { variant: 'soft', size: 'sm', icon: 'sparkles', disabled: busy === 'parse-all', onClick: parseAll }, busy === 'parse-all' ? h(Spinner) : null, t('detail.parseAll'))) : null,
-
-        h('div', { style: { marginTop: 14 } },
-          h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
-            h('div', { className: 'ff-section-title', style: { marginBottom: 0 } }, t('detail.references'), h('span', { className: 'ff-badge ff-badge-idle' }, references.length)),
-            h('div', { className: 'ff-row' },
-              h(Button, { variant: 'ghost', size: 'sm', icon: 'upload', disabled: busy === 'upload-reference', onClick: () => referenceInput.current?.click() }, t('detail.addReference')),
-              h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => setPasteKind('reference') }, t('detail.pasteReference')))),
-          h('div', { className: 'ff-list', style: { marginTop: 8 } },
-            references.length === 0
-              ? h('div', { className: 'ff-hint' }, t('detail.noReferenceBody'))
-              : references.map(input => h(InputRow, {
-                key: input.id,
-                input,
-                t,
-                taskId: task.id,
-                busy: busy === `parse-${input.id}`,
-                onParse: () => parseInput(input),
-                onView: () => setParsedInput(input),
-                onRemove: () => setConfirm({
-                  title: t('detail.remove'),
-                  body: input.name,
-                  danger: true,
-                  onConfirm: async () => {
-                    try {
-                      await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
-                      setConfirm(null)
-                      await refresh()
-                    } catch (failure) { notify(String(failure?.message ?? failure), 'error') }
-                  },
-                }),
-              }))))),
-        h('input', { ref: templateInput, type: 'file', style: { display: 'none' }, onChange: onPickFile('template') }),
-        h('input', { ref: requirementInput, type: 'file', style: { display: 'none' }, onChange: onPickFile('requirement') }),
-        h('input', { ref: referenceInput, type: 'file', style: { display: 'none' }, onChange: onPickFile('reference') })),
+        h(TemplateSection, {
+          templates,
+          t,
+          onAdd: () => setPicker({ mode: 'template' }),
+          onInspect: template => setInspectingTemplate(template),
+          onPrimary: makePrimary,
+          onRemove: removeTemplate,
+        }),
+        h(InputSection, {
+          title: t('detail.requirements'),
+          empty: t('detail.noRequirementBody'),
+          inputs: requirements,
+          t,
+          busy,
+          onAdd: () => setPicker({ mode: 'input', kind: 'requirement' }),
+          onPaste: () => setPasteKind('requirement'),
+          onParse: parseInput,
+          onView: input => setParsedInput(input),
+          onRemove: input => setConfirm({
+            title: t('detail.remove'),
+            body: input.name,
+            danger: true,
+            onConfirm: async () => {
+              try {
+                await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
+                setConfirm(null)
+                await refresh()
+              } catch (failure) {
+                notify(String(failure?.message ?? failure), 'error')
+              }
+            },
+          }),
+        }),
+        h(InputSection, {
+          title: t('detail.references'),
+          empty: t('detail.noReferenceBody'),
+          inputs: references,
+          t,
+          busy,
+          onAdd: () => setPicker({ mode: 'input', kind: 'reference' }),
+          onPaste: () => setPasteKind('reference'),
+          onParse: parseInput,
+          onView: input => setParsedInput(input),
+          onRemove: input => setConfirm({
+            title: t('detail.remove'),
+            body: input.name,
+            danger: true,
+            onConfirm: async () => {
+              try {
+                await callAction('task.input.remove', { taskId: task.id, inputId: input.id })
+                setConfirm(null)
+                await refresh()
+              } catch (failure) {
+                notify(String(failure?.message ?? failure), 'error')
+              }
+            },
+          }),
+        }),
+        requirements.length > 0 ? h(ParseAllRow, { t, busy, onParseAll: parseAll }) : null),
 
         h(StepCard, {
           index: 3,
@@ -2359,21 +2439,19 @@ window.__ModuleLoader__.load({
           onSaved: async () => { setPasteKind(null); notify(t('app.saved')); await refresh() },
         }) : null,
         parsedInput !== null ? h(ParsedModal, { input: parsedInput, t, onClose: () => setParsedInput(null) }) : null,
-        pickingTemplate ? h(TemplatePickerModal, {
-          state,
+        picker !== null ? h(FilePickerModal, {
+          mode: picker.mode,
+          kind: picker.kind,
           t,
-          excludeIds: templates.map(item => item.id),
-          onClose: () => setPickingTemplate(false),
-          onPick: async (templateId) => {
-            try {
-              await callAction('task.template.add', { taskId: task.id, templateId })
-              setPickingTemplate(false)
-              await refresh()
-            } catch (failure) {
-              notify(String(failure?.message ?? failure), 'error')
-            }
-          },
-          onGoTemplates: () => { setPickingTemplate(false); goTemplates() },
+          uiWorkspace,
+          onClose: () => setPicker(null),
+          onConfirm: picker.mode === 'template' ? addTemplateByPath : addInputByPath,
+        }) : null,
+        inspectingTemplate !== null ? h(TemplateInspectModal, {
+          taskId: task.id,
+          template: inspectingTemplate,
+          t,
+          onClose: () => setInspectingTemplate(null),
         }) : null,
         confirm !== null ? h(ConfirmModal, {
           title: confirm.title,
@@ -2866,179 +2944,207 @@ window.__ModuleLoader__.load({
         }) : null)
     }
 
-    function TemplateAddModal({ t, onClose, onSaved, notify }) {
-      const [name, setName] = useState('')
-      const [description, setDescription] = useState('')
-      const [file, setFile] = useState(null)
-      const [path, setPath] = useState('')
-      const [busy, setBusy] = useState(false)
+    const TEMPLATE_EXTENSIONS = ['docx', 'xlsx']
+    const INPUT_EXTENSIONS = ['docx', 'xlsx', 'pdf', 'txt', 'md', 'csv', 'json', 'html', 'htm', 'rtf', 'doc']
+
+    /**
+     * In-page file picker. Nothing is uploaded: the user browses their own disk,
+     * and the chosen absolute path is all the task keeps.
+     */
+    function FilePickerModal({ mode, kind, t, uiWorkspace, onClose, onConfirm }) {
+      const allowed = mode === 'template' ? TEMPLATE_EXTENSIONS : INPUT_EXTENSIONS
+      const [listing, setListing] = useState(null)
+      const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
-      const fileInput = useRef(null)
-      const submit = async () => {
-        if (file === null && path.trim() === '') { setError(t('errors.templateRequired')); return }
-        if (name.trim() === '') { setError(t('errors.nameRequired')); return }
+      const [selected, setSelected] = useState('')
+      const [manualPath, setManualPath] = useState('')
+      const [inspection, setInspection] = useState(null)
+      const [inspecting, setInspecting] = useState(false)
+      const [busy, setBusy] = useState(false)
+
+      const loadDirectory = useCallback(async (target) => {
+        setLoading(true)
+        setError('')
+        try {
+          const result = await callAction('dir.list', { path: target ?? '' })
+          setListing(result)
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setLoading(false)
+        }
+      }, [])
+
+      useEffect(() => {
+        let alive = true
+        ;(async () => {
+          const pick = typeof uiWorkspace?.pickDirectory === 'function' ? uiWorkspace.pickDirectory.bind(uiWorkspace) : null
+          if (pick !== null) {
+            try {
+              const chosen = await pick()
+              if (!alive) return
+              if (typeof chosen === 'string' && chosen !== '') {
+                await loadDirectory(chosen)
+                return
+              }
+            } catch { /* fall back to the home directory */ }
+          }
+          if (alive) await loadDirectory('')
+        })()
+        return () => { alive = false }
+      }, [loadDirectory, uiWorkspace])
+
+      const inspect = async (target) => {
+        const value = String(target ?? '').trim()
+        if (value === '') { setError(t('picker.pickFileFirst')); return }
+        setInspecting(true)
+        setError('')
+        try {
+          const result = await callAction('template.inspect', { path: value })
+          setInspection(result)
+          setSelected(result.path)
+          setManualPath(result.path)
+        } catch (failure) {
+          setInspection(null)
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setInspecting(false)
+        }
+      }
+
+      const confirm = async () => {
+        const target = manualPath.trim() !== '' ? manualPath.trim() : selected
+        if (target === '') { setError(t('picker.pickFileFirst')); return }
         setBusy(true)
         setError('')
         try {
-          const payload = { name, description }
-          if (file !== null) {
-            payload.fileName = file.name
-            payload.dataBase64 = await readFileBase64(file)
-          } else {
-            payload.path = path.trim()
-            payload.fileName = path.trim().split(/[\\/]/).pop() ?? 'template'
-          }
-          await callAction('template.create', payload)
-          notify(t('templates.created'))
-          await onSaved()
-          onClose()
+          await onConfirm(target)
         } catch (failure) {
           setError(String(failure?.message ?? failure))
         } finally {
           setBusy(false)
         }
       }
+
+      const entries = listing?.entries ?? []
+      const directories = entries.filter(entry => entry.isDir)
+      const files = entries.filter(entry => !entry.isDir && allowed.includes(entry.ext))
+      const title = mode === 'template' ? t('picker.templateTitle') : t('picker.inputTitle')
+
+      const entryRow = (entry) => h('button', {
+        key: entry.path,
+        type: 'button',
+        className: `ff-picker-row${selected === entry.path ? ' is-selected' : ''}`,
+        onClick: () => {
+          if (entry.isDir) {
+            loadDirectory(entry.path)
+            setSelected('')
+            setInspection(null)
+            setManualPath('')
+          } else if (mode === 'template') {
+            inspect(entry.path)
+          } else {
+            setSelected(entry.path)
+            setManualPath(entry.path)
+          }
+        },
+      },
+      h(Icon, { name: entry.isDir ? 'folder' : 'file', size: 14 }),
+      h('span', { className: 'ff-picker-name' }, entry.name),
+      h('span', { className: 'ff-picker-meta' }, entry.isDir ? '' : `${(entry.ext || '').toUpperCase()} · ${formatBytes(entry.size)}`))
+
       return h(Modal, {
-        title: t('templates.addTitle'),
+        title,
+        subtitle: t('picker.onlyRead'),
         onClose,
+        size: 'wide',
         footer: [
           h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
-          h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: submit }, busy ? h(Spinner) : null, t('templates.submit')),
+          h(Button, {
+            key: 'ok',
+            variant: 'primary',
+            disabled: busy || (mode === 'template' && inspection === null) || (mode === 'input' && manualPath.trim() === ''),
+            onClick: confirm,
+            icon: 'check',
+          }, busy ? h(Spinner) : null, mode === 'template' ? t('picker.confirmTemplate') : t('picker.confirm')),
         ],
       },
       error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
-      h(Field, { label: t('templates.name'), required: true }, h('input', { className: 'ff-input', value: name, onChange: event => setName(event.target.value), placeholder: t('templates.namePlaceholder'), autoFocus: true })),
-      h(Field, { label: t('templates.description') }, h('input', { className: 'ff-input', value: description, onChange: event => setDescription(event.target.value), placeholder: t('templates.descriptionPlaceholder') })),
-      h(Field, { label: t('templates.file'), hint: t('templates.uploadHint') },
+      h('div', { className: 'ff-picker-toolbar' },
+        h(Button, { variant: 'ghost', size: 'sm', icon: 'folder', onClick: () => loadDirectory(listing?.home ?? '') }, t('picker.home')),
+        h(Button, { variant: 'ghost', size: 'sm', icon: 'arrowLeft', disabled: !listing?.parent, onClick: () => loadDirectory(listing?.parent ?? '') }, t('picker.up')),
+        h(Button, { variant: 'ghost', size: 'sm', icon: 'refresh', onClick: () => loadDirectory(listing?.path ?? '') }, t('picker.refresh')),
+        h('span', { className: 'ff-picker-path ff-mono' }, listing?.path ?? '')),
+      h('div', { className: 'ff-picker-list' },
+        loading ? h(Spinner, { label: t('picker.loading') }) : null,
+        !loading && directories.length === 0 && files.length === 0
+          ? h('div', { className: 'ff-hint', style: { padding: '14px 4px' } }, t('picker.empty'))
+          : null,
+        !loading ? directories.map(entryRow) : null,
+        !loading ? files.map(entryRow) : null),
+      inspection !== null ? h('div', { className: 'ff-note ff-note-success' },
         h('div', { className: 'ff-row' },
-          h(Button, { variant: 'soft', icon: 'upload', onClick: () => fileInput.current?.click() }, t('app.browse')),
-          file !== null ? h('span', { className: 'ff-small' }, fill(t('modal.selected'), { name: file.name })) : null),
-        h('input', { ref: fileInput, type: 'file', style: { display: 'none' }, onChange: event => { setFile(event.target.files?.[0] ?? null); event.target.value = '' } })),
-      h(Field, { label: t('app.path'), hint: t('templates.pathHint') },
-        h('input', { className: 'ff-input', value: path, onChange: event => setPath(event.target.value), placeholder: 'C:\\path\\to\\template.docx' })))
+          h(Icon, { name: 'file', size: 13 }),
+          h('strong', null, inspection.name),
+          h(Badge, { tone: 'idle' }, inspection.kind === 'xlsx' ? t('picker.kindXlsx') : t('picker.kindDocx')),
+          h('span', { className: 'ff-small ff-muted' }, formatBytes(inspection.size)),
+          h('span', { className: 'ff-spacer' }),
+          h(Badge, { tone: (inspection.placeholders ?? []).length > 0 ? 'brand' : 'warn' }, `${t('picker.placeholders')} ${(inspection.placeholders ?? []).length}`)),
+        (inspection.placeholders ?? []).length > 0
+          ? h('div', { className: 'ff-chip-list', style: { marginTop: 6 } },
+            inspection.placeholders.slice(0, 30).map((item, index) => h('span', { key: index, className: 'ff-chip ff-mono' }, item)))
+          : h('div', { className: 'ff-small', style: { marginTop: 4 } }, t('picker.noPlaceholders')),
+        (inspection.warnings ?? []).map((warning, index) => h('div', { key: index, className: 'ff-small', style: { marginTop: 4 } }, warning))) : null,
+      h('div', { className: 'ff-picker-manual' },
+        h('div', { className: 'ff-label' }, t('picker.manual')),
+        h('div', { className: 'ff-row' },
+          h('input', {
+            className: 'ff-input ff-mono',
+            value: manualPath,
+            placeholder: t('picker.manualPlaceholder'),
+            onChange: event => { setManualPath(event.target.value); setSelected(event.target.value); setInspection(null) },
+            onKeyDown: event => { if (event.key === 'Enter' && mode === 'template') inspect(event.currentTarget.value) },
+          }),
+          mode === 'template'
+            ? h(Button, { variant: 'soft', size: 'sm', disabled: inspecting, onClick: () => inspect(manualPath) }, inspecting ? h(Spinner) : null, t('picker.inspect'))
+            : null)))
     }
 
-    function TemplateViewModal({ template, t, onClose }) {
-      const [detail, setDetail] = useState(null)
+    function TemplateInspectModal({ taskId, template, t, onClose }) {
+      const [info, setInfo] = useState(null)
       const [loading, setLoading] = useState(true)
+      const [error, setError] = useState('')
       useEffect(() => {
         let alive = true
-        callAction('template.get', { templateId: template.id })
-          .then(result => { if (alive) setDetail(result.template) })
-          .catch(() => { if (alive) setDetail(null) })
+        callAction('task.template.inspect', { taskId, templateRefId: template.id })
+          .then((result) => { if (alive) setInfo(result) })
+          .catch((failure) => { if (alive) setError(String(failure?.message ?? failure)) })
           .finally(() => { if (alive) setLoading(false) })
         return () => { alive = false }
-      }, [template.id])
-      const shown = detail ?? template
+      }, [taskId, template.id])
       return h(Modal, {
-        title: `${t('templates.viewTitle')} · ${template.name}`,
-        subtitle: `${formatKindLabel(template.kind, t)} · ${fill(t('templates.placeholders'), { n: (template.placeholders ?? []).length })}`,
+        title: `${t('templates.view')} · ${template.name}`,
+        subtitle: template.path,
         onClose,
         size: 'wide',
         footer: h(Button, { variant: 'soft', onClick: onClose }, t('app.close')),
       },
-      (template.placeholders ?? []).length > 0 ? h('div', null,
-        h('div', { className: 'ff-section-title' }, t('templates.placeholdersLabel')),
-        h('div', { className: 'ff-chip-list' }, template.placeholders.map((item, index) => h('span', { key: index, className: 'ff-chip ff-mono' }, item)))) : null,
-      shown.warning ? h('div', { className: 'ff-note ff-note-warn' }, shown.warning) : null,
-      loading
-        ? h(Spinner, { label: t('app.loading') })
-        : h('pre', { className: 'ff-pre' }, shown.text || shown.textPreview || t('templates.noText')))
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      loading ? h(Spinner, { label: t('app.loading') }) : null,
+      info !== null ? h('div', null,
+        h('div', { className: 'ff-row' },
+          h(Badge, { tone: 'brand' }, info.kind === 'xlsx' ? t('picker.kindXlsx') : t('picker.kindDocx')),
+          h('span', { className: 'ff-small ff-muted' }, formatBytes(info.size)),
+          h('span', { className: 'ff-small ff-muted' }, formatTime(info.updatedAt))),
+        (info.placeholders ?? []).length > 0
+          ? h('div', null,
+            h('div', { className: 'ff-section-title', style: { marginTop: 10 } }, `${t('picker.placeholders')}（${info.placeholders.length}）`),
+            h('div', { className: 'ff-chip-list' }, info.placeholders.slice(0, 60).map((item, index) => h('span', { key: index, className: 'ff-chip ff-mono' }, item))))
+          : h('div', { className: 'ff-note ff-note-warn', style: { marginTop: 8 } }, t('picker.noPlaceholders')),
+        h('div', { className: 'ff-section-title', style: { marginTop: 12 } }, t('picker.preview')),
+        h('pre', { className: 'ff-pre' }, info.preview || t('templates.noText'))) : null)
     }
 
-    function TemplatesTab({ state, t, reload, notify }) {
-      const [adding, setAdding] = useState(false)
-      const [viewing, setViewing] = useState(null)
-      const [confirm, setConfirm] = useState(null)
-      const templates = state.templates ?? []
-      return h('div', null,
-        h(SectionHead, {
-          title: t('templates.title'),
-          count: templates.length,
-          actions: h(Button, { variant: 'primary', icon: 'plus', onClick: () => setAdding(true) }, t('templates.add')),
-        }),
-        h('div', { className: 'ff-hint', style: { marginBottom: 12 } }, t('templates.subtitle')),
-        templates.length === 0
-          ? h(EmptyState, {
-            title: t('templates.empty'),
-            body: t('templates.emptyBody'),
-            icon: 'folder',
-            action: h(Button, { variant: 'primary', icon: 'plus', onClick: () => setAdding(true) }, t('templates.add')),
-          })
-          : h('div', { className: 'ff-template-grid' },
-            templates.map(template => h('div', { key: template.id, className: 'ff-template-card' },
-              h('div', { className: 'ff-row', style: { justifyContent: 'space-between', alignItems: 'flex-start' } },
-                h('div', { className: 'ff-template-name' }, template.name),
-                h(Badge, { tone: template.kind === 'docx' ? 'brand' : template.kind === 'xlsx' ? 'success' : 'idle' }, formatKindLabel(template.kind, t))),
-              h('div', { className: 'ff-template-meta' },
-                h('span', null, fill(t('templates.placeholders'), { n: (template.placeholders ?? []).length })),
-                h('span', null, formatBytes(template.size)),
-                h('span', null, formatTime(template.updatedAt))),
-              template.description ? h('div', { className: 'ff-small ff-muted' }, template.description) : null,
-              template.textPreview ? h('div', { className: 'ff-material-body' }, template.textPreview) : null,
-              template.warning ? h('div', { className: 'ff-note ff-note-warn' }, template.warning) : null,
-              h('div', { className: 'ff-row' },
-                h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', onClick: () => setViewing(template) }, t('templates.view')),
-                h('a', { className: 'ff-btn ff-btn-ghost ff-btn-sm', href: templateUrl(template.id), download: template.fileName }, h(Icon, { name: 'download', size: 12 }), t('app.download')),
-                h(Button, {
-                  variant: 'ghost',
-                  size: 'sm',
-                  icon: 'trash',
-                  onClick: () => setConfirm({
-                    title: t('app.delete'),
-                    body: t('templates.deleteConfirm'),
-                    danger: true,
-                    onConfirm: async () => {
-                      try {
-                        await callAction('template.delete', { templateId: template.id })
-                        setConfirm(null)
-                        await reload()
-                      } catch (failure) {
-                        notify(String(failure?.message ?? failure), 'error')
-                      }
-                    },
-                  }),
-                }, t('app.delete')))))),
-        adding ? h(TemplateAddModal, { t, notify, onClose: () => setAdding(false), onSaved: reload }) : null,
-        viewing !== null ? h(TemplateViewModal, { template: viewing, t, onClose: () => setViewing(null) }) : null,
-        confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: false, onClose: () => setConfirm(null) }) : null)
-    }
-
-    function TemplatePickerModal({ state, t, excludeIds, onClose, onPick, onGoTemplates }) {
-      const templates = (state.templates ?? []).filter(template => !(excludeIds ?? []).includes(template.id))
-      return h(Modal, {
-        title: t('detail.fromLibrary'),
-        onClose,
-        size: 'wide',
-        footer: [
-          h(Button, { key: 'go', variant: 'ghost', onClick: onGoTemplates }, t('templates.title')),
-          h(Button, { key: 'close', variant: 'soft', onClick: onClose }, t('app.close')),
-        ],
-      },
-      templates.length === 0
-        ? h(EmptyState, {
-          title: t('templates.empty'),
-          body: t('templates.emptyBody'),
-          icon: 'folder',
-          action: h(Button, { variant: 'primary', onClick: onGoTemplates }, t('templates.add')),
-        })
-        : h('div', { className: 'ff-template-grid' },
-          templates.map(template => h('button', {
-            key: template.id,
-            type: 'button',
-            className: 'ff-template-card',
-            style: { textAlign: 'left', cursor: 'pointer', font: 'inherit', color: 'inherit' },
-            onClick: () => onPick(template.id),
-          },
-          h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
-            h('div', { className: 'ff-template-name' }, template.name),
-            h(Badge, { tone: 'idle' }, formatKindLabel(template.kind, t))),
-          h('div', { className: 'ff-template-meta' },
-            h('span', null, fill(t('templates.placeholders'), { n: (template.placeholders ?? []).length })),
-            h('span', null, formatBytes(template.size)))))))
-    }
-
-    // --------------------------------------------------------------- profiles
 
     function ProfilesTab({ state, t, reload, notify, openProfileEditor, onCreateTask }) {
       const [confirm, setConfirm] = useState(null)
@@ -3457,6 +3563,14 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'file filling: dictionaries')
         const t = ctx.locale.bind(NS)
+        // Optional: the host's native directory picker. Without it the picker
+        // still works from the home directory and a typed absolute path.
+        let uiWorkspace
+        try {
+          uiWorkspace = typeof ctx.get === 'function' ? ctx.get('uiWorkspace') : undefined
+        } catch {
+          uiWorkspace = undefined
+        }
         ctx.effect(() => ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: PANEL_ID,
@@ -3468,7 +3582,7 @@ window.__ModuleLoader__.load({
           key: PANEL_ID,
           label: () => t('app.title'),
           locale: NS,
-          inject: () => ({ t }),
+          inject: () => ({ t, uiWorkspace }),
         }, App)), 'file filling: main panel')
       },
     }
