@@ -253,6 +253,7 @@ const noop = () => {}
 const tree = taskWithMark.tree
 
 check('App', { t, uiWorkspace: undefined }, '2026 年 11 月月报')
+check('App', { t, uiWorkspace: undefined }, t('tab.manager'))
 check('App', { t, uiWorkspace: undefined }, t('tab.recognize'))
 check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.title'))
 check('DataFlowModal', { t, onClose: noop, onOpenSettings: noop }, t('privacy.localModelTitle'))
@@ -439,6 +440,40 @@ check('SkillsTab', { state, t, reload: noop, notify: noop })
 check('SettingsTab', { state, t, reload: noop, notify: noop })
 check('PreviewPane', { preview: taskWithMark.node.preview, marks: taskWithMark.marks, files: taskWithMark.node.files, t, version: { id: 'n1', number: 2, mode: 'docx-fill' }, onAddMark: async () => ({ ok: true }), selectedMarkId: null, onSelectMark: noop, notify: noop }, '月末'.slice(0, 1))
 check('MarksPanel', { t, marks: taskWithMark.marks, allMarkCount: 1, selectedMarkId: null, onSelectMark: noop, onDelete: noop, onImprove: noop, proposing: false }, t('review.marks'))
+// Branch details: requirements, references and intent per branch.
+{
+  const forkWithMaterials = {
+    id: 'fork1',
+    children: [
+      {
+        id: 'c1', active: true, nodes: 2, leafId: 'leaf1', sequence: 2, summary: 'A 分支', at: new Date().toISOString(),
+        materials: {
+          requirements: [{ name: '要求A.txt', summary: '金额单位万元' }],
+          references: [{ name: '参考A.txt', summary: '' }],
+          intent: { text: '按 A 口径填写', principles: '数据先行', notes: '' },
+        },
+      },
+      {
+        id: 'c2', active: false, nodes: 1, leafId: 'leaf2', sequence: 3, summary: 'B 分支', at: new Date().toISOString(),
+        materials: { requirements: [], references: [], intent: { text: '', principles: '', notes: '' } },
+      },
+    ],
+  }
+  const start = strings.length
+  render(React.createElement(components.BranchMenu, { fork: forkWithMaterials, t, onPick: noop, onClose: noop }))
+  const menu = strings.slice(start).join(' ')
+  const checks = [
+    ['branch requirements listed', menu.includes('要求A.txt')],
+    ['branch references listed', menu.includes('参考A.txt')],
+    ['branch intent shown', menu.includes('按 A 口径填写') && menu.includes('数据先行')],
+    ['empty branch says so', menu.includes(t('branch.noRequirement')) && menu.includes(t('branch.noIntent'))],
+    ['both branches named', menu.includes('A 分支') && menu.includes('B 分支')],
+  ]
+  for (const [label, ok] of checks) {
+    console.log(ok ? `PASS BranchMenu ${label}` : `FAIL BranchMenu ${label}: ${menu.slice(0, 200)}`)
+    if (!ok) failures += 1
+  }
+}
 check('Badge', { tone: 'warn', children: 'x', onClick: noop })
 
 // The boundary must show a recovery card instead of a blank panel.

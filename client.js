@@ -156,6 +156,12 @@ window.__ModuleLoader__.load({
       'detail.inputMissing': '文件已移动或删除',
       'detail.confirmTemplate': '使用这个模板',
       'templates.notStored': '模板不导入、不复制：插件只在生成时读取你指定的文件位置。',
+      'tab.manager': '任务管理',
+      'branch.noRequirement': '这条分支没有填写要求',
+      'branch.noReference': '这条分支没有参考信息',
+      'branch.noIntent': '这条分支没有写意向与原则',
+      'branch.viewThis': '查看这条分支',
+      'branch.switchTo': '切到这条分支',
       'tab.recognize': '模板识别',
       'pane.title': '文件渲染',
       'pane.empty': '还没有可渲染的文件',
@@ -663,6 +669,12 @@ window.__ModuleLoader__.load({
       'detail.inputMissing': 'File moved or deleted',
       'detail.confirmTemplate': 'Use this template',
       'templates.notStored': 'Templates are not imported or copied: the plugin reads the location you point at, only when generating.',
+      'tab.manager': 'Task management',
+      'branch.noRequirement': 'No requirement files on this branch',
+      'branch.noReference': 'No reference files on this branch',
+      'branch.noIntent': 'No intent written on this branch',
+      'branch.viewThis': 'View this branch',
+      'branch.switchTo': 'Switch to this branch',
       'tab.recognize': 'Template recognition',
       'pane.title': 'Rendered file',
       'pane.empty': 'Nothing to render yet',
@@ -1249,7 +1261,11 @@ window.__ModuleLoader__.load({
 .ff-tl-mark{font-size:10px;background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary);border-radius:999px;padding:0 4px}
 .ff-tl-fork{appearance:none;font:inherit;font-size:10.5px;display:inline-flex;align-items:center;gap:2px;margin-left:-2px;border:1px solid var(--dsw-alias-state-warn-primary);background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary);border-radius:6px;padding:2px 5px;cursor:pointer}
 .ff-tl-fork.is-stale{opacity:.75}
-.ff-branch-row{appearance:none;font:inherit;text-align:left;color:inherit;display:flex;flex-direction:column;gap:3px;border:var(--ff-border);background:var(--ff-surface);border-radius:9px;padding:9px 10px;cursor:pointer}
+.ff-branch-section{display:flex;flex-direction:column;gap:3px}
+.ff-branch-label{font-size:11.5px;font-weight:600;color:var(--dsw-alias-label-secondary);display:flex;align-items:center}
+.ff-branch-items{display:flex;flex-wrap:wrap;gap:4px}
+.ff-branch-intent{line-height:1.55;color:var(--dsw-alias-label-primary);max-height:88px;overflow:auto;white-space:pre-wrap}
+.ff-branch-row{display:flex;flex-direction:column;gap:6px;border:var(--ff-border);background:var(--ff-surface);border-radius:9px;padding:10px 12px}
 .ff-branch-row:hover{background:var(--ff-surface-2)}
 .ff-branch-row.is-active{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
 .ff-manager-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;margin-bottom:8px;border:var(--ff-border);border-radius:8px;background:var(--ff-surface-2)}
@@ -1921,6 +1937,7 @@ window.__ModuleLoader__.load({
       const tabs = [
         { id: 'tasks', label: t('tab.tasks'), count: tasks.length },
         { id: 'recognize', label: t('tab.recognize'), count: (state.recognitions ?? []).length },
+        { id: 'manager', label: t('tab.manager'), count: tasks.length },
         { id: 'profiles', label: t('tab.profiles'), count: (state.profiles ?? []).length },
         { id: 'skills', label: t('tab.skills'), count: (state.skills ?? []).length },
         { id: 'settings', label: t('tab.settings'), count: null },
@@ -1972,6 +1989,14 @@ window.__ModuleLoader__.load({
                   onSelectMark: setSelectedMarkId,
                   selectedMarkId,
                 }) : null,
+                tab === 'manager' ? h(TaskManager, {
+                  state,
+                  t,
+                  selectedTaskId,
+                  onSelectTask: selectTask,
+                  reload,
+                  notify,
+                }) : null,
                 tab === 'recognize' ? h(RecognizeTab, {
                   state,
                   t,
@@ -1997,15 +2022,7 @@ window.__ModuleLoader__.load({
                   },
                 }) : null,
                 tab === 'skills' ? h(SkillsTab, { state, t, reload, notify }) : null,
-                tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null,
-                tab === 'tasks' ? h(TaskManager, {
-                  state,
-                  t,
-                  selectedTaskId,
-                  onSelectTask: selectTask,
-                  reload,
-                  notify,
-                }) : null))),
+                tab === 'settings' ? h(SettingsTab, { state, t, reload, notify }) : null,))),
           h('div', {
             className: 'ff-splitter',
             role: 'separator',
@@ -4481,27 +4498,58 @@ window.__ModuleLoader__.load({
     // -------------------------------------------------------------- render pane
 
     /** Fork picker: every branch that starts at one fork point. */
+        /**
+     * Fork chooser. Each branch shows what it was filled with — its requirement
+     * files, its reference files and the intent in force — so the choice is made
+     * on the material set, not just on a version number.
+     */
     function BranchMenu({ fork, t, onPick, onClose }) {
+      const listBlock = (title, items, emptyText, render) => h('div', { className: 'ff-branch-section' },
+        h('div', { className: 'ff-branch-label' }, title, h('span', { className: 'ff-badge ff-badge-idle', style: { marginLeft: 6 } }, items.length)),
+        items.length === 0
+          ? h('div', { className: 'ff-small ff-muted' }, emptyText)
+          : h('div', { className: 'ff-branch-items' }, items.map(render)))
+
       return h(Modal, {
         title: t('pane.branchTitle'),
         subtitle: t('pane.branchHint'),
         onClose,
-        size: 'narrow',
+        size: 'wide',
         footer: h(Button, { variant: 'soft', onClick: onClose }, t('app.close')),
       },
       h('div', { className: 'ff-list' },
-        fork.children.map(child => h('button', {
-          key: child.id,
-          type: 'button',
-          className: `ff-branch-row${child.active ? ' is-active' : ''}`,
-          onClick: () => onPick(child.leafId),
-        },
-        h('div', { className: 'ff-row' },
-          h(Icon, { name: 'branch', size: 14 }),
-          h('strong', null, `${t('pane.branch')} · ${child.nodes} ${t('pane.nodes')}`),
-          child.active ? h(Badge, { tone: 'brand' }, t('pane.currentBranch')) : null),
-        h('div', { className: 'ff-small ff-muted' }, child.summary || t('app.none')),
-        h('div', { className: 'ff-small ff-muted ff-mono' }, formatTime(child.at))))))
+        fork.children.map(child => {
+          const materials = child.materials ?? null
+          const intent = materials?.intent ?? null
+          const intentText = [intent?.text, intent?.principles, intent?.notes].filter(Boolean).join(' ')
+          return h('div', {
+            key: child.id,
+            className: `ff-branch-row${child.active ? ' is-active' : ''}`,
+          },
+          h('div', { className: 'ff-row' },
+            h(Icon, { name: 'branch', size: 14 }),
+            h('strong', null, `${t('pane.branch')} · v${child.sequence ?? '?'} · ${child.nodes} ${t('pane.nodes')}`),
+            child.active ? h(Badge, { tone: 'brand' }, t('pane.currentBranch')) : null,
+            h('span', { className: 'ff-spacer' }),
+            h('span', { className: 'ff-small ff-muted ff-mono' }, formatTime(child.at))),
+          h('div', { className: 'ff-small ff-muted' }, child.summary || t('app.none')),
+          listBlock(t('detail.requirements'), materials?.requirements ?? [], t('branch.noRequirement'), (item, index) =>
+            h('span', { key: index, className: 'ff-chip', title: item.summary || item.name }, item.name)),
+          listBlock(t('detail.references'), materials?.references ?? [], t('branch.noReference'), (item, index) =>
+            h('span', { key: index, className: 'ff-chip', title: item.summary || item.name }, item.name)),
+          h('div', { className: 'ff-branch-section' },
+            h('div', { className: 'ff-branch-label' }, t('detail.intent')),
+            intentText === ''
+              ? h('div', { className: 'ff-small ff-muted' }, t('branch.noIntent'))
+              : h('div', { className: 'ff-small ff-branch-intent' }, intentText)),
+          h('div', { className: 'ff-row', style: { justifyContent: 'flex-end' } },
+            h(Button, {
+              variant: child.active ? 'soft' : 'primary',
+              size: 'sm',
+              icon: 'arrowRight',
+              onClick: () => onPick(child.leafId),
+            }, child.active ? t('branch.viewThis') : t('branch.switchTo'))))
+        })))
     }
 
     /** The single timeline above the preview, with fork points marked. */
