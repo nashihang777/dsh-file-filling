@@ -382,7 +382,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.7.0', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.8.0', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {

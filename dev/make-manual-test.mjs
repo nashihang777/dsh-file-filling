@@ -125,6 +125,29 @@ const garbled = {
   ],
 }
 
+// A real down-stream form: no placeholder markers at all.
+const unmarkedForm = {
+  title: '部门工作月报（下发版）',
+  blocks: [
+    { type: 'p', text: '填报单位：' },
+    { type: 'p', text: '填报人：' },
+    { type: 'p', text: '报送日期：' },
+    { type: 'heading', level: 1, text: '一、本月工作总体情况' },
+    { type: 'p', text: '' },
+    { type: 'heading', level: 1, text: '二、主要工作进展' },
+    { type: 'table', header: ['序号', '重点工作', '本月进展', '完成情况'], rows: [
+      ['', '', '', ''],
+      ['', '', '', ''],
+      ['', '', '', ''],
+    ] },
+    { type: 'heading', level: 1, text: '三、存在问题' },
+    { type: 'p', text: '' },
+    { type: 'heading', level: 1, text: '四、下一步工作计划' },
+    { type: 'number', items: ['', '', ''] },
+    { type: 'p', text: '备注：金额单位万元，保留一位小数；本单位将按此格式汇总上报。' },
+  ],
+}
+
 function writeDocx(name, model) {
   const target = join(OUT, name)
   writeFileSync(target, buildDocx(model))
@@ -133,6 +156,7 @@ function writeDocx(name, model) {
 
 const written = []
 written.push(writeDocx('模板-部门工作月报.docx', monthly))
+written.push(writeDocx('模板-无标记月报（下发版）.docx', unmarkedForm))
 written.push(writeDocx('模板-项目任务书.docx', taskBook))
 written.push(writeDocx('参考-上期月报.docx', previousReport))
 written.push(writeDocx('乱码-申请表.docx', garbled))
@@ -224,6 +248,7 @@ const guide = `# 手动测试指南
 | 文件 | 用途 |
 | --- | --- |
 | 模板-部门工作月报.docx | 首选模板：含 {{占位符}}、表格、编号列表 |
+| 模板-无标记月报（下发版）.docx | 真实下发样式：没有任何占位符，只有冒号标签、空段落和空白表格行 |
 | 模板-项目任务书.docx | 第二个模板：测「任务书写作」类别与多模板切换 |
 | 参考-上期月报.docx | 上期成稿，作为语气与结构参考 |
 | 填写要求-11月月报.txt | 填写要求，交给智能体解析 |
@@ -385,6 +410,23 @@ const guide = `# 手动测试指南
 - v2 显示的是 A 的填写要求与参考信息，v3 显示的是 B 的要求、没有参考信息、意向也是 B 的——两条分支的差异一眼可见；
 - 没有材料的那一项显示「这条分支没有……」，不会留空；
 - 分支卡片底部的按钮：当前分支是「查看这条分支」，另一条是「切到这条分支」。
+
+## 六点七、填写没有占位符的真实模板（重点）
+
+真实单位下发的表格通常没有任何占位符标记，只有「填报单位：」这样的标签、空段落和空白表格行。
+
+1. 新建任务「无标记模板填写」，类别选「日常统计类填表」，档案选综合处副主任。
+2. 模板指定「模板-无标记月报（下发版）.docx」（可以点「检查」确认占位符为 0）。
+3. 加「填写要求-11月月报.txt」与「参考数据-11月.xlsx」，意向写「照着下发模板原样填，不要改动标题、章节和备注」。
+4. 生成。
+
+**预期**：
+- 生成的是**同一份模板**：标题「部门工作月报（下发版）」、四个章节标题、表头「序号/重点工作/本月进展/完成情况」、末尾的备注全部原样保留；
+- 「填报单位：」后面补上了单位名，「填报人：」后面补上了人名（标签文字没有被改写）；
+- 「一、本月工作总体情况」下面的空段落被填成正文；
+- 表格三行空白数据行被填满；内容多出来时会在表格后补行；
+- 标题里**不会**出现「四、下一步工作计划1. …」这种把列表塞进标题的情况；行数不够时会插入新段落；
+- 预览里没有任何占位符残留，也没有整篇被重写。
 
 ## 七、拖动渲染分栏
 

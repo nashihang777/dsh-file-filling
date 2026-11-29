@@ -20,7 +20,7 @@ function check(label, condition, detail = '') {
 }
 
 const files = readdirSync(DIR).sort()
-check('13 fixture files', files.length === 13, files.join(', '))
+check('14 fixture files', files.length === 14, files.join(', '))
 check('guide present', files.includes('README-手动测试指南.md'))
 check('profile sheet present', files.includes('profile-综合处副主任.md'))
 
@@ -37,6 +37,19 @@ check('task book opens', book.blocks.length > 8)
 check('task book has sections', book.text.includes('一、任务背景与依据') && book.text.includes('七、预期成果'))
 check('task book has indicator table', book.text.includes('考核指标') && book.text.includes('验证方式'))
 check('task book placeholders', book.text.includes('{{项目名称}}') && book.text.includes('{{指标1}}'))
+
+// A real down-stream form: zero placeholders, blank cells and empty lines.
+const unmarked = readDocx(readFileSync(join(DIR, '模板-无标记月报（下发版）.docx')))
+check('unmarked form opens', unmarked.blocks.length > 6)
+check('unmarked form has NO placeholders', (unmarked.text.match(/\{\{/g) ?? []).length === 0)
+check('unmarked form keeps label paragraphs', unmarked.text.includes('填报单位：') && unmarked.text.includes('填报人：'))
+check('unmarked form keeps section headings', unmarked.text.includes('一、本月工作总体情况') && unmarked.text.includes('四、下一步工作计划'))
+const unmarkedTable = unmarked.blocks.find(block => block.type === 'table')
+check('unmarked form has a blank data table', unmarkedTable !== undefined
+  && unmarkedTable.header === true
+  && unmarkedTable.rows.length >= 3
+  && unmarkedTable.rows.slice(1).every(row => row.every(cell => cell.text === '')))
+check('unmarked form has empty paragraphs to fill', unmarked.blocks.some(block => block.type === 'p' && String(block.text).trim() === ''))
 
 const previous = readDocx(readFileSync(join(DIR, '参考-上期月报.docx')))
 check('previous report opens', previous.text.includes('2026年10月'))
