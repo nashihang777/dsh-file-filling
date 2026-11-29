@@ -7,6 +7,9 @@ yarn-error.log*
 # Smoke-test output and generated fixtures
 dev/out/
 
+# Manual test fixtures: regenerate with `node dev/make-manual-test.mjs`
+manual-test/
+
 # Local data and generated documents (never committed: the plugin keeps these
 # under the DSH profile, not the checkout, but ignore them defensively)
 file-filling/

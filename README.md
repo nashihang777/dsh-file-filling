@@ -63,7 +63,23 @@ node dev\docx-smoke.mjs
 node dev\xlsx-smoke.mjs
 node dev\pdf-smoke.mjs
 node dev\service-smoke.mjs
+node dev\timeline-smoke.mjs   # 工作副本、时间轴、分叉
+node dev\migrate-smoke.mjs    # 旧数据库升级
+node dev\leftover-smoke.mjs   # 遗留数据清理
+node dev\render-smoke.mjs     # 真实渲染每个组件
+node dev\ocr-smoke.mjs        # 本地 Windows OCR
+node dev\scope-check.cjs      # 未声明标识符
+node dev\scan-unbound-t.cjs   # t() 未绑定
 ```
+
+手工测试用的模板、档案与测试文件由脚本生成，产物在 `manual-test/`（已忽略，不提交）：
+
+```powershell
+node dev\make-manual-test.mjs        # 生成模板/数据/扫描件/测试指南
+node dev\fixtures-smoke.mjs          # 校验这些文件确实能打开
+```
+
+生成后打开工作台，按 `manual-test/README-手动测试指南.md` 逐步操作。
 
 ## 许可
 

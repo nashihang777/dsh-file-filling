@@ -63,7 +63,23 @@ node dev\docx-smoke.mjs
 node dev\xlsx-smoke.mjs
 node dev\pdf-smoke.mjs
 node dev\service-smoke.mjs
+node dev\timeline-smoke.mjs   # working copy, timeline, forking
+node dev\migrate-smoke.mjs    # upgrading an older database
+node dev\leftover-smoke.mjs   # cleaning leftover data
+node dev\render-smoke.mjs     # renders every component for real
+node dev\ocr-smoke.mjs        # local Windows OCR
+node dev\scope-check.cjs      # unresolved identifiers
+node dev\scan-unbound-t.cjs   # unbound t()
 ```
+
+Manual-test templates, profiles and files are generated into `manual-test/` (ignored, never committed):
+
+```powershell
+node dev\make-manual-test.mjs        # templates, data, scans and the test guide
+node dev\fixtures-smoke.mjs          # proves those files open
+```
+
+Then open the workbench and follow `manual-test/README-手动测试指南.md`.
 
 ## License
 
