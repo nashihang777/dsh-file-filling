@@ -143,6 +143,7 @@ const names = {
   MarksPanel: 'MarksPanel', TasksTab: 'TasksTab', TaskDetail: 'TaskDetail', ProfilesTab: 'ProfilesTab',
   SkillsTab: 'SkillsTab', SettingsTab: 'SettingsTab', Badge: 'Badge', RenderPane: 'RenderPane',
   TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab',
+  ProfileImportModal: 'ProfileImportModal', ProfileDuplicateModal: 'ProfileDuplicateModal',
 }
 const testExport = `    return {
       __test: { ${Object.entries(names).map(([key, value]) => `${key}: ${value}`).join(', ')} },
@@ -354,7 +355,11 @@ check('RecognizeTab', { state: stateWithMark, t, selectedId: recognition.recogni
 
 check('TasksTab', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: noop, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, taskSeed: null, onClearTaskSeed: noop, onSelectMark: noop, selectedMarkId: null })
 check('TaskDetail', { state: stateWithMark, task: taskWithMark, t, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, onSelectMark: noop, selectedMarkId: null }, '月报')
-check('ProfilesTab', { state, t, reload: noop, notify: noop, openProfileEditor: noop, onCreateTask: noop })
+check('ProfilesTab', { state, t, reload: noop, notify: noop, uiWorkspace: undefined, openProfileEditor: noop, onCreateTask: noop }, t('profile.importAction'))
+check('ProfilesTab', { state, t, reload: noop, notify: noop, uiWorkspace: undefined, openProfileEditor: noop, onCreateTask: noop }, t('profile.duplicateShort'))
+check('ProfileImportModal', { t, uiWorkspace: undefined, onClose: noop, onImported: async () => {}, notify: noop }, t('profile.importTitle'))
+check('ProfileImportModal', { t, uiWorkspace: undefined, onClose: noop, onImported: async () => {}, notify: noop }, t('profile.formatTitle'))
+check('ProfileDuplicateModal', { profile: state.profiles[0], t, onClose: noop, onDone: async () => {} }, t('profile.duplicateAction'))
 check('SkillsTab', { state, t, reload: noop, notify: noop })
 check('SettingsTab', { state, t, reload: noop, notify: noop })
 check('PreviewPane', { preview: taskWithMark.node.preview, marks: taskWithMark.marks, files: taskWithMark.node.files, t, version: { id: 'n1', number: 2, mode: 'docx-fill' }, onAddMark: async () => ({ ok: true }), selectedMarkId: null, onSelectMark: noop, notify: noop }, '月末'.slice(0, 1))

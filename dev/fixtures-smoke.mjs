@@ -2,12 +2,13 @@
  * Verify the manual-test fixtures: every file must open with the real reader and
  * contain the placeholders the guide tells the user to expect.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { readDocx } from '../lib/docx.js'
 import { readXlsx } from '../lib/xlsx.js'
 import { extractPdfText } from '../lib/pdf-text.js'
+import { FileFillingService } from '../lib/service.js'
 
 const DIR = resolve('manual-test')
 const PYTHON = process.env.DSH_PYTHON || process.env.PYTHON || 'python'
@@ -19,7 +20,7 @@ function check(label, condition, detail = '') {
 }
 
 const files = readdirSync(DIR).sort()
-check('11 fixture files', files.length === 11, files.join(', '))
+check('13 fixture files', files.length === 13, files.join(', '))
 check('guide present', files.includes('README-手动测试指南.md'))
 check('profile sheet present', files.includes('profile-综合处副主任.md'))
 
@@ -80,10 +81,36 @@ const profile = readFileSync(join(DIR, 'profile-综合处副主任.md'), 'utf8')
 check('profile sheet has fields', ['档案名称', '角色定位', '单位/部门', '背景', '职责范围', '写作风格', '约束与禁忌'].every(field => profile.includes(field)))
 check('profile sheet has a second profile', profile.includes('测试档案 · 项目负责人'))
 
+// ---- portable profile files (importable)
+const singleProfile = JSON.parse(readFileSync(join(DIR, 'profile-综合处副主任.profile.json'), 'utf8'))
+check('single profile JSON parses', singleProfile.format === 'dsh-file-filling-profile' && singleProfile.version === 1)
+check('single profile has every field', ['name', 'role', 'organization', 'background', 'responsibilities', 'style', 'constraints'].every(key => singleProfile.profile[key] !== undefined))
+check('single profile has no ids', singleProfile.profile.id === undefined && singleProfile.profile.createdAt === undefined)
+
+const bundleProfiles = JSON.parse(readFileSync(join(DIR, 'profiles-两个测试档案.profile.json'), 'utf8'))
+check('bundle holds two profiles', Array.isArray(bundleProfiles.profiles) && bundleProfiles.profiles.length === 2)
+check('bundle profiles are named', bundleProfiles.profiles.every(item => typeof item.name === 'string' && item.name !== ''))
+check('bundle profiles have constraints', bundleProfiles.profiles.every(item => Array.isArray(item.constraints) && item.constraints.length > 0))
+
+// Both files must import through the real service.
+const importRoot = resolve('dev/out/fixture-import')
+rmSync(importRoot, { recursive: true, force: true })
+mkdirSync(importRoot, { recursive: true })
+const importService = new FileFillingService({ dataDir: importRoot, config: { autoRegisterSkills: false } })
+const fromSingle = importService.importProfiles({ path: join(DIR, 'profile-综合处副主任.profile.json') })
+check('single file imports', fromSingle.count === 1 && fromSingle.imported[0].name === '测试档案 · 综合处副主任')
+const fromBundle = importService.importProfiles({ path: join(DIR, 'profiles-两个测试档案.profile.json') })
+check('bundle file imports both', fromBundle.count === 2)
+check('bundle collision suffixed', fromBundle.imported[0].name === '测试档案 · 综合处副主任 (2)', fromBundle.imported[0].name)
+check('imported constraints kept', Object.values(importService.db.profiles)[0].constraints.length === 4)
+rmSync(importRoot, { recursive: true, force: true })
+
 const guide = readFileSync(join(DIR, 'README-手动测试指南.md'), 'utf8')
 check('guide lists every fixture', files.every(name => name.startsWith('README') || guide.includes(name.replace(/\.\w+$/, '').slice(0, 4))))
 check('guide covers the fork test', guide.includes('分叉'))
 check('guide covers recognition', guide.includes('模板识别'))
+check('guide covers profile import', guide.includes('导入档案'))
+check('guide covers duplicate', guide.includes('复制档案'))
 
 // ---- Python can open the Office files it produced
 const script = `

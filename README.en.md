@@ -9,7 +9,7 @@ A local-first filing workflow plugin for DeepSeek Harness: one icon in the left 
 ## What it does
 
 - **Filling tasks**: one task per deliverable. Inside a task: choose a profile → templates and requirements → references and intent → generate. A two-entry switcher (Materials / Versions & review) jumps straight to either area.
-- **Profiles**: background, role, organization, responsibilities, writing style and constraints. Keep several; they live only in the local database.
+- **Profiles**: background, role, organization, responsibilities, writing style and constraints. Keep several; they live only in the local database. Fill them in field by field, **import from a standard JSON file** (so they move cleanly between machines and plugin versions), or **duplicate** one and tweak the copy; any profile can be exported as JSON.
 - **Templates by path**: pick a `.docx` / `.xlsx` with the built-in file browser (or type a path); the plugin reads its structure and lists placeholders on the spot but copies nothing. Editing the template takes effect on the next generation; moving or deleting it marks the task and asks you to point at the file again.
 - **Agent parsing**: requirement and reference files are parsed into a summary, explicit requirements, usable facts and figures, formatting conventions, constraints and open risks. The analysis is stored; your original files stay where they are.
 - **Render column (always on)**: the right column renders the current file; click any version on the timeline to switch to it, and drag the splitter to resize. While the agent works, it shows the very file being edited.

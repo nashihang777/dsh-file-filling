@@ -241,6 +241,10 @@ function actionHandler(service) {
       case 'profile.create': return service.createProfile(payload)
       case 'profile.update': return service.updateProfile(payload.profileId, payload)
       case 'profile.delete': return service.deleteProfile(payload.profileId)
+      case 'profile.import': return service.importProfiles(payload)
+      case 'profile.export': return service.exportProfile(payload.profileId)
+      case 'profile.exportAll': return service.exportAllProfiles()
+      case 'profile.duplicate': return service.duplicateProfile(payload.profileId, payload)
       case 'dir.list': return service.listDirectory(payload?.path)
       case 'template.inspect': return service.inspectTemplatePath(payload?.path)
       case 'task.create': return service.createTask(payload)
@@ -374,7 +378,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.3.2', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.4.0', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {

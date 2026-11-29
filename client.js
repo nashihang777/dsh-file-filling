@@ -316,6 +316,30 @@ window.__ModuleLoader__.load({
       'templates.noText': '没有可显示的文本',
       'templates.warning': '提取提示',
       'templates.uploadHint': '支持 DOCX、XLSX、DOC、PDF、TXT 等，最大 200 MB',
+      'profile.importTitle': '导入档案 JSON',
+      'profile.importHint': '用一个标准 JSON 文件一次填好档案，方便在不同电脑与插件版本之间迁移。',
+      'profile.importFromFile': '从 JSON 文件导入',
+      'profile.importPaste': '或直接粘贴 JSON',
+      'profile.importPathPlaceholder': 'C:\\资料\\我的档案.profile.json',
+      'profile.importFileHint': '插件只读取这个文件，不会复制或改动它。文件里可以有一个或多个档案。',
+      'profile.importPreview': '预览',
+      'profile.importPreviewCount': '文件里有 {n} 个档案',
+      'profile.importPastePlaceholder': '{"format":"dsh-file-filling-profile","version":1,"profile":{"name":"…","role":"…"}}',
+      'profile.importAction': '导入档案',
+      'profile.imported': '已导入 {n} 个档案：{names}',
+      'profile.duplicateTitle': '复制档案',
+      'profile.duplicateHint': '复制出一份独立副本，改动副本不会影响原档案。',
+      'profile.duplicateAction': '复制',
+      'profile.duplicateShort': '复制',
+      'profile.duplicateFrom': '来源：{name}',
+      'profile.duplicated': '已复制为「{name}」',
+      'profile.exportAction': '导出为 JSON',
+      'profile.exportShort': '导出',
+      'profile.exportAll': '导出全部',
+      'profile.exported': '已导出 JSON 文件',
+      'profile.exportEmpty': '还没有可导出的档案',
+      'profile.formatTitle': 'JSON 格式说明',
+      'profile.formatExample': '{\n  "format": "dsh-file-filling-profile",\n  "version": 1,\n  "profile": {\n    "name": "张三 · 综合处",\n    "role": "综合处副主任",\n    "organization": "示例单位综合处",\n    "background": "……",\n    "responsibilities": "……",\n    "style": "……",\n    "constraints": ["不得编造数据", "金额单位为万元"]\n  }\n}\n\n也可以把多个档案放在一个文件里：\n{ "format": "dsh-file-filling-profile", "version": 1, "profiles": [ { … }, { … } ] }\n\nname 必填，其余字段可省略；constraints 是字符串数组（用换行分隔的字符串也接受）。',
       'profiles.title': '填写人档案',
       'profiles.subtitle': '每个档案确定一个角色背景，只保存在本地数据库',
       'profiles.add': '新建档案',
@@ -785,6 +809,30 @@ window.__ModuleLoader__.load({
       'templates.noText': 'No displayable text',
       'templates.warning': 'Extraction note',
       'templates.uploadHint': 'DOCX, XLSX, DOC, PDF, TXT and more; up to 200 MB',
+      'profile.importTitle': 'Import profiles from JSON',
+      'profile.importHint': 'Fill a profile from one standard JSON file, so it moves cleanly between machines and plugin versions.',
+      'profile.importFromFile': 'From a JSON file',
+      'profile.importPaste': 'Or paste JSON',
+      'profile.importPathPlaceholder': 'C:\\Docs\\my-profile.profile.json',
+      'profile.importFileHint': 'The plugin only reads this file; it is never copied or modified. One or many profiles may be inside.',
+      'profile.importPreview': 'Preview',
+      'profile.importPreviewCount': '{n} profile(s) in this file',
+      'profile.importPastePlaceholder': '{"format":"dsh-file-filling-profile","version":1,"profile":{"name":"…","role":"…"}}',
+      'profile.importAction': 'Import profiles',
+      'profile.imported': 'Imported {n} profile(s): {names}',
+      'profile.duplicateTitle': 'Duplicate profile',
+      'profile.duplicateHint': 'Creates an independent copy; editing it leaves the original untouched.',
+      'profile.duplicateAction': 'Duplicate',
+      'profile.duplicateShort': 'Copy',
+      'profile.duplicateFrom': 'Copied from: {name}',
+      'profile.duplicated': 'Duplicated as "{name}"',
+      'profile.exportAction': 'Export as JSON',
+      'profile.exportShort': 'Export',
+      'profile.exportAll': 'Export all',
+      'profile.exported': 'JSON file exported',
+      'profile.exportEmpty': 'No profile to export yet',
+      'profile.formatTitle': 'JSON format',
+      'profile.formatExample': '{\n  "format": "dsh-file-filling-profile",\n  "version": 1,\n  "profile": {\n    "name": "Zhang San · General office",\n    "role": "Deputy director",\n    "organization": "Example organization",\n    "background": "…",\n    "responsibilities": "…",\n    "style": "…",\n    "constraints": ["no invented data", "amounts in 10k CNY"]\n  }\n}\n\nSeveral profiles may share one file:\n{ "format": "dsh-file-filling-profile", "version": 1, "profiles": [ { … }, { … } ] }\n\nname is required, every other field is optional; constraints is an array of strings (a newline-separated string also works).',
       'profiles.title': 'Fill-in profiles',
       'profiles.subtitle': 'Each profile fixes one background and role, stored only in the local database',
       'profiles.add': 'New profile',
@@ -1828,6 +1876,7 @@ window.__ModuleLoader__.load({
                   t,
                   reload,
                   notify,
+                  uiWorkspace,
                   openProfileEditor,
                   onCreateTask: (profileId) => {
                     setTab('tasks')
@@ -3118,6 +3167,7 @@ window.__ModuleLoader__.load({
 
         const TEMPLATE_EXTENSIONS = ['docx', 'xlsx']
     const INPUT_EXTENSIONS = ['docx', 'xlsx', 'pdf', 'txt', 'md', 'csv', 'json', 'html', 'htm', 'rtf', 'doc']
+    const PROFILE_EXTENSIONS = ['json']
     const RECOGNIZE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'bmp', 'webp', 'gif', 'tif', 'tiff', 'pdf', 'doc', 'docx', 'xlsx', 'rtf', 'txt', 'md', 'html', 'htm']
 
     /**
@@ -3125,7 +3175,9 @@ window.__ModuleLoader__.load({
      * and the chosen absolute path is all the task keeps.
      */
     function FilePickerModal({ mode, kind, t, uiWorkspace, onClose, onConfirm }) {
-      const allowed = mode === 'template' ? TEMPLATE_EXTENSIONS : (mode === 'recognize' ? RECOGNIZE_EXTENSIONS : INPUT_EXTENSIONS)
+      const allowed = mode === 'template'
+        ? TEMPLATE_EXTENSIONS
+        : (mode === 'recognize' ? RECOGNIZE_EXTENSIONS : (mode === 'profile' ? PROFILE_EXTENSIONS : INPUT_EXTENSIONS))
       const [listing, setListing] = useState(null)
       const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
@@ -3202,7 +3254,9 @@ window.__ModuleLoader__.load({
       const entries = listing?.entries ?? []
       const directories = entries.filter(entry => entry.isDir)
       const files = entries.filter(entry => !entry.isDir && allowed.includes(entry.ext))
-      const title = mode === 'template' ? t('picker.templateTitle') : (mode === 'recognize' ? t('picker.recognizeTitle') : t('picker.inputTitle'))
+      const title = mode === 'template'
+        ? t('picker.templateTitle')
+        : (mode === 'recognize' ? t('picker.recognizeTitle') : (mode === 'profile' ? t('profile.importTitle') : t('picker.inputTitle')))
 
       const entryRow = (entry) => h('button', {
         key: entry.path,
@@ -3319,8 +3373,151 @@ window.__ModuleLoader__.load({
     }
 
 
-    function ProfilesTab({ state, t, reload, notify, openProfileEditor, onCreateTask }) {
+    function ProfileImportModal({ t, uiWorkspace, onClose, onImported, notify }) {
+      const [text, setText] = useState('')
+      const [path, setPath] = useState('')
+      const [picking, setPicking] = useState(false)
+      const [busy, setBusy] = useState('')
+      const [error, setError] = useState('')
+      const [preview, setPreview] = useState(null)
+
+      // A dry run shows what the file contains before anything is created.
+      const previewPath = async (target) => {
+        const value = String(target ?? '').trim()
+        if (value === '') return
+        setBusy('preview')
+        setError('')
+        try {
+          const result = await callAction('profile.import', { path: value, dryRun: true })
+          setPreview(result)
+        } catch (failure) {
+          setPreview(null)
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const submit = async () => {
+        setBusy('import')
+        setError('')
+        try {
+          const result = path.trim() !== ''
+            ? await callAction('profile.import', { path: path.trim() })
+            : await callAction('profile.import', { json: text })
+          await onImported(result)
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const canSubmit = busy === '' && (path.trim() !== '' || text.trim() !== '')
+      return h(Modal, {
+        title: t('profile.importTitle'),
+        subtitle: t('profile.importHint'),
+        onClose,
+        size: 'wide',
+        footer: [
+          h(Button, { key: 'close', variant: 'ghost', onClick: onClose }, t('app.close')),
+          h(Button, { key: 'import', variant: 'primary', icon: 'plus', disabled: !canSubmit, onClick: submit },
+            busy === 'import' ? h(Spinner) : null, t('profile.importAction')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h('section', null,
+        h('div', { className: 'ff-section-title' }, t('profile.importFromFile')),
+        h('div', { className: 'ff-row' },
+          h('input', {
+            className: 'ff-input ff-mono',
+            style: { flex: 1 },
+            value: path,
+            placeholder: t('profile.importPathPlaceholder'),
+            onChange: event => { setPath(event.target.value); setPreview(null) },
+            onBlur: event => { if (event.target.value.trim() !== '') previewPath(event.target.value) },
+          }),
+          h(Button, { variant: 'soft', size: 'sm', icon: 'folder', onClick: () => setPicking(true) }, t('app.browse')),
+          h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', disabled: busy !== '' || path.trim() === '', onClick: () => previewPath(path) }, t('profile.importPreview'))),
+        h('div', { className: 'ff-hint', style: { marginTop: 4 } }, t('profile.importFileHint')),
+        busy === 'preview' ? h(Spinner, { label: t('app.loading') }) : null,
+        preview !== null
+          ? h('div', { className: 'ff-note ff-note-success' },
+            h('div', { className: 'ff-row' }, h(Icon, { name: 'check', size: 12 }), h('strong', null, fill(t('profile.importPreviewCount'), { n: preview.count }))),
+            h('ul', { className: 'ff-privacy-list', style: { marginTop: 4 } },
+              (preview.profiles ?? []).map((profile, index) => h('li', { key: index }, `${profile.name}${profile.role ? ` · ${profile.role}` : ''}`))))
+          : null),
+      h('section', null,
+        h('div', { className: 'ff-section-title' }, t('profile.importPaste')),
+        h('textarea', {
+          className: 'ff-textarea ff-mono',
+          style: { minHeight: 150, fontSize: 12 },
+          value: text,
+          placeholder: t('profile.importPastePlaceholder'),
+          onChange: event => { setText(event.target.value); if (event.target.value.trim() !== '') setPath('') },
+        })),
+      h('details', { className: 'ff-details' },
+        h('summary', null, t('profile.formatTitle')),
+        h('pre', { className: 'ff-pre' }, t('profile.formatExample'))),
+      picking ? h(FilePickerModal, {
+        mode: 'profile',
+        t,
+        uiWorkspace,
+        onClose: () => setPicking(false),
+        onConfirm: async (chosen) => {
+          setPicking(false)
+          setPath(chosen)
+          setText('')
+          await previewPath(chosen)
+        },
+      }) : null)
+    }
+
+    function ProfileDuplicateModal({ profile, t, onClose, onDone }) {
+      const [name, setName] = useState(`${profile.name} 副本`)
+      const [busy, setBusy] = useState(false)
+      const [error, setError] = useState('')
+      const submit = async () => {
+        if (name.trim() === '') { setError(t('profiles.nameRequired')); return }
+        setBusy(true)
+        setError('')
+        try {
+          const result = await callAction('profile.duplicate', { profileId: profile.id, name })
+          await onDone(result)
+          onClose()
+        } catch (failure) {
+          setError(String(failure?.message ?? failure))
+        } finally {
+          setBusy(false)
+        }
+      }
+      return h(Modal, {
+        title: t('profile.duplicateTitle'),
+        subtitle: t('profile.duplicateHint'),
+        onClose,
+        size: 'narrow',
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: onClose }, t('app.cancel')),
+          h(Button, { key: 'ok', variant: 'primary', disabled: busy, onClick: submit }, busy ? h(Spinner) : null, t('profile.duplicateAction')),
+        ],
+      },
+      error ? h('div', { className: 'ff-note ff-note-error' }, error) : null,
+      h(Field, { label: t('profiles.name'), required: true },
+        h('input', {
+          className: 'ff-input',
+          value: name,
+          autoFocus: true,
+          onChange: event => setName(event.target.value),
+          onKeyDown: event => { if (event.key === 'Enter') submit() },
+        })),
+      h('div', { className: 'ff-hint' }, fill(t('profile.duplicateFrom'), { name: profile.name })))
+    }
+
+    function ProfilesTab({ state, t, reload, notify, openProfileEditor, onCreateTask, uiWorkspace }) {
       const [confirm, setConfirm] = useState(null)
+      const [importing, setImporting] = useState(false)
+      const [duplicating, setDuplicating] = useState(null)
       const profiles = state.profiles ?? []
       const usage = useMemo(() => {
         const map = new Map()
@@ -3329,11 +3526,51 @@ window.__ModuleLoader__.load({
         }
         return map
       }, [state.tasks])
+
+      const download = (fileName, json) => {
+        try {
+          const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
+          const url = URL.createObjectURL(blob)
+          const anchor = document.createElement('a')
+          anchor.href = url
+          anchor.download = fileName
+          document.body.appendChild(anchor)
+          anchor.click()
+          anchor.remove()
+          setTimeout(() => URL.revokeObjectURL(url), 1200)
+          notify(t('profile.exported'))
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }
+
+      const exportOne = async (profile) => {
+        try {
+          const result = await callAction('profile.export', { profileId: profile.id })
+          download(result.fileName, result.json)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }
+
+      const exportAll = async () => {
+        try {
+          const result = await callAction('profile.exportAll', {})
+          if ((result.count ?? 0) === 0) { notify(t('profile.exportEmpty'), 'error'); return }
+          download(result.fileName, result.json)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }
+
       return h('div', null,
         h(SectionHead, {
           title: t('profiles.title'),
           count: profiles.length,
-          actions: h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+          actions: h('div', { className: 'ff-row' },
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'upload', onClick: () => setImporting(true) }, t('profile.importAction')),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'download', disabled: profiles.length === 0, onClick: exportAll }, t('profile.exportAll')),
+            h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add'))),
         }),
         h('div', { className: 'ff-hint', style: { marginBottom: 12 } }, t('profiles.subtitle')),
         profiles.length === 0
@@ -3341,7 +3578,9 @@ window.__ModuleLoader__.load({
             title: t('profiles.empty'),
             body: t('profiles.emptyBody'),
             icon: 'file',
-            action: h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+            action: h('div', { className: 'ff-row', style: { justifyContent: 'center' } },
+              h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+              h(Button, { variant: 'soft', icon: 'upload', onClick: () => setImporting(true) }, t('profile.importAction'))),
           })
           : h('div', { className: 'ff-profile-grid' },
             profiles.map(profile => h('div', { key: profile.id, className: 'ff-profile-card' },
@@ -3358,6 +3597,22 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'ff-small ff-muted' }, fill(t('profiles.usedBy'), { n: usage.get(profile.id) ?? 0 })),
                 h('span', { className: 'ff-spacer' }),
                 h(Button, { variant: 'ghost', size: 'sm', onClick: () => onCreateTask(profile.id) }, t('profiles.createTask')),
+                h(Button, {
+                  variant: 'ghost',
+                  size: 'sm',
+                  icon: 'copy',
+                  title: t('profile.duplicateAction'),
+                  'aria-label': t('profile.duplicateAction'),
+                  onClick: () => setDuplicating(profile),
+                }, t('profile.duplicateShort')),
+                h(Button, {
+                  variant: 'ghost',
+                  size: 'sm',
+                  icon: 'download',
+                  title: t('profile.exportAction'),
+                  'aria-label': t('profile.exportAction'),
+                  onClick: () => exportOne(profile),
+                }, t('profile.exportShort')),
                 h(Button, { variant: 'ghost', size: 'sm', icon: 'edit', onClick: () => openProfileEditor(profile) }, t('app.edit')),
                 h(Button, {
                   variant: 'ghost',
@@ -3378,6 +3633,26 @@ window.__ModuleLoader__.load({
                     },
                   }),
                 }, t('app.delete')))))),
+        importing ? h(ProfileImportModal, {
+          t,
+          uiWorkspace,
+          onClose: () => setImporting(false),
+          notify,
+          onImported: async (result) => {
+            const names = (result.imported ?? []).map(item => item.name).join('、')
+            notify(fill(t('profile.imported'), { n: result.count ?? 0, names }))
+            await reload()
+          },
+        }) : null,
+        duplicating !== null ? h(ProfileDuplicateModal, {
+          profile: duplicating,
+          t,
+          onClose: () => setDuplicating(null),
+          onDone: async (result) => {
+            notify(fill(t('profile.duplicated'), { name: result.name }))
+            await reload()
+          },
+        }) : null,
         confirm !== null ? h(ConfirmModal, { ...confirm, t, busy: false, onClose: () => setConfirm(null) }) : null)
     }
 
