@@ -263,6 +263,7 @@ function actionHandler(service) {
       case 'task.convert': return service.retryConversion(payload.taskId, payload.nodeId)
       case 'node.get': return service.nodeDetail(payload.taskId, payload.nodeId)
       case 'node.checkout': return service.checkoutNode(payload.taskId, payload.nodeId)
+      case 'node.branch': return service.switchBranch(payload.taskId, payload.forkId, payload.childId)
       case 'recognition.create': return service.createRecognition(payload)
       case 'recognition.list': return { ok: true, recognitions: service.listRecognitions() }
       case 'recognition.get': return service.recognitionDetail(payload.recognitionId)
@@ -378,7 +379,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.4.0', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.4.1', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {

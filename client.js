@@ -125,6 +125,8 @@ window.__ModuleLoader__.load({
       'pane.branches': '分支',
       'pane.branchTitle': '这个分叉点的分支',
       'pane.branchHint': '选择一个分支后，时间轴只显示该分支',
+      'pane.latest': '最新',
+      'pane.viewing': '查看中',
       'pane.currentBranch': '当前',
       'pane.resize': '拖动调整渲染分栏宽度',
       'recognize.title': '模板识别',
@@ -587,6 +589,8 @@ window.__ModuleLoader__.load({
       'pane.branches': 'Branches',
       'pane.branchTitle': 'Branches from this fork point',
       'pane.branchHint': 'Pick a branch and the timeline shows only that branch',
+      'pane.latest': 'Latest',
+      'pane.viewing': 'Viewing',
       'pane.currentBranch': 'Current',
       'pane.resize': 'Drag to resize the render column',
       'recognize.title': 'Template recognition',
@@ -1147,10 +1151,14 @@ window.__ModuleLoader__.load({
 .ff-timeline.is-empty{justify-content:center}
 .ff-tl-item{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .ff-tl-seg{display:inline-block;width:16px;height:2px;background:var(--dsw-alias-border-l2)}
-.ff-tl-dot{appearance:none;font:inherit;font-size:11px;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);border-radius:999px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.ff-tl-dot{appearance:none;font:inherit;display:flex;flex-direction:column;align-items:center;gap:0;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);border-radius:8px;padding:3px 8px 2px;cursor:pointer;white-space:nowrap;min-width:64px}
 .ff-tl-dot:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary)}
-.ff-tl-dot.is-current{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand);color:var(--dsw-alias-brand-primary);font-weight:650}
+.ff-tl-dot.is-viewing{border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand);color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px var(--ff-tint-brand-strong)}
+.ff-tl-dot.is-tip .ff-tl-seq{font-weight:700}
 .ff-tl-dot.is-busy{opacity:.6}
+.ff-tl-seq{font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.ff-tl-tip{font-size:9px;font-weight:600;line-height:1.2;padding:0 3px;border-radius:4px;background:var(--ff-tint-success);color:var(--dsw-alias-state-success-primary)}
+.ff-tl-time{font-size:10px;line-height:1.3;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .ff-tl-seq{font-variant-numeric:tabular-nums}
 .ff-tl-mark{font-size:10px;background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary);border-radius:999px;padding:0 4px}
 .ff-tl-fork{appearance:none;font:inherit;font-size:10.5px;display:inline-flex;align-items:center;gap:2px;margin-left:-2px;border:1px solid var(--dsw-alias-state-warn-primary);background:var(--ff-tint-warn);color:var(--dsw-alias-state-warn-primary);border-radius:6px;padding:2px 5px;cursor:pointer}
@@ -1728,6 +1736,17 @@ window.__ModuleLoader__.load({
         }
       }, [load, notify])
 
+      const switchBranch = useCallback(async (forkId, childId) => {
+        const taskId = selectedRef.current
+        if (typeof taskId !== 'string') return
+        try {
+          await callAction('node.branch', { taskId, forkId, childId })
+          await load(taskId)
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }, [load, notify])
+
       const addMark = useCallback(async (payload) => {
         const taskId = selectedRef.current
         if (typeof taskId !== 'string') return { ok: false, error: t('tasks.noneSelected') }
@@ -1903,6 +1922,7 @@ window.__ModuleLoader__.load({
               onSelectMark: setSelectedMarkId,
               onAddMark: addMark,
               onCheckout: checkout,
+              onSwitchBranch: switchBranch,
               onRetryConvert: retryConvert,
               onSelectAttempt: selectAttempt,
               notify,
@@ -4089,6 +4109,15 @@ window.__ModuleLoader__.load({
     }
 
     /** The single timeline above the preview, with fork points marked. */
+        /** "MM-DD HH:mm" — enough to judge whether two versions are minutes or days apart. */
+    function formatShortTime(value) {
+      if (typeof value !== 'string' || value === '') return ''
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return ''
+      const pad = (number) => String(number).padStart(2, '0')
+      return `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+    }
+
     function TimelineStrip({ t, tree, onCheckout, onBranch, busyId }) {
       if (tree === null || tree === undefined) return null
       const byId = new Map((tree.nodes ?? []).map(node => [node.id, node]))
@@ -4097,25 +4126,35 @@ window.__ModuleLoader__.load({
       if (path.length === 0) {
         return h('div', { className: 'ff-timeline is-empty' }, h('span', { className: 'ff-small ff-muted' }, t('pane.noHistory')))
       }
+      const tipId = tree.tipId ?? path[path.length - 1]
       const items = []
       for (const id of path) {
-        const node = byId.get(id) ?? { id, sequence: '?', summary: '' }
+        const node = byId.get(id) ?? { id, sequence: '?', summary: '', at: '' }
         const fork = forks.get(id)
+        const viewing = id === tree.selectedId
+        const isTip = id === tipId
+        const time = formatShortTime(node.at)
+        const label = `v${node.sequence}${time ? ` · ${time}` : ''}${node.summary ? ` · ${node.summary}` : ''}`
         items.push(h('div', { key: id, className: 'ff-tl-item' },
           items.length === 0 ? null : h('span', { className: 'ff-tl-seg', 'aria-hidden': true }),
           h('button', {
             type: 'button',
-            className: `ff-tl-dot${id === tree.selectedId ? ' is-current' : ''}${busyId === id ? ' is-busy' : ''}`,
-            title: `v${node.sequence} · ${node.summary || ''}`,
-            'aria-label': `v${node.sequence} ${node.summary || ''}`,
+            className: `ff-tl-dot${viewing ? ' is-viewing' : ''}${isTip ? ' is-tip' : ''}${busyId === id ? ' is-busy' : ''}`,
+            title: `${label}${isTip ? ` · ${t('pane.latest')}` : ''}`,
+            'aria-label': label,
+            'aria-current': viewing ? 'true' : undefined,
             onClick: () => onCheckout(id),
           },
-          h('span', { className: 'ff-tl-seq' }, `v${node.sequence ?? ''}`),
+          h('span', { className: 'ff-tl-seq' },
+            `v${node.sequence ?? ''}`,
+            isTip ? h('span', { className: 'ff-tl-tip' }, t('pane.latest')) : null),
+          h('span', { className: 'ff-tl-time' }, time || t('app.unknown')),
           (node.marksCount ?? 0) > 0 ? h('span', { className: 'ff-tl-mark' }, node.marksCount) : null),
           fork === undefined ? null : h('button', {
             type: 'button',
-            className: `${fork.children.some(child => child.active) ? 'ff-tl-fork' : 'ff-tl-fork is-stale'}`,
+            className: 'ff-tl-fork',
             title: t('pane.branchHint'),
+            'aria-label': t('pane.branchTitle'),
             onClick: () => onBranch(fork),
           }, h(Icon, { name: 'branch', size: 11 }), String(fork.children.length))))
       }
@@ -4127,18 +4166,19 @@ window.__ModuleLoader__.load({
      * template being recognized, or the task's current file (a checked-out
      * historical version included).
      */
-    function RenderPane({ t, tab, task, recognition, recognitionId, selectedMarkId, onSelectMark, onAddMark, onCheckout, onRetryConvert, onSelectAttempt, notify }) {
+    function RenderPane({ t, tab, task, recognition, recognitionId, selectedMarkId, onSelectMark, onAddMark, onCheckout, onSwitchBranch, onRetryConvert, onSelectAttempt, notify }) {
       const [branchFork, setBranchFork] = useState(null)
       const [pdfFile, setPdfFile] = useState(null)
       const [busyId, setBusyId] = useState('')
 
       useEffect(() => { setBranchFork(null); setPdfFile(null) }, [tab, task?.id, recognitionId])
 
-      const pickBranch = async (leafId) => {
+      const pickBranch = async (forkId, leafId) => {
         setBranchFork(null)
         setBusyId(leafId)
         try {
-          await onCheckout(leafId)
+          if (typeof onSwitchBranch === 'function') await onSwitchBranch(forkId, leafId)
+          else await onCheckout(leafId)
         } finally {
           setBusyId('')
         }
@@ -4256,7 +4296,7 @@ window.__ModuleLoader__.load({
         branchFork !== null ? h(BranchMenu, {
           fork: branchFork,
           t,
-          onPick: pickBranch,
+          onPick: (leafId) => pickBranch(branchFork?.id, leafId),
           onClose: () => setBranchFork(null),
         }) : null,
         pdfFile !== null ? h(PdfPreviewModal, { file: pdfFile, t, onClose: () => setPdfFile(null) }) : null)

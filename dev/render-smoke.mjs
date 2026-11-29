@@ -32,6 +32,8 @@ const node2 = service.submitEdit(task.taskId, { files: [produced], summary: '首
 service.submitEdit(task.taskId, { files: [produced], summary: '第二版', changes: ['再改一次'] })
 service.checkoutNode(task.taskId, node2.nodeId)
 service.submitEdit(task.taskId, { files: [produced], summary: '分叉版本' })
+// View an older version while a newer one exists: the strip must keep both.
+service.checkoutNode(task.taskId, node2.nodeId)
 const state = service.snapshot(task.taskId)
 const taskDetail = state.task
 const blockId = taskDetail.node.preview.blocks.find(block => block.type === 'p')?.id ?? 'p0'
@@ -301,6 +303,40 @@ check('RenderPane', {
   onSelectAttempt: noop,
   notify: noop,
 }, '月报')
+// While v2 is being viewed, the older strip kept only v1→v2; it must now still
+// list the newer v3 and mark it as the latest.
+{
+  const start = strings.length
+  render(React.createElement(components.TimelineStrip, {
+    t,
+    tree: taskWithMark.tree,
+    onCheckout: noop,
+    onBranch: noop,
+    busyId: '',
+  }))
+  const strip = strings.slice(start).join(' ')
+  // Fixture: v1 → v2 → v4 is the visible branch (v3 lives on the other branch of
+  // the fork at v2); v2 is being viewed while v4 is the tip.
+  const tip = taskWithMark.tree.tipId
+  const tipSeq = `v${(taskWithMark.tree.nodes.find(node => node.id === tip) ?? {}).sequence}`
+  const ok = strip.includes('v1') && strip.includes('v2') && strip.includes(tipSeq) && strip.includes(t('pane.latest'))
+  console.log(ok ? `PASS TimelineStrip keeps the tip visible while viewing v2 (${strip.length} chars)` : `FAIL TimelineStrip hid the tip: ${strip.slice(0, 160)}`)
+  if (!ok) failures += 1
+}
+{
+  const start = strings.length
+  render(React.createElement(components.TimelineStrip, {
+    t,
+    tree: taskWithMark.tree,
+    onCheckout: noop,
+    onBranch: noop,
+    busyId: '',
+  }))
+  const strip = strings.slice(start).join(' ')
+  const hasTime = /\d{2}-\d{2} \d{2}:\d{2}/.test(strip)
+  console.log(hasTime ? 'PASS TimelineStrip shows a date and time per version' : `FAIL TimelineStrip has no time: ${strip.slice(0, 160)}`)
+  if (!hasTime) failures += 1
+}
 check('TimelineStrip', { t, tree, onCheckout: noop, onBranch: noop, busyId: '' }, 'v2')
 check('BranchMenu', {
   fork: tree.forks[0],
