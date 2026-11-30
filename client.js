@@ -1184,9 +1184,10 @@ window.__ModuleLoader__.load({
 .ff-file-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:var(--ff-border);border-radius:6px;padding:3px 7px;color:var(--dsw-alias-label-primary);text-decoration:none;background:var(--ff-surface-2)}
 .ff-file-link:hover{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary)}
 .ff-review-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px;align-items:start}
-.ff-preview-wrap{position:relative;border:var(--ff-border);border-radius:10px;background:var(--dsw-alias-bg-base);overflow:hidden;min-height:380px}
+.ff-preview-wrap{position:relative;border:var(--ff-border);border-radius:10px;background:var(--dsw-alias-bg-base);overflow:hidden;min-height:380px;display:flex;flex-direction:column}
+.ff-preview-stack{display:flex;flex-direction:column;flex:1;min-height:0}
 .ff-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-bottom:var(--ff-border);background:var(--ff-surface-2);position:sticky;top:0;z-index:2}
-.ff-preview-body{padding:18px 20px;max-height:680px;overflow:auto;line-height:1.65}
+.ff-preview-body{padding:18px 20px;overflow:auto;line-height:1.65;flex:1;min-height:0}
 .ff-preview-doc{max-width:760px;margin:0 auto;font-family:"宋体",SimSun,serif;font-size:13.5px;color:var(--dsw-alias-label-primary)}
 .ff-preview-doc .ff-p-title{font-family:"黑体",SimHei,sans-serif;font-size:20px;font-weight:700;text-align:center;margin:4px 0 16px;line-height:1.4}
 .ff-preview-doc .ff-p-h1{font-family:"黑体",SimHei,sans-serif;font-size:16px;font-weight:700;margin:16px 0 8px;line-height:1.45}
@@ -1245,8 +1246,8 @@ window.__ModuleLoader__.load({
 .ff-pane-head{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:var(--ff-border)}
 .ff-pane-title{font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ff-pane-sub{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ff-pane-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
-.ff-pane-body>.ff-preview-wrap{border:0;border-radius:0;flex:1}
+.ff-pane-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.ff-pane-body>.ff-preview-stack>.ff-preview-wrap{border:0;border-radius:0;flex:1}
 .ff-timeline{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:8px 12px;overflow-x:auto;border-bottom:var(--ff-border);background:var(--ff-surface-2)}
 .ff-timeline.is-empty{justify-content:center}
 .ff-tl-item{display:flex;align-items:center;gap:4px;flex:0 0 auto}
@@ -3471,7 +3472,7 @@ window.__ModuleLoader__.load({
       }
 
       const hasContent = preview !== null && (preview.kind === 'docx' ? (preview.blocks ?? []).length > 0 : preview.kind === 'xlsx' ? (preview.sheets ?? []).length > 0 : String(preview.text ?? '') !== '')
-      return h('div', null,
+      return h('div', { className: 'ff-preview-stack' },
         h('div', { className: 'ff-preview-wrap' },
           h('div', { className: 'ff-preview-toolbar' },
             h(Badge, { tone: 'idle' }, (preview?.kind ?? 'none').toUpperCase()),
