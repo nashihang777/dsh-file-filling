@@ -26,6 +26,7 @@ window.__ModuleLoader__.load({
       'tutorial.openHint': '跟着高亮一步步走一遍',
       'tutorial.title': '新手教程',
       'tutorial.subtitle': '跟着高亮走一遍，约 2 分钟。',
+      'tutorial.exit': '退出引导',
       'tutorial.prev': '上一步',
       'tutorial.next': '下一步',
       'tutorial.done': '开始使用',
@@ -610,6 +611,7 @@ window.__ModuleLoader__.load({
       'tutorial.openHint': 'Follow the highlights, one step at a time',
       'tutorial.title': 'Getting started',
       'tutorial.subtitle': 'Follow the highlights: about two minutes.',
+      'tutorial.exit': 'Exit tour',
       'tutorial.prev': 'Back',
       'tutorial.next': 'Next',
       'tutorial.done': 'Start using it',
@@ -1439,8 +1441,18 @@ window.__ModuleLoader__.load({
 .ff-tour-dim{position:absolute;border-radius:10px;pointer-events:auto;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:2px solid var(--dsw-alias-brand-primary);transition:all .18s ease}
 .ff-tour-dim.is-solid{inset:0;border:0;border-radius:0;box-shadow:none;background:rgba(0,0,0,.55)}
 .ff-tour-callout{position:absolute;display:flex;flex-direction:column;gap:8px;padding:14px 15px 12px;background:var(--dsw-alias-bg-overlay);border:1px solid var(--dsw-alias-brand-primary);border-radius:12px;box-shadow:0 18px 48px color-mix(in srgb,var(--dsw-alias-label-primary) 28%,transparent);z-index:2}
+.ff-tour-callout{max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain}
 .ff-tour-callout.is-centred{position:relative;width:min(420px,92%);margin:auto;top:auto;left:auto}
-.ff-tour-callout{max-height:calc(100% - 24px);overflow:auto}
+.ff-tour.is-docked .ff-tour-callout{position:absolute;left:10px;right:10px;bottom:10px;top:auto;width:auto;max-height:min(62%,320px)}
+.ff-tour.is-sheet{display:block}
+.ff-tour.is-sheet .ff-tour-callout{position:absolute;inset:10px;width:auto;height:auto;max-height:calc(100% - 20px)}
+.ff-tour.is-sheet .ff-tour-callout{gap:6px;padding:12px 13px 10px}
+.ff-tour.is-sheet .ff-tour-hint,.ff-tour.is-sheet .ff-tour-dots{display:none}
+.ff-tour.is-sheet .ff-tour-title{font-size:14px}
+.ff-tour.is-sheet .ff-tour-head,.ff-tour.is-docked .ff-tour-head{position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-overlay);padding-bottom:6px;margin:-2px 0 0}
+.ff-tour-actions{position:sticky;bottom:0;z-index:1;background:var(--dsw-alias-bg-overlay);padding-top:6px}
+.ff-tour-exit{appearance:none;border:1px solid var(--dsw-alias-border-l1);background:var(--ff-surface-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;border-radius:7px;padding:2px 8px;cursor:pointer;white-space:nowrap}
+.ff-tour-exit:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
 .ff-tour:has(.is-centred){display:flex;align-items:center;justify-content:center}
 .ff-tour-head{display:flex;align-items:center;gap:8px}
 .ff-tour-step{font-size:11.5px;font-weight:650;color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
@@ -2003,6 +2015,7 @@ window.__ModuleLoader__.load({
       const panel = useRef(null)
       const calloutRef = useRef(null)
       const [cardHeight, setCardHeight] = useState(320)
+      const [panelSize, setPanelSize] = useState({ width: 0, height: 0 })
 
       // Follow the target while the panel resizes or the content scrolls.
       useEffect(() => {
@@ -2014,6 +2027,7 @@ window.__ModuleLoader__.load({
           const target = step.spot === null ? null : document.querySelector(`[data-tour="${step.spot}"]`)
           if (root === null || target === null) { setRect(null); return }
           const base = root.getBoundingClientRect()
+          setPanelSize({ width: base.width, height: base.height })
           const box = target.getBoundingClientRect()
           if (box.width === 0 || box.height === 0) { setRect(null); return }
           setRect({
@@ -2033,6 +2047,13 @@ window.__ModuleLoader__.load({
           const node = calloutRef.current
           if (node !== null && node.offsetHeight > 0) setCardHeight(node.offsetHeight)
         }
+        // The panel can be resized without the window changing (splitter drag).
+        const panelRoot = document.querySelector('.ff-root')
+        let observer = null
+        if (panelRoot !== null && typeof window.ResizeObserver === 'function') {
+          observer = new window.ResizeObserver(() => { measure(); measureCard() })
+          observer.observe(panelRoot)
+        }
         measureCard()
         window.addEventListener('resize', measure)
         window.addEventListener('resize', measureCard)
@@ -2040,6 +2061,7 @@ window.__ModuleLoader__.load({
         return () => {
           alive = false
           if (frame !== 0) window.cancelAnimationFrame(frame)
+          if (observer !== null) observer.disconnect()
           window.removeEventListener('resize', measure)
           window.removeEventListener('resize', measureCard)
           window.removeEventListener('scroll', measure, true)
@@ -2048,24 +2070,33 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         const onKey = (event) => {
+          if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
           if (event.key === 'ArrowRight') { event.preventDefault(); go(index + 1) }
           if (event.key === 'ArrowLeft') { event.preventDefault(); go(index - 1) }
         }
         document.addEventListener('keydown', onKey)
         return () => document.removeEventListener('keydown', onKey)
-      }, [index, steps.length])
+      }, [index, steps.length, onClose])
 
       const needsSwitch = step.tab !== null && step.tab !== activeTab
+      const layout = tourLayout({
+        rect,
+        cardHeight,
+        panelWidth: panelSize.width,
+        panelHeight: panelSize.height,
+      })
+      const showArt = layout.mode === 'floating' || layout.mode === 'centred'
       const callout = h('div', {
         ref: calloutRef,
-        className: `ff-tour-callout${rect === null ? ' is-centred' : ''}`,
-        style: rect === null ? undefined : calloutStyle(rect, cardHeight),
+        className: `ff-tour-callout${layout.mode === 'centred' ? ' is-centred' : ''}`,
+        style: layout.style ?? undefined,
       },
       h('div', { className: 'ff-tour-head' },
         h('span', { className: 'ff-tour-step' }, `${index + 1}/${steps.length}`),
         h('strong', { className: 'ff-tour-title' }, step.title),
+        h('button', { type: 'button', className: 'ff-tour-exit', onClick: onClose }, t('tutorial.exit')),
         h('button', { type: 'button', className: 'ff-tour-close', onClick: onClose, 'aria-label': t('app.close') }, h(Icon, { name: 'close', size: 13 }))),
-      rect === null ? h('div', { className: 'ff-tour-art' }, h(TourArt, { name: step.art, t })) : null,
+      showArt ? h('div', { className: 'ff-tour-art' }, h(TourArt, { name: step.art, t })) : null,
       h('p', { className: 'ff-tour-line' }, step.line),
       step.hint ? h('p', { className: 'ff-tour-hint' }, step.hint) : null,
       h('div', { className: 'ff-tour-dots' },
@@ -2085,46 +2116,69 @@ window.__ModuleLoader__.load({
           ? h(Button, { variant: 'primary', size: 'sm', icon: 'check', onClick: onClose }, t('tutorial.done'))
           : h(Button, { variant: 'primary', size: 'sm', onClick: () => go(index + 1) }, t('tutorial.next'))))
 
-      return h('div', { className: 'ff-tour', ref: panel, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tutorial.title') },
-        rect === null
-          ? h('div', { className: 'ff-tour-dim is-solid' })
-          : h('div', {
-            className: 'ff-tour-dim',
-            style: {
-              left: rect.left - 6,
-              top: rect.top - 6,
-              width: rect.width + 12,
-              height: rect.height + 12,
-            },
-          }),
+      return h('div', {
+        className: `ff-tour is-${layout.mode}`,
+        ref: panel,
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-label': t('tutorial.title'),
+      },
+      layout.mode === 'floating' && rect !== null
+        ? h('div', {
+          className: 'ff-tour-dim',
+          style: {
+            left: rect.left - 6,
+            top: rect.top - 6,
+            width: rect.width + 12,
+            height: rect.height + 12,
+          },
+        })
+        : h('div', { className: 'ff-tour-dim is-solid' }),
         callout)
     }
 
     /**
-     * Place the callout beside the spotlight. Below if the card fits there, above
-     * if it only fits there, otherwise pinned inside the panel — the card is which
-     * ever side has room, never half outside the visible area.
+     * Where the tour card goes, decided from measurements only.
+     *
+     * Modes, in order of preference:
+     *   floating — beside the spotlight, below or above it, when it fits;
+     *   docked   — pinned to the bottom edge when neither side has room, so the
+     *              buttons stay on screen while the panel is short;
+     *   centred  — nothing to point at, so the card sits in the middle;
+     *   sheet    — the panel is too small to point at anything, so the card fills
+     *              it and scrolls internally.
+     * The floating box always lies inside [margin, panel - margin]; the other
+     * modes are anchored to the panel edges by CSS. That is what stops a short
+     * window trapping the user mid-tour.
      */
-    function calloutStyle(rect, cardHeight) {
-      const gap = 14
+    function tourLayout({ rect, cardHeight, panelWidth, panelHeight }) {
       const margin = 10
-      const height = cardHeight > 0 ? cardHeight : 320
-      const root = document.querySelector('.ff-root')
-      const panelWidth = root === null ? 900 : root.getBoundingClientRect().width
-      const panelHeight = root === null ? 700 : root.getBoundingClientRect().height
-      const width = Math.min(320, Math.max(260, panelWidth - 24))
-      const preferredLeft = rect.left + rect.width / 2 - width / 2
-      const left = Math.max(margin, Math.min(panelWidth - width - margin, preferredLeft))
+      const gap = 14
+      const safeHeight = panelHeight > 0 ? panelHeight : 600
+      const safeWidth = panelWidth > 0 ? panelWidth : 800
+      const height = Math.min(cardHeight > 0 ? cardHeight : 320, Math.max(120, safeHeight - margin * 2))
+      const width = Math.min(340, Math.max(200, safeWidth - margin * 2))
+
+      // Too small to cut a hole in: use the whole panel.
+      if (safeWidth < 360 || safeHeight < 320) return { mode: 'sheet', style: null, width: safeWidth, height: safeHeight }
+      if (rect === null) return { mode: 'centred', style: null, width, height }
+
+      const targetOnScreen = rect.top >= 0 && rect.top + rect.height <= safeHeight
       const below = rect.top + rect.height + gap
       const above = rect.top - height - gap
-      const fitsBelow = below + height <= panelHeight - margin
-      const fitsAbove = above >= margin
-      const top = fitsBelow
-        ? below
-        : fitsAbove
-          ? above
-          : Math.max(margin, Math.min(panelHeight - height - margin, below))
-      return { width, left, top }
+      const fitsBelow = targetOnScreen && below + height <= safeHeight - margin
+      const fitsAbove = targetOnScreen && above >= margin
+      if (fitsBelow || fitsAbove) {
+        const left = Math.max(margin, Math.min(safeWidth - width - margin, rect.left + rect.width / 2 - width / 2))
+        return {
+          mode: 'floating',
+          style: { width, left, top: fitsBelow ? below : above },
+          width,
+          height,
+        }
+      }
+      // Neither side fits: dock it, where the buttons are guaranteed to be visible.
+      return { mode: 'docked', style: null, width: safeWidth, height: Math.min(height, safeHeight * 0.62) }
     }
 
     // -------------------------------------------------------------- profile UI
