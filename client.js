@@ -208,6 +208,7 @@ window.__ModuleLoader__.load({
       'picker.inspect': '检查',
       'picker.confirm': '使用这个文件',
       'picker.confirmTemplate': '使用这个模板',
+      'picker.reading': '正在读取所选文件…',
       'picker.onlyRead': '插件只读取这个文件，不会复制或保存到工作台目录。',
       'picker.placeholders': '占位符',
       'picker.noPlaceholders': '没有检测到 {{字段}} 形式的占位符',
@@ -721,6 +722,7 @@ window.__ModuleLoader__.load({
       'picker.inspect': 'Inspect',
       'picker.confirm': 'Use this file',
       'picker.confirmTemplate': 'Use this template',
+      'picker.reading': 'Reading the chosen file…',
       'picker.onlyRead': 'The plugin only reads this file; nothing is copied into the workbench folder.',
       'picker.placeholders': 'Placeholders',
       'picker.noPlaceholders': 'No {{field}} placeholders found',
@@ -2720,6 +2722,9 @@ window.__ModuleLoader__.load({
       const [parsedInput, setParsedInput] = useState(null)
       const [confirm, setConfirm] = useState(null)
       const [picker, setPicker] = useState(null)
+      const [addBusy, setAddBusy] = useState(false)
+
+
       const [inspectingTemplate, setInspectingTemplate] = useState(null)
       const [proposal, setProposal] = useState(null)
       const [proposing, setProposing] = useState(false)
@@ -2762,8 +2767,8 @@ window.__ModuleLoader__.load({
         await reload()
       }
 
-      const addInputByPath = async (path) => {
-        const kind = picker?.kind ?? 'reference'
+      const addInputByPath = async (path, kindArg) => {
+        const kind = kindArg ?? picker?.kind ?? 'reference'
         const added = await callAction('task.input.add', { taskId: task.id, kind, path })
         setPicker(null)
         notify(t('app.saved'))
@@ -2818,6 +2823,25 @@ window.__ModuleLoader__.load({
           setBusy('')
         }
       }
+
+      // One system dialog per add; the in-page browser is only a fallback for
+      // platforms without a native one.
+      const chooseFile = useCallback(async (mode, kind) => {
+        setAddBusy(true)
+        try {
+          const chosen = await pickNativeFile(mode)
+          if (chosen === null) return
+          await (mode === 'template' ? addTemplateByPath(chosen) : addInputByPath(chosen, kind))
+        } catch (failure) {
+          if (failure?.unavailable === true) {
+            setPicker(mode === 'template' ? { mode } : { mode, kind })
+            return
+          }
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setAddBusy(false)
+        }
+      }, [addTemplateByPath, addInputByPath, notify])
 
       const parseAll = async () => {
         setBusy('parse-all')
@@ -3013,7 +3037,7 @@ window.__ModuleLoader__.load({
         h(TemplateSection, {
           templates,
           t,
-          onAdd: () => setPicker({ mode: 'template' }),
+          onAdd: () => chooseFile('template'),
           onInspect: template => setInspectingTemplate(template),
           onPrimary: makePrimary,
           onRemove: removeTemplate,
@@ -3024,7 +3048,7 @@ window.__ModuleLoader__.load({
           inputs: requirements,
           t,
           busy,
-          onAdd: () => setPicker({ mode: 'input', kind: 'requirement' }),
+          onAdd: () => chooseFile('input', 'requirement'),
           onPaste: () => setPasteKind('requirement'),
           onParse: parseInput,
           onView: input => setParsedInput(input),
@@ -3049,7 +3073,7 @@ window.__ModuleLoader__.load({
           inputs: references,
           t,
           busy,
-          onAdd: () => setPicker({ mode: 'input', kind: 'reference' }),
+          onAdd: () => chooseFile('input', 'reference'),
           onPaste: () => setPasteKind('reference'),
           onParse: parseInput,
           onView: input => setParsedInput(input),
@@ -3180,13 +3204,16 @@ window.__ModuleLoader__.load({
           onSaved: async () => { setPasteKind(null); notify(t('app.saved')); await reload() },
         }) : null,
         parsedInput !== null ? h(ParsedModal, { input: parsedInput, t, onClose: () => setParsedInput(null) }) : null,
+        addBusy ? h('div', { className: 'ff-hint' }, h(Spinner, { label: t('picker.reading') })) : null,
         picker !== null ? h(FilePickerModal, {
           mode: picker.mode,
           kind: picker.kind,
           t,
           uiWorkspace,
           onClose: () => setPicker(null),
-          onConfirm: picker.mode === 'template' ? addTemplateByPath : addInputByPath,
+          onConfirm: picker.mode === 'template'
+            ? addTemplateByPath
+            : (target) => addInputByPath(target, picker.kind),
         }) : null,
         inspectingTemplate !== null ? h(TemplateInspectModal, {
           taskId: task.id,
@@ -3600,6 +3627,20 @@ window.__ModuleLoader__.load({
 
         const TEMPLATE_EXTENSIONS = ['docx', 'xlsx']
     const INPUT_EXTENSIONS = ['docx', 'xlsx', 'pdf', 'txt', 'md', 'csv', 'json', 'html', 'htm', 'rtf', 'doc']
+    /**
+     * Ask the operating system for one file. Returns the absolute path, or null
+     * when the user closed the dialog. Throws with `unavailable` set when this
+     * platform cannot show a native dialog, so callers can fall back.
+     */
+    async function pickNativeFile(kind) {
+      const result = await callAction('file.pick', { kind })
+      if (result?.ok === true && typeof result.path === 'string') return result.path
+      if (result?.canceled === true) return null
+      const error = new Error(String(result?.error ?? '无法打开文件选择窗口'))
+      error.unavailable = result?.unavailable === true
+      throw error
+    }
+
     const PROFILE_EXTENSIONS = ['json']
     const RECOGNIZE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'bmp', 'webp', 'gif', 'tif', 'tiff', 'pdf', 'doc', 'docx', 'xlsx', 'rtf', 'txt', 'md', 'html', 'htm']
 
@@ -3634,23 +3675,14 @@ window.__ModuleLoader__.load({
       }, [])
 
       useEffect(() => {
+        // Straight to a listing: this browser is the fallback path, so asking for
+        // a folder first would just repeat the step it exists to replace.
         let alive = true
         ;(async () => {
-          const pick = typeof uiWorkspace?.pickDirectory === 'function' ? uiWorkspace.pickDirectory.bind(uiWorkspace) : null
-          if (pick !== null) {
-            try {
-              const chosen = await pick()
-              if (!alive) return
-              if (typeof chosen === 'string' && chosen !== '') {
-                await loadDirectory(chosen)
-                return
-              }
-            } catch { /* fall back to the home directory */ }
-          }
           if (alive) await loadDirectory('')
         })()
         return () => { alive = false }
-      }, [loadDirectory, uiWorkspace])
+      }, [loadDirectory])
 
       const inspect = async (target) => {
         const value = String(target ?? '').trim()
@@ -3831,6 +3863,19 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const chooseFile = async () => {
+        try {
+          const chosen = await pickNativeFile('profile')
+          if (chosen === null) return
+          setPath(chosen)
+          setText('')
+          await previewPath(chosen)
+        } catch (failure) {
+          if (failure?.unavailable === true) { setPicking(true); return }
+          notify(String(failure?.message ?? failure), 'error')
+        }
+      }
+
       const submit = async () => {
         setBusy('import')
         setError('')
@@ -3871,7 +3916,7 @@ window.__ModuleLoader__.load({
             onChange: event => { setPath(event.target.value); setPreview(null) },
             onBlur: event => { if (event.target.value.trim() !== '') previewPath(event.target.value) },
           }),
-          h(Button, { variant: 'soft', size: 'sm', icon: 'folder', onClick: () => setPicking(true) }, t('app.browse')),
+          h(Button, { variant: 'soft', size: 'sm', icon: 'folder', onClick: chooseFile }, t('app.browse')),
           h(Button, { variant: 'ghost', size: 'sm', icon: 'eye', disabled: busy !== '' || path.trim() === '', onClick: () => previewPath(path) }, t('profile.importPreview'))),
         h('div', { className: 'ff-hint', style: { marginTop: 4 } }, t('profile.importFileHint')),
         busy === 'preview' ? h(Spinner, { label: t('app.loading') }) : null,
@@ -4750,6 +4795,7 @@ window.__ModuleLoader__.load({
 
     function RecognizeTab({ state, t, selectedId, onSelect, detail, liveJob, reload, notify, uiWorkspace, onSelectAttempt }) {
       const [picker, setPicker] = useState(false)
+
       const [busy, setBusy] = useState('')
       const items = state.recognitions ?? []
       const current = detail
@@ -4765,6 +4811,17 @@ window.__ModuleLoader__.load({
           notify(String(failure?.message ?? failure), 'error')
         } finally {
           setBusy('')
+        }
+      }
+
+      const chooseFile = async () => {
+        try {
+          const chosen = await pickNativeFile('recognize')
+          if (chosen === null) return
+          await create(chosen)
+        } catch (failure) {
+          if (failure?.unavailable === true) { setPicker(true); return }
+          notify(String(failure?.message ?? failure), 'error')
         }
       }
 
@@ -4812,7 +4869,7 @@ window.__ModuleLoader__.load({
         h('aside', { className: 'ff-recognize-list' },
           h('div', { className: 'ff-row', style: { gap: 6 } },
             h('strong', { style: { flex: 1 } }, t('recognize.title')),
-            h(Button, { variant: 'primary', size: 'sm', icon: 'plus', disabled: busy === 'create', onClick: () => setPicker(true) }, t('recognize.add'))),
+            h(Button, { variant: 'primary', size: 'sm', icon: 'plus', disabled: busy === 'create', onClick: chooseFile }, t('recognize.add'))),
           h('div', { className: 'ff-hint', style: { margin: '6px 0 10px' } }, t('recognize.subtitle')),
           items.length === 0
             ? h('div', { className: 'ff-empty', style: { padding: '16px 12px' } },

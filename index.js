@@ -245,6 +245,7 @@ function actionHandler(service) {
       case 'profile.export': return service.exportProfile(payload.profileId)
       case 'profile.exportAll': return service.exportAllProfiles()
       case 'profile.duplicate': return service.duplicateProfile(payload.profileId, payload)
+      case 'file.pick': return service.pickFile(payload)
       case 'dir.list': return service.listDirectory(payload?.path)
       case 'template.inspect': return service.inspectTemplatePath(payload?.path)
       case 'task.create': return service.createTask(payload)
@@ -382,7 +383,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.8.0', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.8.1', dataDir, runtime: 'local' })
               return
             }
             if (route === 'state') {
