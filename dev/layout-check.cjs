@@ -17,11 +17,12 @@ function check(label, condition, detail = '') {
   else { failures += 1; console.log(`FAIL ${label}${detail ? ` - ${detail}` : ''}`) }
 }
 
-/** The declared rule body for one exact selector, or null. */
+/** The declared rule body for one exact selector, or null. Rules may span lines. */
 function ruleFor(selector) {
-  const pattern = new RegExp(`(^|[}\\n])${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\{([^}]*)\\}`, 'm')
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const pattern = new RegExp(`(^|[}\\n])${escaped}\\{([^}]*)\\}`, 'm')
   const match = pattern.exec(source)
-  return match === null ? null : match[2]
+  return match === null ? null : match[2].replace(/\s+/g, ' ')
 }
 
 // ---- the chain the render column needs
@@ -58,6 +59,27 @@ const used = [...paneSource.matchAll(/className: '([a-z][a-z0-9-]+)'/g)].map(mat
 const unique = [...new Set(used)]
 const missing = unique.filter(name => !source.includes(`.${name}{`) && !source.includes(`.${name} `) && !source.includes(`.${name}:`))
 check('every pane class has a rule', missing.length === 0, missing.join(', '))
+
+// ---- readability floor: nothing may quietly shrink back to eye-strain size
+const sizes = [...source.matchAll(/font-size:\s*([0-9.]+)px/g)].map(match => Number(match[1]))
+const tooSmall = sizes.filter(size => size < 11.5)
+check('no text smaller than 11.5px', tooSmall.length === 0, [...new Set(tooSmall)].join(', '))
+check('font sizes are counted', sizes.length > 40, String(sizes.length))
+
+const scaleTokens = ['.ff-root'].map(selector => ruleFor(selector))
+const rootRule = scaleTokens[0] ?? ''
+check('a type scale is declared', /--ff-fs-lg:/.test(rootRule) && /--ff-fs-xs:/.test(rootRule))
+check('the panel base is on the scale', /font-size:var\(--ff-fs-/.test(rootRule), rootRule.slice(0, 120))
+
+// ---- controls must look and act like controls
+const btn = ruleFor('.ff-btn') ?? ''
+check('buttons have a minimum height', /min-height:/.test(btn), btn.slice(0, 120))
+check('buttons have a visible border', /border:1px solid/.test(btn))
+check('buttons show a focus ring', source.includes('.ff-btn:focus-visible'))
+check('small buttons keep a hit area', /min-height:/.test(ruleFor('.ff-btn-sm') ?? ''))
+check('inputs share the control height', /min-height:var\(--ff-control-h\)/.test(ruleFor('.ff-input,.ff-select,.ff-textarea') ?? ''))
+check('badges have an edge', /border:1px solid/.test(ruleFor('.ff-badge') ?? ''))
+check('the active tab is distinct', /background:var\(--ff-tint-brand\)/.test(ruleFor('.ff-tab.is-active') ?? ''))
 
 console.log(failures === 0 ? '\nPASS layout check complete' : `\nFAIL ${failures} checks`)
 process.exit(failures === 0 ? 0 : 1)
