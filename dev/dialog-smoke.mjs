@@ -10,7 +10,7 @@
  * expects the timeout path, which proves the window actually appears and waits.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { DIALOG_SCRIPT, FILE_FILTERS, dialogAvailability, pickFileWithDialog } from '../lib/dialog.js'
 
@@ -43,7 +43,10 @@ check('profile filter offers json', FILE_FILTERS.profile.includes('*.json'))
 // ---- the PowerShell script must at least parse
 check('dialog script mentions OpenFileDialog', DIALOG_SCRIPT.includes('System.Windows.Forms.OpenFileDialog'))
 check('dialog script asks for one file', DIALOG_SCRIPT.includes('Multiselect = $false'))
-check('dialog script prints only the chosen path', DIALOG_SCRIPT.includes('[Console]::Out.Write($dialog.FileName)'))
+check('dialog script never prints the path', !DIALOG_SCRIPT.includes('[Console]::Out.Write($dialog.FileName)'))
+check('dialog script writes the path as UTF-8', DIALOG_SCRIPT.includes('New-Object System.Text.UTF8Encoding $false')
+  && DIALOG_SCRIPT.includes('[System.IO.File]::WriteAllText($env:FF_OUT, $dialog.FileName'))
+check('dialog script prints a plain status word', DIALOG_SCRIPT.includes("[Console]::Out.Write('ok')") && DIALOG_SCRIPT.includes("[Console]::Out.Write('cancel')"))
 const parse = spawnSync('powershell.exe', [
   '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
   '$text = $env:FF_SCRIPT; $null = [ScriptBlock]::Create($text); [Console]::Out.Write("parsed")',
@@ -86,6 +89,56 @@ check('whitespace answer means cancelled', interpretDialogAnswer({ stdout: '  \r
 check('a failing PowerShell reports the error', (() => { const r = interpretDialogAnswer({ stdout: '', code: 1, stderr: 'boom' }); return r.ok === false && !r.canceled && r.error.includes('boom') })())
 check('a deleted file is reported', (() => { const r = interpretDialogAnswer({ stdout: join(workDir, 'gone.docx'), code: 0 }); return r.ok === false && r.error.includes('已不存在') })())
 check('a folder is rejected', (() => { const r = interpretDialogAnswer({ stdout: realDir, code: 0 }); return r.ok === false && r.error.includes('不是文件') })())
+
+// ---- the whole hand-off, with a real Chinese filename
+// This is the bug the user hit: PowerShell encoded the path with the console
+// codepage, so 综合处副主任 arrived as mojibake and the existence check failed.
+{
+  const { DIALOG_SCRIPT, interpretDialogAnswer: interpret } = await import('../lib/dialog.js')
+  const outDir = join(workDir, 'handoff')
+  mkdirSync(outDir, { recursive: true })
+  const chineseName = 'profile-综合处副主任.profile.json'
+  const chineseFile = join(outDir, chineseName)
+  writeFileSync(chineseFile, '{}')
+  const handoff = join(outDir, 'chosen.txt')
+
+  const runScript = (scriptText, fakePath) => spawnSync('powershell.exe', [
+    '-NoProfile', '-STA', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', scriptText,
+  ], {
+    encoding: 'utf8',
+    windowsHide: true,
+    env: { ...process.env, FF_TITLE: '自检', FF_FILTER: 'JSON (*.json)|*.json', FF_OUT: handoff, FF_FAKE: fakePath },
+  })
+
+  // The real script, with only the modal call replaced by an automatic OK.
+  const okScript = DIALOG_SCRIPT.replace(
+    '$result = $dialog.ShowDialog($owner)',
+    '$result = [System.Windows.Forms.DialogResult]::OK\n$dialog.FileName = $env:FF_FAKE',
+  )
+  if (okScript === DIALOG_SCRIPT) {
+    check('script can be simulated', false, 'ShowDialog line not found')
+  } else {
+    const ok = runScript(okScript, chineseFile)
+    check('simulated OK prints the ok status', ok.stdout.trim() === 'ok', JSON.stringify({ out: ok.stdout, err: (ok.stderr ?? '').slice(0, 200) }))
+    const written = readFileSync(handoff, 'utf8')
+    check('hand-off file holds the exact Chinese path', written.replace(/\r?\n$/, '') === chineseFile, JSON.stringify(written))
+    check('hand-off file has no BOM', !written.startsWith('\uFEFF'))
+    const answer = interpret({ stdout: ok.stdout, code: ok.status ?? 0, chosenFile: written })
+    check('chosen Chinese file resolves', answer.ok === true && answer.path === chineseFile, JSON.stringify(answer))
+
+    // Cancel writes nothing and reports cancellation.
+    const cancelScript = DIALOG_SCRIPT.replace(
+      '$result = $dialog.ShowDialog($owner)',
+      '$result = [System.Windows.Forms.DialogResult]::Cancel',
+    )
+    try { rmSync(handoff, { force: true }) } catch { /* absent is fine */ }
+    const cancelled = runScript(cancelScript, chineseFile)
+    check('simulated cancel prints the cancel status', cancelled.stdout.trim() === 'cancel', JSON.stringify(cancelled.stdout))
+    check('cancel leaves no hand-off file', !existsSync(handoff))
+    const cancelAnswer = interpret({ stdout: cancelled.stdout, code: cancelled.status ?? 0 })
+    check('cancel is reported as cancelled', cancelAnswer.ok === false && cancelAnswer.canceled === true)
+  }
+}
 
 // ---- the service exposes the action and validates the kind
 const root = resolve('dev/out/dialog-smoke')
