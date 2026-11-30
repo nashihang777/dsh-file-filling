@@ -144,7 +144,7 @@ const names = {
   ParsedModal: 'ParsedModal', ConfirmModal: 'ConfirmModal', ProposalModal: 'ProposalModal', PreviewPane: 'PreviewPane',
   MarksPanel: 'MarksPanel', TasksTab: 'TasksTab', TaskDetail: 'TaskDetail', ProfilesTab: 'ProfilesTab',
   SkillsTab: 'SkillsTab', SettingsTab: 'SettingsTab', Badge: 'Badge', RenderPane: 'RenderPane',
-  TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab', TaskManager: 'TaskManager', clampSummary: 'clampSummary',
+  TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab', TaskManager: 'TaskManager', TutorialModal: 'TutorialModal', clampSummary: 'clampSummary',
   ProfileImportModal: 'ProfileImportModal', ProfileDuplicateModal: 'ProfileDuplicateModal',
 }
 const testExport = `    return {
@@ -390,6 +390,23 @@ check('RenderPane', {
 check('RecognizeTab', { state: stateWithMark, t, selectedId: null, onSelect: noop, detail: null, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.empty'))
 check('RecognizeTab', { state: stateWithMark, t, selectedId: recognition.recognitionId, onSelect: noop, detail: recognitionDetail, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.run'))
 
+// The tour: first step, a middle step, and the last step (different footer).
+{
+  const start = strings.length
+  render(React.createElement(components.TutorialModal, { t, activeTab: 'tasks', onClose: noop, onGo: noop }))
+  const tour = strings.slice(start).join(' ')
+  const checks = [
+    ['title shown', tour.includes(t('tutorial.title'))],
+    ['counter shown', tour.includes('1')],
+    ['first step heading', tour.includes(t('tutorial.s1.title'))],
+    ['nav rail lists steps', tour.includes(t('tutorial.s2.title')) && tour.includes(t('tutorial.s14.title'))],
+    ['next button present', tour.includes(t('tutorial.next'))],
+  ]
+  for (const [label, ok] of checks) {
+    console.log(ok ? `PASS TutorialModal ${label}` : `FAIL TutorialModal ${label}: ${tour.slice(0, 200)}`)
+    if (!ok) failures += 1
+  }
+}
 check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.title'))
 check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, '月报')
 check('TaskManager', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: async () => {}, reload: noop, notify: noop }, t('manager.deleteTitle'))

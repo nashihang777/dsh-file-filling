@@ -22,6 +22,142 @@ window.__ModuleLoader__.load({
       'app.crashed': '这个页面出错了',
       'app.crashedBody': '页面在渲染时遇到错误，你的数据仍保存在本地。可以点“重试”回到工作台，或刷新页面。',
       'app.reload': '刷新页面',
+      'tutorial.open': '新手教程',
+      'tutorial.openHint': '从建立第一个档案开始，一步步走完整个流程',
+      'tutorial.title': '新手教程',
+      'tutorial.subtitle': '按顺序看一遍，约 5 分钟；也可以点左边任意一节跳读。',
+      'tutorial.prev': '上一步',
+      'tutorial.next': '下一步',
+      'tutorial.done': '开始使用',
+      'tutorial.progress': '第 {n} / {total} 步',
+      'tutorial.goProfiles': '去「档案」',
+      'tutorial.goTasks': '去「填写任务」',
+      'tutorial.goSkills': '去「技能与类别」',
+      'tutorial.goRecognize': '去「模板识别」',
+      'tutorial.goManager': '去「任务管理」',
+      'tutorial.goSettings': '去「设置」',
+      'tutorial.s1.title': '它解决什么问题',
+      'tutorial.s1.lead': '这个工作台把“反复填同一类表格”变成一条流水线：准备好一次材料，之后每次只要喂新数据，成稿由智能体按你单位的模板写出来。',
+      'tutorial.s1.bullets': [
+        '一个**填写任务**对应一份要交付的文件，比如“11 月部门工作月报”。',
+        '每个任务四件事：**档案**（你是谁、怎么写）→ **模板**（用哪份表）→ **材料**（填写要求、参考信息）→ **意向**（这次想怎么写）。',
+        '智能体**原地改写你给的那份模板**，不会另起一份新文档，标题、版式、表头都保留。',
+        '每次生成都是一个版本，全部保存在本地，永不删除；旧版本随时可回看、可从这里再分叉。',
+      ],
+      'tutorial.s1.note': '档案、技能、版本历史与批改标记都只存在本机；但生成与解析要调用模型，调用期间相关内容会发送给所选模型供应商。',
+      'tutorial.s2.title': '第一步：建立第一个档案',
+      'tutorial.s2.lead': '档案告诉智能体“谁在填这份表”。同样一份模板，换了档案，写出来的语气、口径和自称都会跟着变。',
+      'tutorial.s2.bullets': [
+        '打开顶部的**“档案”**页签，点**“新建档案”**。也可以点**“导入档案”**，直接选一个 .profile.json 文件一次填好。',
+        '**名称**和**角色**必填，例如“张三 · 综合处” / “综合处副主任”。',
+        '**背景**写你的经历与视角；**职责**写你负责的事项；**写作风格**写偏好（例如“数据先行、不用第一人称”）。',
+        '**约束**一行一条，例如“不得编造数据”“金额单位为万元”。生成时这些是硬性要求。',
+      ],
+      'tutorial.s2.note': '档案里没有单独的“姓名”字段。想让填报人自动填上，把“本人姓名张三”写进背景或角色即可。',
+      'tutorial.s3.title': '第二步：新建填写任务并选档案',
+      'tutorial.s3.lead': '切到**“填写任务”**页签，点左上角**“新建任务”**。',
+      'tutorial.s3.bullets': [
+        '**任务名称**会出现在文件里，也用来命名输出文件，例如“2026 年 11 月部门工作月报”。',
+        '**类别**决定这次按什么规范写：通用填写、日常统计类填表、任务书写作，各自有一套填写技能。',
+        '**档案**就是上一步建的那份；一个任务可以随时换档案。',
+        '建好后任务出现在左侧列表，右边是四步材料区。',
+      ],
+      'tutorial.s3.note': '同一份表一年要填十二次？建一次任务就能反复生成，每次只换参考数据和意向。',
+      'tutorial.s4.title': '第三步：指定模板',
+      'tutorial.s4.lead': '模板就是单位下发的那份表。点**“浏览”**会直接弹出系统的选择文件窗口，选完立刻生效。',
+      'tutorial.s4.bullets': [
+        '支持 Word（.docx）与 Excel（.xlsx）；**第一个模板是主模板**，决定成稿的版式。',
+        '插件**只按路径读取，不复制、不改动你的模板文件**。',
+        '模板带 {{占位符}} 时，会列出所有占位符并逐个替换。',
+        '模板**没有任何占位符**也能填：智能体会拿到每个段落和单元格的位置，只在空白处写内容——“填报单位：”后面补单位、空白单元格填数据、行数不够就补行。',
+      ],
+      'tutorial.s4.note': '模板被移动或改名后，任务会提示重新指定；成稿版本不受影响，历史快照都在。',
+      'tutorial.s5.title': '第四步：添加填写要求',
+      'tutorial.s5.lead': '填写要求是“必须照做的规则”：上级通知、报送口径、字数限制、表格格式说明。',
+      'tutorial.s5.bullets': [
+        '点**“添加” → 选文件**，或者用**“粘贴文本”**把通知正文贴进来。',
+        '加完后点**“解析”**，模型会把文件读成明确要求、格式口径、约束和风险点。',
+        '解析结果可以打开查看；解析过的材料在生成时权重更高。',
+      ],
+      'tutorial.s5.note': '要求里写“金额单位万元、保留一位小数”这类口径，比事后改十遍稿更省事。',
+      'tutorial.s6.title': '第五步：添加参考信息',
+      'tutorial.s6.lead': '参考信息是“写的时候可以参考的事实”：上期成稿、本月数据表、项目清单。',
+      'tutorial.s6.bullets': [
+        '把数据工作簿、上期报告作为参考文件加进来，模型会从中取数与取语气。',
+        '上期成稿尤其有用：它能学到你单位的章节顺序和措辞习惯。',
+        '同样可以粘贴文本；解析后会提取可用数据与格式口径。',
+      ],
+      'tutorial.s6.note': '参考信息里的数字会被优先采用；材料里没有的数据，模型会写“待补充”而不是编造。',
+      'tutorial.s7.title': '第六步：写下意向与原则',
+      'tutorial.s7.lead': '这一栏是你自己的话，比任何文件都直接：**意向**说这次想怎么写，**原则**说绝对不能违背什么。',
+      'tutorial.s7.bullets': [
+        '意向示例：“按上期月报的语气写，不要新增章节，重点写专项检查整改。”',
+        '原则示例：“不写计划性表述冒充已完成”“不出现 AI、根据您提供等字样”。',
+        '还可以补充说明（notes）记录背景，比如“这次是补报，数据截止到 11 月 28 日”。',
+      ],
+      'tutorial.s7.note': '每次生成时，这些内容都会连同材料一起存进该版本，所以以后回看能知道当时是怎么要求的。',
+      'tutorial.s8.title': '第七步：生成第一个版本',
+      'tutorial.s8.lead': '材料齐了就点**“生成新版本”**。任务里第一版来自模板，所以时间轴上的 v1 就是你的原始模板。',
+      'tutorial.s8.bullets': [
+        '生成分两步：先按类别技能与你的意向写作，再**原地写回模板**（或按位置填写空白处）。',
+        '进度与阶段会显示在任务里；生成完自动出现新版本。',
+        '成稿会同时产出 DOCX、DOC、PDF（Excel 模板则是 XLSX 与 PDF）。',
+        '有警告会列出来，例如“某些位置没有写入成功”——看到就值得检查一下。',
+      ],
+      'tutorial.s8.note': '不满意就改材料或改意向，再生成一次；旧版本不会消失，随时能对比。',
+      'tutorial.s9.title': '第八步：认识右侧渲染栏',
+      'tutorial.s9.lead': '右边这块常驻区域显示**当前选中的那个版本**的样子，不用下载文件就能看内容。',
+      'tutorial.s9.bullets': [
+        '顶部工具条显示格式（DOCX/XLSX）、版本号、生成方式和**下载**按钮；有 PDF 时可以**在线预览**。',
+        '正文按 Word 的样式渲染：标题层级、表格、编号列表都能看出来。',
+        '中间的分隔条可以**左右拖动**，调整渲染栏宽度。',
+        '在预览里**选中文字**会浮出标记栏，可以标成“信息错误 / 需要改进 / 需要删除 / 格式问题 / 表格错误 / 图片错误”。',
+      ],
+      'tutorial.s9.note': '渲染栏永远在：填写任务里显示版本，模板识别里显示识别出的模板。',
+      'tutorial.s10.title': '第九步：看懂历史版本时间轴',
+      'tutorial.s10.lead': '渲染栏上方那排方块就是时间轴：一个方块一个版本，带日期与时刻，末端带“最新”。',
+      'tutorial.s10.bullets': [
+        '**点旧版本只是“查看”**：渲染栏显示它、后续生成从它继续，但**它后面的新版本仍然留在时间轴上**，不会消失。',
+        '当前查看的版本会高亮；标“最新”的是这条分支的末端。',
+        '在旧版本上再生成，就会在这里**分叉**：分叉点显示分支数，点开能看到每条分支各自的**填写要求、参考信息、意向与原则**，然后切换。',
+        '一条时间轴可以有多个分叉点；只有分叉后另一条分支上的版本才不显示（数据都还在）。',
+      ],
+      'tutorial.s10.note': '半年后要交一份同样的表，直接回到这条任务再生成一次即可，历史版本全部还能翻。',
+      'tutorial.s11.title': '第十步：批改与技能沉淀',
+      'tutorial.s11.lead': '标记不只是备忘：它们会被整理成该类别的填写规范（技能），下一次生成自动生效。',
+      'tutorial.s11.bullets': [
+        '在渲染栏选中文字打标记时，可以写一句“为什么不对”。',
+        '标记齐全后点**“沉淀为技能”**，模型会把它归纳成可复用的规则。',
+        '在**“技能与类别”**里查看、编辑、启用/停用这些规范；每个类别各有一套，且保留历史版本。',
+      ],
+      'tutorial.s11.note': '同样的错误标两次，第二次就应该由技能自己避免——这是这个工作台越用越顺的关键。',
+      'tutorial.s12.title': '第十一步：模板识别（扫描件/乱码文档）',
+      'tutorial.s12.lead': '手里只有扫描件、照片，或者一份排版被弄乱的文档时，用**“模板识别”**把它还原成可填写、可编辑的模板。',
+      'tutorial.s12.bullets': [
+        '切到**“模板识别”**页签，点**“添加”**选文件：图片、纯图像 PDF、DOC/DOCX、乱码文档都行。',
+        '图片与扫描件走**本地 OCR**（在你的电脑上识别，不上传图片）；识别后由模型重建结构，给出带占位符的模板。',
+        '右侧渲染栏会显示识别出的模板；不满意可以重新识别，每次尝试都保留。',
+        '识别结果可以直接下载，或作为任务模板使用——先按路径保存到本地，再在任务里“浏览”选它。',
+      ],
+      'tutorial.s12.note': '识别结果是“建议稿”，正式用之前建议在 Word 里过一遍格式。',
+      'tutorial.s13.title': '第十二步：任务管理与批量操作',
+      'tutorial.s13.lead': '任务是会越攒越多的，**“任务管理”**页签把它们变成一张可检索的表。',
+      'tutorial.s13.bullets': [
+        '列出所有任务的类别、档案、版本数、待批改数、状态与更新时间；点任意一行即可进入该任务继续填写。',
+        '支持搜索、按类别筛选，以及按更新时间 / 版本数 / 待批改数排序。',
+        '勾选行首方框可**批量归档**或**批量删除**；归档只是收起来，取消归档即恢复。',
+        '删除会把任务与版本历史从数据库移除，但**已生成的文件仍留在磁盘上**。',
+      ],
+      'tutorial.s13.note': '归档比删除安全得多：用完不想看到，先归档；确定不要了再删。',
+      'tutorial.s14.title': '最后：设置与数据流向',
+      'tutorial.s14.lead': '**“设置”**页签里能看当前的模型路由、导出与清理数据。',
+      'tutorial.s14.bullets': [
+        '顶部那个黄色徽标写着“调用模型时会发送数据”，点它会打开**数据流向**说明：哪些内容只在本地，哪些会发给模型供应商。',
+        '档案、技能、时间轴、批改标记都在本地数据库；填写与解析的内容会随调用发送给模型。',
+        '想彻底不出本机，就把模型换成本机部署的服务。',
+        '设置里还能看到版本信息、清空数据等维护操作。',
+      ],
+      'tutorial.s14.note': '教程随时可以点右上角的“新手教程”重看，也可以按 ←/→ 在步骤间切换。',
       'app.localStore': '档案与历史本地保存',
       'app.modelNotice': '调用模型时会发送数据',
       'app.modelNoticeHint': '点击查看数据流向与本地模型建议',
@@ -536,6 +672,142 @@ window.__ModuleLoader__.load({
       'app.crashed': 'This page hit an error',
       'app.crashedBody': 'Something failed while rendering; your data is still stored locally. Try again, or reload the page.',
       'app.reload': 'Reload page',
+      'tutorial.open': 'Guide',
+      'tutorial.openHint': 'Start from your first profile and walk the whole flow',
+      'tutorial.title': 'Getting started',
+      'tutorial.subtitle': 'Read it in order (about five minutes), or jump to any section on the left.',
+      'tutorial.prev': 'Back',
+      'tutorial.next': 'Next',
+      'tutorial.done': 'Start using it',
+      'tutorial.progress': 'Step {n} of {total}',
+      'tutorial.goProfiles': 'Open Profiles',
+      'tutorial.goTasks': 'Open Tasks',
+      'tutorial.goSkills': 'Open Skills',
+      'tutorial.goRecognize': 'Open Recognition',
+      'tutorial.goManager': 'Open Task management',
+      'tutorial.goSettings': 'Open Settings',
+      'tutorial.s1.title': 'What this is for',
+      'tutorial.s1.lead': 'This workbench turns “fill the same kind of form over and over” into a pipeline: set the materials up once, then feed in new data each round and let the agent write the deliverable on your unit’s own template.',
+      'tutorial.s1.bullets': [
+        'One **filling task** is one deliverable, for example “November department monthly report”.',
+        'Each task has four parts: **profile** (who you are, how you write) → **template** (which form) → **materials** (requirements, references) → **intent** (how this round should read).',
+        'The agent **rewrites the very template you supplied**, in place — never a new document. Titles, layout and table headers stay.',
+        'Every generation is a version, kept locally and never deleted; old versions stay readable and can be forked from.',
+      ],
+      'tutorial.s1.note': 'Profiles, skills, version history and review marks stay on this machine. Generating and parsing do call a model, so that content is sent to the selected provider while the call runs.',
+      'tutorial.s2.title': 'Step 1: create your first profile',
+      'tutorial.s2.lead': 'A profile tells the agent who is filling the form. The same template, with a different profile, reads with a different voice and stance.',
+      'tutorial.s2.bullets': [
+        'Open the **Profiles** tab and click **New profile**. Or click **Import** and pick a .profile.json file to fill it in one go.',
+        '**Name** and **role** matter most, e.g. “Zhang San · General office” / “Deputy director”.',
+        '**Background** holds your experience and angle; **responsibilities** what you own; **style** your preferences (“data first, no first person”).',
+        '**Constraints** go one per line, e.g. “never invent data”, “amounts in 10k CNY”. They are hard requirements when generating.',
+      ],
+      'tutorial.s2.note': 'There is no separate name field: put “my name is Zhang San” into background or role and the reporter line gets filled.',
+      'tutorial.s3.title': 'Step 2: create a task and pick the profile',
+      'tutorial.s3.lead': 'Switch to the **Tasks** tab and click **New task**.',
+      'tutorial.s3.bullets': [
+        'The task name appears in the document and names the output file, e.g. “November 2026 department monthly report”.',
+        'The **category** decides which writing standard applies: general filling, daily statistics, or task-book writing.',
+        'The **profile** is the one you just created, and you can change it at any time.',
+        'The task then appears in the left list, with the four material sections on the right.',
+      ],
+      'tutorial.s3.note': 'Filling the same form twelve times a year? Create the task once and regenerate; only the data and intent change.',
+      'tutorial.s4.title': 'Step 3: point at the template',
+      'tutorial.s4.lead': 'The template is the form your unit sends out. Clicking **Browse** opens the system file dialog and takes effect immediately.',
+      'tutorial.s4.bullets': [
+        'Word (.docx) and Excel (.xlsx) are supported; **the first template is the main one** and sets the layout.',
+        'The plugin **only reads by path** — your template file is never copied or modified.',
+        'If the template has {{placeholders}}, they are listed and replaced one by one.',
+        'A template with **no placeholders at all** still works: the agent gets every paragraph and cell position and fills only the blanks — appending after a label, writing empty cells, adding rows when the form has too few.',
+      ],
+      'tutorial.s4.note': 'If a template is moved or renamed the task asks you to point at it again; existing versions are unaffected.',
+      'tutorial.s5.title': 'Step 4: add the requirements',
+      'tutorial.s5.lead': 'Requirements are the rules you must follow: the superior notice, the reporting standard, length limits, formatting notes.',
+      'tutorial.s5.bullets': [
+        'Click **Add → choose a file**, or **Paste text** to drop the notice body in.',
+        'Then click **Parse**: the model turns it into explicit requirements, format rules, constraints and risks.',
+        'You can open the parse result; parsed material weighs more heavily during generation.',
+      ],
+      'tutorial.s5.note': 'Stating “amounts in 10k CNY, one decimal” up front saves ten rounds of correction later.',
+      'tutorial.s6.title': 'Step 5: add reference material',
+      'tutorial.s6.lead': 'References are the facts to write from: last period’s report, this month’s data workbook, the project list.',
+      'tutorial.s6.bullets': [
+        'Add the data workbook and the previous report as reference files; the model takes figures and tone from them.',
+        'The previous report is especially useful: it teaches your unit’s section order and phrasing.',
+        'Pasted text works too; parsing extracts usable data and format conventions.',
+      ],
+      'tutorial.s6.note': 'Numbers in references win. Where the material has nothing, the model leaves a gap marker instead of inventing a figure.',
+      'tutorial.s7.title': 'Step 6: write the intent',
+      'tutorial.s7.lead': 'This box is your own words, and it lands harder than any file: **intent** says how this round should read, **principles** say what must never be violated.',
+      'tutorial.s7.bullets': [
+        'Intent example: “Match the tone of last month, add no new sections, lead with the inspection follow-up.”',
+        'Principle examples: “never present a plan as completed”, “never write AI or as-you-provided”.',
+        'Notes can hold context, e.g. “this is a late filing, data as of 28 November”.',
+      ],
+      'tutorial.s7.note': 'Materials and intent are snapshotted into each version, so months later you can see what was actually asked for.',
+      'tutorial.s8.title': 'Step 7: generate the first version',
+      'tutorial.s8.lead': 'When the materials are in place, click **Generate new version**. The first version comes from your template, so v1 on the timeline is the original form.',
+      'tutorial.s8.bullets': [
+        'Generation runs in two steps: write with the category skill and your intent, then **write back into the template** (or fill its blanks by position).',
+        'Stage and progress show in the task; the new version appears when it finishes.',
+        'Outputs are DOCX, DOC and PDF (XLSX and PDF for Excel templates).',
+        'Warnings are listed when something did not land, e.g. “these positions were not written” — worth a look.',
+      ],
+      'tutorial.s8.note': 'Not happy? Change the material or the intent and generate again. Old versions stay put for comparison.',
+      'tutorial.s9.title': 'Step 8: the render column',
+      'tutorial.s9.lead': 'The column on the right always shows **the version you are viewing**, so you can read the result without downloading anything.',
+      'tutorial.s9.bullets': [
+        'Its toolbar shows the format (DOCX/XLSX), the version number, how it was made, and a **download** link; with a PDF you also get **in-app preview**.',
+        'The body renders Word styling: heading levels, tables and numbered lists are visible.',
+        'Drag the **splitter** to make the column wider or narrower.',
+        'Select text inside the preview and a mark bar appears: information error, needs work, delete, formatting, table, image, and more.',
+      ],
+      'tutorial.s9.note': 'The column is always there: a version in Tasks, the recognised template in Recognition.',
+      'tutorial.s10.title': 'Step 9: reading the version timeline',
+      'tutorial.s10.lead': 'The row of chips above the column is the timeline: one chip per version, each with a date and time, the end marked latest.',
+      'tutorial.s10.bullets': [
+        '**Clicking an older version only browses it**: the column shows it and the next generation continues from it, but **the newer versions stay on the timeline**.',
+        'The version you are viewing is highlighted; latest marks the end of the current branch.',
+        'Generating from an older version **forks** here: the fork point shows how many branches it holds, and opening it lists each branch’s **requirements, references and intent** before you switch.',
+        'One timeline can hold several fork points; only the other side of a fork is hidden, and its data is kept.',
+      ],
+      'tutorial.s10.note': 'Next year’s version of the same form: reopen this task and generate; the whole history is still there.',
+      'tutorial.s11.title': 'Step 10: review marks and skills',
+      'tutorial.s11.lead': 'Marks are not just notes: they get distilled into a writing standard (a skill) for that category, applied on the next generation.',
+      'tutorial.s11.bullets': [
+        'When marking, say why it is wrong — that half sentence is what makes the standard useful.',
+        'Once a few marks are in, click **Distil into a skill** and the model turns them into reusable rules.',
+        'Open **Skills and categories** to read, edit, enable or disable them; each category keeps its own, with version history.',
+      ],
+      'tutorial.s11.note': 'The same mistake marked twice should be prevented by the skill the second time — that is what makes this get better with use.',
+      'tutorial.s12.title': 'Step 11: template recognition',
+      'tutorial.s12.lead': 'When all you have is a scan, a photo or a document with broken layout, **Template recognition** rebuilds it into a fillable template.',
+      'tutorial.s12.bullets': [
+        'Open **Recognition**, click **Add** and choose a file: images, image-only PDFs, DOC/DOCX and garbled documents all work.',
+        'Images and scans go through **local OCR** on your machine (the image is not uploaded); the model then rebuilds the structure with placeholders.',
+        'The render column shows the recognised template; re-run it if it is off, and every attempt is kept.',
+        'The result can be downloaded or used as a task template — save it locally, then pick it with Browse in the task.',
+      ],
+      'tutorial.s12.note': 'Treat recognition output as a draft: skim it in Word before using it for real filings.',
+      'tutorial.s13.title': 'Step 12: task management',
+      'tutorial.s13.lead': 'Tasks accumulate, so **Task management** turns them into one searchable table.',
+      'tutorial.s13.bullets': [
+        'Every task with its category, profile, version count, open marks, status and last update; click any row to open that task.',
+        'Search, filter by category, and sort by update time, version count or open marks.',
+        'Tick rows to **archive** or **delete** in bulk; archiving only hides a task, and restoring brings it back.',
+        'Deleting removes the task and its history from the database, but **files already generated stay on disk**.',
+      ],
+      'tutorial.s13.note': 'Archiving is much safer than deleting: hide it first, delete only when you are sure.',
+      'tutorial.s14.title': 'Finally: settings and data flow',
+      'tutorial.s14.lead': 'The **Settings** tab shows the current model route and the housekeeping actions.',
+      'tutorial.s14.bullets': [
+        'The yellow “sends data when calling a model” badge opens the **data flow** explanation: what stays local and what goes to the provider.',
+        'Profiles, skills, timelines and marks live in the local database; filling and parsing content is sent to the model while the call runs.',
+        'To keep everything on this machine, point the model at a locally served one.',
+        'Settings also shows the version and offers data clean-up.',
+      ],
+      'tutorial.s14.note': 'Reopen this tour any time from the Guide button at the top right, and use the arrow keys to move between steps.',
       'app.localStore': 'Profiles and history stay local',
       'app.modelNotice': 'Data goes to the model provider when called',
       'app.modelNoticeHint': 'See what is sent and how to keep it on this machine',
@@ -1295,6 +1567,29 @@ window.__ModuleLoader__.load({
   .ff-splitter{display:none}
   .ff-split-pane{width:100%!important;max-width:none;border-left:0;border-top:1px solid var(--dsw-alias-border-l1);min-height:320px}
 }
+.ff-tutorial{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.ff-tutorial-nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:60vh;overflow:auto;border-right:var(--ff-border);padding-right:10px}
+.ff-tutorial-navitem{appearance:none;width:100%;font:inherit;font-size:13.5px;text-align:left;display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;line-height:1.35}
+.ff-tutorial-navitem:hover{background:var(--ff-surface-2);color:var(--dsw-alias-label-primary)}
+.ff-tutorial-navitem.is-active{background:var(--ff-tint-brand);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-weight:600}
+.ff-tutorial-navitem.is-done{color:var(--dsw-alias-label-primary)}
+.ff-tutorial-stepno{flex:0 0 auto;width:19px;height:19px;border-radius:999px;display:grid;place-items:center;font-size:11.5px;font-weight:650;background:var(--ff-surface-2);color:var(--dsw-alias-label-secondary)}
+.ff-tutorial-navitem.is-active .ff-tutorial-stepno{background:var(--dsw-alias-brand-primary);color:#fff}
+.ff-tutorial-navitem.is-done .ff-tutorial-stepno{background:var(--ff-tint-success);color:var(--dsw-alias-state-success-primary)}
+.ff-tutorial-body{min-width:0;display:flex;flex-direction:column;gap:10px}
+.ff-tutorial-heading{margin:0;font-size:17px;font-weight:650}
+.ff-tutorial-lead{margin:0;font-size:14px;color:var(--dsw-alias-label-primary);line-height:1.7}
+.ff-tutorial-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.65}
+.ff-tutorial-list li{color:var(--dsw-alias-label-primary)}
+.ff-tutorial-note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.6;padding:9px 11px;border-radius:9px;background:var(--ff-tint-warn);color:var(--dsw-alias-label-primary)}
+.ff-tutorial-note svg{flex:0 0 auto;margin-top:2px;color:var(--dsw-alias-state-warn-primary)}
+.ff-tutorial-progress{display:flex;align-items:center;gap:10px;margin-right:auto}
+.ff-tutorial-count{font-size:13.5px;color:var(--dsw-alias-label-secondary)}
+.ff-tutorial-dots{display:flex;gap:4px;align-items:center}
+.ff-tutorial-dot{appearance:none;width:7px;height:7px;padding:0;border:0;border-radius:999px;background:var(--dsw-alias-border-l2);cursor:pointer}
+.ff-tutorial-dot.is-done{background:var(--ff-tint-brand-strong)}
+.ff-tutorial-dot.is-active{background:var(--dsw-alias-brand-primary);width:16px}
+@media (max-width:720px){.ff-tutorial{grid-template-columns:1fr}.ff-tutorial-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:var(--ff-border);padding:0 0 8px;max-height:none}}
 .ff-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:24px}
 .ff-modal{width:min(680px,94vw);max-height:88vh;background:var(--dsw-alias-bg-overlay);border:var(--ff-border-strong);border-radius:14px;box-shadow:0 24px 64px color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent);display:flex;flex-direction:column;overflow:hidden}
 .ff-modal.is-wide{width:min(960px,96vw)}
@@ -1527,6 +1822,11 @@ window.__ModuleLoader__.load({
           return h('svg', common, h('path', { d: 'M19 12H5' }), h('path', { d: 'm10.5 6.5-5.5 5.5 5.5 5.5' }))
         case 'layers':
           return h('svg', common, h('path', { d: 'm12 3.5 9 5-9 5-9-5 9-5Z' }), h('path', { d: 'm3 12.5 9 5 9-5' }), h('path', { d: 'm3 16.8 9 5 9-5' }))
+        case 'book':
+          return h('svg', common,
+            h('path', { d: 'M4 5.2A1.7 1.7 0 0 1 5.7 3.5H11v17H5.7A1.7 1.7 0 0 1 4 18.8V5.2Z' }),
+            h('path', { d: 'M20 5.2a1.7 1.7 0 0 0-1.7-1.7H13v17h5.3A1.7 1.7 0 0 0 20 18.8V5.2Z' }),
+            h('path', { d: 'M7 7.5h1.5M7 11h1.5M15.5 7.5H17M15.5 11H17' }))
         default:
           return h('svg', common, h('circle', { cx: 12, cy: 12, r: 8 }))
       }
@@ -1610,6 +1910,160 @@ window.__ModuleLoader__.load({
       return h('div', { className: `ff-toast${toast.tone === 'error' ? ' is-error' : ''}`, role: 'status' }, toast.message)
     }
 
+    /** Render the **bold** markers the tour copy uses. */
+    function richText(value) {
+      const parts = String(value ?? '').split(/(\*\*[^*]+\*\*)/g).filter(Boolean)
+      return parts.map((part, index) => (part.startsWith('**') && part.endsWith('**') && part.length > 4
+        ? h('strong', { key: index }, part.slice(2, -2))
+        : h('span', { key: index }, part)))
+    }
+
+    /**
+     * Guided tour. Content follows the order a new user actually needs it:
+     * a profile first, then a task (profile → template → materials → intent),
+     * then the render column and its timeline, then the other modules.
+     *
+     * Steps are data, so the list rail and the counter stay in sync for free.
+     */
+    function TutorialModal({ t, activeTab, onClose, onGo }) {
+      const steps = TUTORIAL_STEPS(t)
+      const [index, setIndex] = useState(0)
+      const step = steps[Math.min(index, steps.length - 1)]
+      const isLast = index === steps.length - 1
+      const go = (next) => setIndex(Math.max(0, Math.min(steps.length - 1, next)))
+
+      useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'ArrowRight') { event.preventDefault(); setIndex(value => Math.min(steps.length - 1, value + 1)) }
+          if (event.key === 'ArrowLeft') { event.preventDefault(); setIndex(value => Math.max(0, value - 1)) }
+        }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [steps.length])
+
+      return h(Modal, {
+        title: t('tutorial.title'),
+        subtitle: t('tutorial.subtitle'),
+        onClose,
+        size: 'wide',
+        footer: [
+          h('div', { key: 'progress', className: 'ff-tutorial-progress' },
+            h('span', { className: 'ff-tutorial-count' }, fill(t('tutorial.progress'), { n: index + 1, total: steps.length })),
+            h('div', { className: 'ff-tutorial-dots' },
+              steps.map((item, position) => h('button', {
+                key: item.id,
+                type: 'button',
+                className: `ff-tutorial-dot${position === index ? ' is-active' : ''}${position < index ? ' is-done' : ''}`,
+                title: item.title,
+                'aria-label': item.title,
+                onClick: () => go(position),
+              })))),
+          h(Button, { key: 'prev', variant: 'ghost', icon: 'arrowLeft', disabled: index === 0, onClick: () => go(index - 1) }, t('tutorial.prev')),
+          isLast
+            ? h(Button, { key: 'done', variant: 'primary', icon: 'check', onClick: onClose }, t('tutorial.done'))
+            : h(Button, { key: 'next', variant: 'primary', onClick: () => go(index + 1) }, t('tutorial.next'), h(Icon, { name: 'chevronRight', size: 14 })),
+        ],
+      },
+      h('div', { className: 'ff-tutorial' },
+        h('ol', { className: 'ff-tutorial-nav' },
+          steps.map((item, position) => h('li', { key: item.id },
+            h('button', {
+              type: 'button',
+              className: `ff-tutorial-navitem${position === index ? ' is-active' : ''}${position < index ? ' is-done' : ''}`,
+              onClick: () => go(position),
+            },
+            h('span', { className: 'ff-tutorial-stepno' }, position < index ? h(Icon, { name: 'check', size: 12 }) : String(position + 1)),
+            h('span', null, item.title))))),
+        h('div', { className: 'ff-tutorial-body' },
+          h('h3', { className: 'ff-tutorial-heading' }, step.title),
+          step.lead !== '' ? h('p', { className: 'ff-tutorial-lead' }, richText(step.lead)) : null,
+          h('ol', { className: 'ff-tutorial-list' }, step.bullets.map((line, position) => h('li', { key: position }, richText(line)))),
+          step.note !== '' ? h('div', { className: 'ff-tutorial-note' }, h(Icon, { name: 'star', size: 13 }), h('span', null, richText(step.note))) : null,
+          step.tab !== null && step.tab !== activeTab
+            ? h('div', { className: 'ff-row' },
+              h(Button, { variant: 'soft', size: 'sm', icon: 'chevronRight', onClick: () => onGo(step.tab) }, step.actionLabel))
+            : null)))
+    }
+
+    /**
+     * The tour content. Kept as data so the rail, the counter and the "take me
+     * there" buttons can never drift apart.
+     */
+    function TUTORIAL_STEPS(t) {
+      return [
+        {
+          id: 'intro', tab: null, actionLabel: '',
+          title: t('tutorial.s1.title'), lead: t('tutorial.s1.lead'),
+          bullets: t('tutorial.s1.bullets'), note: t('tutorial.s1.note'),
+        },
+        {
+          id: 'profile', tab: 'profiles', actionLabel: t('tutorial.goProfiles'),
+          title: t('tutorial.s2.title'), lead: t('tutorial.s2.lead'),
+          bullets: t('tutorial.s2.bullets'), note: t('tutorial.s2.note'),
+        },
+        {
+          id: 'task', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s3.title'), lead: t('tutorial.s3.lead'),
+          bullets: t('tutorial.s3.bullets'), note: t('tutorial.s3.note'),
+        },
+        {
+          id: 'template', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s4.title'), lead: t('tutorial.s4.lead'),
+          bullets: t('tutorial.s4.bullets'), note: t('tutorial.s4.note'),
+        },
+        {
+          id: 'requirement', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s5.title'), lead: t('tutorial.s5.lead'),
+          bullets: t('tutorial.s5.bullets'), note: t('tutorial.s5.note'),
+        },
+        {
+          id: 'reference', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s6.title'), lead: t('tutorial.s6.lead'),
+          bullets: t('tutorial.s6.bullets'), note: t('tutorial.s6.note'),
+        },
+        {
+          id: 'intent', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s7.title'), lead: t('tutorial.s7.lead'),
+          bullets: t('tutorial.s7.bullets'), note: t('tutorial.s7.note'),
+        },
+        {
+          id: 'generate', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s8.title'), lead: t('tutorial.s8.lead'),
+          bullets: t('tutorial.s8.bullets'), note: t('tutorial.s8.note'),
+        },
+        {
+          id: 'pane', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s9.title'), lead: t('tutorial.s9.lead'),
+          bullets: t('tutorial.s9.bullets'), note: t('tutorial.s9.note'),
+        },
+        {
+          id: 'timeline', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s10.title'), lead: t('tutorial.s10.lead'),
+          bullets: t('tutorial.s10.bullets'), note: t('tutorial.s10.note'),
+        },
+        {
+          id: 'review', tab: 'skills', actionLabel: t('tutorial.goSkills'),
+          title: t('tutorial.s11.title'), lead: t('tutorial.s11.lead'),
+          bullets: t('tutorial.s11.bullets'), note: t('tutorial.s11.note'),
+        },
+        {
+          id: 'recognize', tab: 'recognize', actionLabel: t('tutorial.goRecognize'),
+          title: t('tutorial.s12.title'), lead: t('tutorial.s12.lead'),
+          bullets: t('tutorial.s12.bullets'), note: t('tutorial.s12.note'),
+        },
+        {
+          id: 'manager', tab: 'manager', actionLabel: t('tutorial.goManager'),
+          title: t('tutorial.s13.title'), lead: t('tutorial.s13.lead'),
+          bullets: t('tutorial.s13.bullets'), note: t('tutorial.s13.note'),
+        },
+        {
+          id: 'settings', tab: 'settings', actionLabel: t('tutorial.goSettings'),
+          title: t('tutorial.s14.title'), lead: t('tutorial.s14.lead'),
+          bullets: t('tutorial.s14.bullets'), note: t('tutorial.s14.note'),
+        },
+      ]
+    }
+
     // -------------------------------------------------------------- profile UI
 
     function ProfileEditorModal({ profile, onClose, onSaved, t }) {
@@ -1679,6 +2133,7 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
       const [tab, setTab] = useState('tasks')
+      const [showTutorial, setShowTutorial] = useState(false)
       const [selectedTaskId, setSelectedTaskId] = useState(null)
       const [toast, setToast] = useState(null)
       const [profileEditor, setProfileEditor] = useState(null)
@@ -1969,6 +2424,7 @@ window.__ModuleLoader__.load({
                   title: t('app.modelNoticeHint'),
                   onClick: () => setShowPrivacy(true),
                 }, h(Icon, { name: 'warning', size: 11 }), t('app.modelNotice'))),
+              h(Button, { variant: 'soft', size: 'sm', icon: 'book', onClick: () => setShowTutorial(true), title: t('tutorial.openHint') }, t('tutorial.open')),
               h(Button, { variant: 'ghost', size: 'sm', icon: 'refresh', onClick: reload, title: t('app.refresh') }, t('app.refresh')))),
           h('div', { className: 'ff-tabs', role: 'tablist' },
             tabs.map(item => h('button', {
@@ -2056,6 +2512,12 @@ window.__ModuleLoader__.load({
               onSelectAttempt: selectAttempt,
               notify,
             }))),
+        showTutorial ? h(TutorialModal, {
+          t,
+          activeTab: tab,
+          onClose: () => setShowTutorial(false),
+          onGo: (next) => { setShowTutorial(false); setTab(next) },
+        }) : null,
         showPrivacy ? h(DataFlowModal, {
           t,
           onClose: () => setShowPrivacy(false),
