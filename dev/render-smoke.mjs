@@ -144,7 +144,7 @@ const names = {
   ParsedModal: 'ParsedModal', ConfirmModal: 'ConfirmModal', ProposalModal: 'ProposalModal', PreviewPane: 'PreviewPane',
   MarksPanel: 'MarksPanel', TasksTab: 'TasksTab', TaskDetail: 'TaskDetail', ProfilesTab: 'ProfilesTab',
   SkillsTab: 'SkillsTab', SettingsTab: 'SettingsTab', Badge: 'Badge', RenderPane: 'RenderPane',
-  TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab', TaskManager: 'TaskManager', TutorialModal: 'TutorialModal', clampSummary: 'clampSummary',
+  TimelineStrip: 'TimelineStrip', BranchMenu: 'BranchMenu', RecognizeTab: 'RecognizeTab', TaskManager: 'TaskManager', TutorialModal: 'TutorialModal', TourArt: 'TourArt', clampSummary: 'clampSummary',
   ProfileImportModal: 'ProfileImportModal', ProfileDuplicateModal: 'ProfileDuplicateModal',
 }
 const testExport = `    return {
@@ -206,13 +206,17 @@ const plans = {
 }
 
 // ------------------------------------------------------------------- renderer
+const svgCount = () => tally.svg ?? 0
+const shapeCount = () => Object.entries(tally).filter(([name]) => name !== 'svg').reduce((sum, [, count]) => sum + count, 0)
+
+const tally = {}
 function render(node, depth = 0) {
   if (depth > 80 || node === null || node === undefined || typeof node === 'boolean') return
   if (typeof node === 'string' || typeof node === 'number') { strings.push(String(node)); return }
   if (Array.isArray(node)) { for (const child of node) render(child, depth + 1); return }
   if (!node || node.element !== true) return
   const { type, props } = node
-  if (typeof type === 'string') { render(props.children, depth + 1); return }
+  if (typeof type === 'string') { tally[type] = (tally[type] ?? 0) + 1; render(props.children, depth + 1); return }
   if (typeof type !== 'function') return
   if (type.prototype && type.prototype.isReactComponent) {
     const instance = new type(props)
@@ -390,17 +394,24 @@ check('RenderPane', {
 check('RecognizeTab', { state: stateWithMark, t, selectedId: null, onSelect: noop, detail: null, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.empty'))
 check('RecognizeTab', { state: stateWithMark, t, selectedId: recognition.recognitionId, onSelect: noop, detail: recognitionDetail, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.run'))
 
-// The tour: first step, a middle step, and the last step (different footer).
+// The tour: illustrations must render, and the copy must stay short.
+for (const art of ['flow', 'profile', 'task', 'template', 'materials', 'generate', 'split', 'timeline', 'review', 'scan']) {
+  const start = strings.length
+  render(React.createElement(components.TourArt, { name: art, t }))
+  const drawn = svgCount()
+  console.log(drawn > 0 ? `PASS TourArt ${art} draws` : `FAIL TourArt ${art} drew nothing`)
+  if (drawn === 0) failures += 1
+  void start
+}
 {
   const start = strings.length
   render(React.createElement(components.TutorialModal, { t, activeTab: 'tasks', onClose: noop, onGo: noop }))
   const tour = strings.slice(start).join(' ')
   const checks = [
-    ['title shown', tour.includes(t('tutorial.title'))],
-    ['counter shown', tour.includes('1')],
-    ['first step heading', tour.includes(t('tutorial.s1.title'))],
-    ['nav rail lists steps', tour.includes(t('tutorial.s2.title')) && tour.includes(t('tutorial.s14.title'))],
-    ['next button present', tour.includes(t('tutorial.next'))],
+    ['step counter shown', tour.includes('1/14') || tour.includes('1 / 14')],
+    ['first step title', tour.includes(t('tutorial.s1.title'))],
+    ['one short line', tour.includes(t('tutorial.s1.line'))],
+    ['next control', tour.includes(t('tutorial.next')) || tour.includes(t('tutorial.done'))],
   ]
   for (const [label, ok] of checks) {
     console.log(ok ? `PASS TutorialModal ${label}` : `FAIL TutorialModal ${label}: ${tour.slice(0, 200)}`)

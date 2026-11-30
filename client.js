@@ -23,141 +23,75 @@ window.__ModuleLoader__.load({
       'app.crashedBody': '页面在渲染时遇到错误，你的数据仍保存在本地。可以点“重试”回到工作台，或刷新页面。',
       'app.reload': '刷新页面',
       'tutorial.open': '新手教程',
-      'tutorial.openHint': '从建立第一个档案开始，一步步走完整个流程',
+      'tutorial.openHint': '跟着高亮一步步走一遍',
       'tutorial.title': '新手教程',
-      'tutorial.subtitle': '按顺序看一遍，约 5 分钟；也可以点左边任意一节跳读。',
+      'tutorial.subtitle': '跟着高亮走一遍，约 2 分钟。',
       'tutorial.prev': '上一步',
       'tutorial.next': '下一步',
       'tutorial.done': '开始使用',
-      'tutorial.progress': '第 {n} / {total} 步',
-      'tutorial.goProfiles': '去「档案」',
-      'tutorial.goTasks': '去「填写任务」',
-      'tutorial.goSkills': '去「技能与类别」',
-      'tutorial.goRecognize': '去「模板识别」',
-      'tutorial.goManager': '去「任务管理」',
-      'tutorial.goSettings': '去「设置」',
-      'tutorial.s1.title': '它解决什么问题',
-      'tutorial.s1.lead': '这个工作台把“反复填同一类表格”变成一条流水线：准备好一次材料，之后每次只要喂新数据，成稿由智能体按你单位的模板写出来。',
-      'tutorial.s1.bullets': [
-        '一个**填写任务**对应一份要交付的文件，比如“11 月部门工作月报”。',
-        '每个任务四件事：**档案**（你是谁、怎么写）→ **模板**（用哪份表）→ **材料**（填写要求、参考信息）→ **意向**（这次想怎么写）。',
-        '智能体**原地改写你给的那份模板**，不会另起一份新文档，标题、版式、表头都保留。',
-        '每次生成都是一个版本，全部保存在本地，永不删除；旧版本随时可回看、可从这里再分叉。',
-      ],
-      'tutorial.s1.note': '档案、技能、版本历史与批改标记都只存在本机；但生成与解析要调用模型，调用期间相关内容会发送给所选模型供应商。',
-      'tutorial.s2.title': '第一步：建立第一个档案',
-      'tutorial.s2.lead': '档案告诉智能体“谁在填这份表”。同样一份模板，换了档案，写出来的语气、口径和自称都会跟着变。',
-      'tutorial.s2.bullets': [
-        '打开顶部的**“档案”**页签，点**“新建档案”**。也可以点**“导入档案”**，直接选一个 .profile.json 文件一次填好。',
-        '**名称**和**角色**必填，例如“张三 · 综合处” / “综合处副主任”。',
-        '**背景**写你的经历与视角；**职责**写你负责的事项；**写作风格**写偏好（例如“数据先行、不用第一人称”）。',
-        '**约束**一行一条，例如“不得编造数据”“金额单位为万元”。生成时这些是硬性要求。',
-      ],
-      'tutorial.s2.note': '档案里没有单独的“姓名”字段。想让填报人自动填上，把“本人姓名张三”写进背景或角色即可。',
-      'tutorial.s3.title': '第二步：新建填写任务并选档案',
-      'tutorial.s3.lead': '切到**“填写任务”**页签，点左上角**“新建任务”**。',
-      'tutorial.s3.bullets': [
-        '**任务名称**会出现在文件里，也用来命名输出文件，例如“2026 年 11 月部门工作月报”。',
-        '**类别**决定这次按什么规范写：通用填写、日常统计类填表、任务书写作，各自有一套填写技能。',
-        '**档案**就是上一步建的那份；一个任务可以随时换档案。',
-        '建好后任务出现在左侧列表，右边是四步材料区。',
-      ],
-      'tutorial.s3.note': '同一份表一年要填十二次？建一次任务就能反复生成，每次只换参考数据和意向。',
-      'tutorial.s4.title': '第三步：指定模板',
-      'tutorial.s4.lead': '模板就是单位下发的那份表。点**“浏览”**会直接弹出系统的选择文件窗口，选完立刻生效。',
-      'tutorial.s4.bullets': [
-        '支持 Word（.docx）与 Excel（.xlsx）；**第一个模板是主模板**，决定成稿的版式。',
-        '插件**只按路径读取，不复制、不改动你的模板文件**。',
-        '模板带 {{占位符}} 时，会列出所有占位符并逐个替换。',
-        '模板**没有任何占位符**也能填：智能体会拿到每个段落和单元格的位置，只在空白处写内容——“填报单位：”后面补单位、空白单元格填数据、行数不够就补行。',
-      ],
-      'tutorial.s4.note': '模板被移动或改名后，任务会提示重新指定；成稿版本不受影响，历史快照都在。',
-      'tutorial.s5.title': '第四步：添加填写要求',
-      'tutorial.s5.lead': '填写要求是“必须照做的规则”：上级通知、报送口径、字数限制、表格格式说明。',
-      'tutorial.s5.bullets': [
-        '点**“添加” → 选文件**，或者用**“粘贴文本”**把通知正文贴进来。',
-        '加完后点**“解析”**，模型会把文件读成明确要求、格式口径、约束和风险点。',
-        '解析结果可以打开查看；解析过的材料在生成时权重更高。',
-      ],
-      'tutorial.s5.note': '要求里写“金额单位万元、保留一位小数”这类口径，比事后改十遍稿更省事。',
-      'tutorial.s6.title': '第五步：添加参考信息',
-      'tutorial.s6.lead': '参考信息是“写的时候可以参考的事实”：上期成稿、本月数据表、项目清单。',
-      'tutorial.s6.bullets': [
-        '把数据工作簿、上期报告作为参考文件加进来，模型会从中取数与取语气。',
-        '上期成稿尤其有用：它能学到你单位的章节顺序和措辞习惯。',
-        '同样可以粘贴文本；解析后会提取可用数据与格式口径。',
-      ],
-      'tutorial.s6.note': '参考信息里的数字会被优先采用；材料里没有的数据，模型会写“待补充”而不是编造。',
-      'tutorial.s7.title': '第六步：写下意向与原则',
-      'tutorial.s7.lead': '这一栏是你自己的话，比任何文件都直接：**意向**说这次想怎么写，**原则**说绝对不能违背什么。',
-      'tutorial.s7.bullets': [
-        '意向示例：“按上期月报的语气写，不要新增章节，重点写专项检查整改。”',
-        '原则示例：“不写计划性表述冒充已完成”“不出现 AI、根据您提供等字样”。',
-        '还可以补充说明（notes）记录背景，比如“这次是补报，数据截止到 11 月 28 日”。',
-      ],
-      'tutorial.s7.note': '每次生成时，这些内容都会连同材料一起存进该版本，所以以后回看能知道当时是怎么要求的。',
-      'tutorial.s8.title': '第七步：生成第一个版本',
-      'tutorial.s8.lead': '材料齐了就点**“生成新版本”**。任务里第一版来自模板，所以时间轴上的 v1 就是你的原始模板。',
-      'tutorial.s8.bullets': [
-        '生成分两步：先按类别技能与你的意向写作，再**原地写回模板**（或按位置填写空白处）。',
-        '进度与阶段会显示在任务里；生成完自动出现新版本。',
-        '成稿会同时产出 DOCX、DOC、PDF（Excel 模板则是 XLSX 与 PDF）。',
-        '有警告会列出来，例如“某些位置没有写入成功”——看到就值得检查一下。',
-      ],
-      'tutorial.s8.note': '不满意就改材料或改意向，再生成一次；旧版本不会消失，随时能对比。',
-      'tutorial.s9.title': '第八步：认识右侧渲染栏',
-      'tutorial.s9.lead': '右边这块常驻区域显示**当前选中的那个版本**的样子，不用下载文件就能看内容。',
-      'tutorial.s9.bullets': [
-        '顶部工具条显示格式（DOCX/XLSX）、版本号、生成方式和**下载**按钮；有 PDF 时可以**在线预览**。',
-        '正文按 Word 的样式渲染：标题层级、表格、编号列表都能看出来。',
-        '中间的分隔条可以**左右拖动**，调整渲染栏宽度。',
-        '在预览里**选中文字**会浮出标记栏，可以标成“信息错误 / 需要改进 / 需要删除 / 格式问题 / 表格错误 / 图片错误”。',
-      ],
-      'tutorial.s9.note': '渲染栏永远在：填写任务里显示版本，模板识别里显示识别出的模板。',
-      'tutorial.s10.title': '第九步：看懂历史版本时间轴',
-      'tutorial.s10.lead': '渲染栏上方那排方块就是时间轴：一个方块一个版本，带日期与时刻，末端带“最新”。',
-      'tutorial.s10.bullets': [
-        '**点旧版本只是“查看”**：渲染栏显示它、后续生成从它继续，但**它后面的新版本仍然留在时间轴上**，不会消失。',
-        '当前查看的版本会高亮；标“最新”的是这条分支的末端。',
-        '在旧版本上再生成，就会在这里**分叉**：分叉点显示分支数，点开能看到每条分支各自的**填写要求、参考信息、意向与原则**，然后切换。',
-        '一条时间轴可以有多个分叉点；只有分叉后另一条分支上的版本才不显示（数据都还在）。',
-      ],
-      'tutorial.s10.note': '半年后要交一份同样的表，直接回到这条任务再生成一次即可，历史版本全部还能翻。',
-      'tutorial.s11.title': '第十步：批改与技能沉淀',
-      'tutorial.s11.lead': '标记不只是备忘：它们会被整理成该类别的填写规范（技能），下一次生成自动生效。',
-      'tutorial.s11.bullets': [
-        '在渲染栏选中文字打标记时，可以写一句“为什么不对”。',
-        '标记齐全后点**“沉淀为技能”**，模型会把它归纳成可复用的规则。',
-        '在**“技能与类别”**里查看、编辑、启用/停用这些规范；每个类别各有一套，且保留历史版本。',
-      ],
-      'tutorial.s11.note': '同样的错误标两次，第二次就应该由技能自己避免——这是这个工作台越用越顺的关键。',
-      'tutorial.s12.title': '第十一步：模板识别（扫描件/乱码文档）',
-      'tutorial.s12.lead': '手里只有扫描件、照片，或者一份排版被弄乱的文档时，用**“模板识别”**把它还原成可填写、可编辑的模板。',
-      'tutorial.s12.bullets': [
-        '切到**“模板识别”**页签，点**“添加”**选文件：图片、纯图像 PDF、DOC/DOCX、乱码文档都行。',
-        '图片与扫描件走**本地 OCR**（在你的电脑上识别，不上传图片）；识别后由模型重建结构，给出带占位符的模板。',
-        '右侧渲染栏会显示识别出的模板；不满意可以重新识别，每次尝试都保留。',
-        '识别结果可以直接下载，或作为任务模板使用——先按路径保存到本地，再在任务里“浏览”选它。',
-      ],
-      'tutorial.s12.note': '识别结果是“建议稿”，正式用之前建议在 Word 里过一遍格式。',
-      'tutorial.s13.title': '第十二步：任务管理与批量操作',
-      'tutorial.s13.lead': '任务是会越攒越多的，**“任务管理”**页签把它们变成一张可检索的表。',
-      'tutorial.s13.bullets': [
-        '列出所有任务的类别、档案、版本数、待批改数、状态与更新时间；点任意一行即可进入该任务继续填写。',
-        '支持搜索、按类别筛选，以及按更新时间 / 版本数 / 待批改数排序。',
-        '勾选行首方框可**批量归档**或**批量删除**；归档只是收起来，取消归档即恢复。',
-        '删除会把任务与版本历史从数据库移除，但**已生成的文件仍留在磁盘上**。',
-      ],
-      'tutorial.s13.note': '归档比删除安全得多：用完不想看到，先归档；确定不要了再删。',
-      'tutorial.s14.title': '最后：设置与数据流向',
-      'tutorial.s14.lead': '**“设置”**页签里能看当前的模型路由、导出与清理数据。',
-      'tutorial.s14.bullets': [
-        '顶部那个黄色徽标写着“调用模型时会发送数据”，点它会打开**数据流向**说明：哪些内容只在本地，哪些会发给模型供应商。',
-        '档案、技能、时间轴、批改标记都在本地数据库；填写与解析的内容会随调用发送给模型。',
-        '想彻底不出本机，就把模型换成本机部署的服务。',
-        '设置里还能看到版本信息、清空数据等维护操作。',
-      ],
-      'tutorial.s14.note': '教程随时可以点右上角的“新手教程”重看，也可以按 ←/→ 在步骤间切换。',
+      'tutorial.artLabel': '示意图',
+      'tutorial.artProfile': '档案',
+      'tutorial.artTemplate': '模板',
+      'tutorial.artMaterials': '材料',
+      'tutorial.artOutput': '成稿',
+      'tutorial.artConstraints': '约束',
+      'tutorial.artTaskName': '任务名称',
+      'tutorial.artCategory': '类别',
+      'tutorial.artProfilePick': '选择档案',
+      'tutorial.artAi': 'AI',
+      'tutorial.artGenerate': '生成',
+      'tutorial.artLatest': '最新',
+      'tutorial.artFork': '分叉',
+      'tutorial.artMark': '批改',
+      'tutorial.artPlaceholder': '占位符',
+      'tutorial.goProfiles': '去档案页',
+      'tutorial.goTasks': '去填写页',
+      'tutorial.goSkills': '去技能页',
+      'tutorial.goRecognize': '去识别页',
+      'tutorial.goManager': '去任务管理',
+      'tutorial.goSettings': '去设置页',
+      'tutorial.s1.title': '一张图看懂它',
+      'tutorial.s1.line': '档案 + 模板 + 材料 → 智能体在原地写出成稿。',
+      'tutorial.s1.hint': '下面按这个顺序，一处一处指给你看。',
+      'tutorial.s2.title': '先建一个档案',
+      'tutorial.s2.line': '告诉它「谁在填表」：角色、单位、风格、约束。',
+      'tutorial.s2.hint': '高亮的就是「新建档案」；也能直接导入 JSON。',
+      'tutorial.s3.title': '再建一个填写任务',
+      'tutorial.s3.line': '一个任务 = 一份要交的文件，在这里选类别和档案。',
+      'tutorial.s3.hint': '同一份表每期都填？建一次就够，之后只换数据。',
+      'tutorial.s4.title': '指定模板',
+      'tutorial.s4.line': '就是单位下发的那份表；点「浏览」选完立刻生效。',
+      'tutorial.s4.hint': '没有占位符也能填，只改空白处，不重写整份文档。',
+      'tutorial.s5.title': '加填写要求',
+      'tutorial.s5.line': '口径、字数、格式这类硬规则放这里，加完点「解析」。',
+      'tutorial.s5.hint': '',
+      'tutorial.s6.title': '加参考信息',
+      'tutorial.s6.line': '上期成稿、数据表放这里；数字优先用它，没有就写待补充。',
+      'tutorial.s6.hint': '',
+      'tutorial.s7.title': '写下意向与原则',
+      'tutorial.s7.line': '你自己的话最管用：这次怎么写、什么绝对不能改。',
+      'tutorial.s7.hint': '例：按上期语气，不新增章节。',
+      'tutorial.s8.title': '生成',
+      'tutorial.s8.line': '点这里出成稿，同时给出 DOCX、DOC、PDF。',
+      'tutorial.s8.hint': '不满意就改材料再生成，旧版本不会消失。',
+      'tutorial.s9.title': '右边是渲染栏',
+      'tutorial.s9.line': '不用下载就能看当前版本；中间的分隔条可以拖宽。',
+      'tutorial.s9.hint': '在这里选中文字就能打批改标记。',
+      'tutorial.s10.title': '上面是版本时间轴',
+      'tutorial.s10.line': '一格一个版本，带时间；点旧版本只是看，后面的不会消失。',
+      'tutorial.s10.hint': '在旧版本上再生成会分叉，点分叉点可对比两条分支的材料再切换。',
+      'tutorial.s11.title': '批改会变成技能',
+      'tutorial.s11.line': '标记攒够了就沉淀成该类别的填写规范，下次自动生效。',
+      'tutorial.s11.hint': '同样的错不该犯第二次。',
+      'tutorial.s12.title': '只有扫描件？',
+      'tutorial.s12.line': '模板识别把图片、扫描件、乱码文档重建为可填写的模板。',
+      'tutorial.s12.hint': '图片在本地 OCR，不上传。',
+      'tutorial.s13.title': '任务多了去哪找',
+      'tutorial.s13.line': '任务管理是一张可搜索、可筛选的表，支持批量归档与删除。',
+      'tutorial.s13.hint': '归档只是收起来，删除也不动磁盘上的成稿。',
+      'tutorial.s14.title': '最后看一眼设置',
+      'tutorial.s14.line': '这里显示模型路由与数据流向：哪些只在本地，哪些会发给模型。',
+      'tutorial.s14.hint': '想彻底不出本机，就换成本机模型。',
       'app.localStore': '档案与历史本地保存',
       'app.modelNotice': '调用模型时会发送数据',
       'app.modelNoticeHint': '点击查看数据流向与本地模型建议',
@@ -673,141 +607,75 @@ window.__ModuleLoader__.load({
       'app.crashedBody': 'Something failed while rendering; your data is still stored locally. Try again, or reload the page.',
       'app.reload': 'Reload page',
       'tutorial.open': 'Guide',
-      'tutorial.openHint': 'Start from your first profile and walk the whole flow',
+      'tutorial.openHint': 'Follow the highlights, one step at a time',
       'tutorial.title': 'Getting started',
-      'tutorial.subtitle': 'Read it in order (about five minutes), or jump to any section on the left.',
+      'tutorial.subtitle': 'Follow the highlights: about two minutes.',
       'tutorial.prev': 'Back',
       'tutorial.next': 'Next',
       'tutorial.done': 'Start using it',
-      'tutorial.progress': 'Step {n} of {total}',
+      'tutorial.artLabel': 'Illustration',
+      'tutorial.artProfile': 'Profile',
+      'tutorial.artTemplate': 'Template',
+      'tutorial.artMaterials': 'Materials',
+      'tutorial.artOutput': 'Draft',
+      'tutorial.artConstraints': 'Rules',
+      'tutorial.artTaskName': 'Task name',
+      'tutorial.artCategory': 'Category',
+      'tutorial.artProfilePick': 'Pick profile',
+      'tutorial.artAi': 'AI',
+      'tutorial.artGenerate': 'Generate',
+      'tutorial.artLatest': 'latest',
+      'tutorial.artFork': 'fork',
+      'tutorial.artMark': 'Review',
+      'tutorial.artPlaceholder': 'placeholders',
       'tutorial.goProfiles': 'Open Profiles',
       'tutorial.goTasks': 'Open Tasks',
       'tutorial.goSkills': 'Open Skills',
       'tutorial.goRecognize': 'Open Recognition',
       'tutorial.goManager': 'Open Task management',
       'tutorial.goSettings': 'Open Settings',
-      'tutorial.s1.title': 'What this is for',
-      'tutorial.s1.lead': 'This workbench turns “fill the same kind of form over and over” into a pipeline: set the materials up once, then feed in new data each round and let the agent write the deliverable on your unit’s own template.',
-      'tutorial.s1.bullets': [
-        'One **filling task** is one deliverable, for example “November department monthly report”.',
-        'Each task has four parts: **profile** (who you are, how you write) → **template** (which form) → **materials** (requirements, references) → **intent** (how this round should read).',
-        'The agent **rewrites the very template you supplied**, in place — never a new document. Titles, layout and table headers stay.',
-        'Every generation is a version, kept locally and never deleted; old versions stay readable and can be forked from.',
-      ],
-      'tutorial.s1.note': 'Profiles, skills, version history and review marks stay on this machine. Generating and parsing do call a model, so that content is sent to the selected provider while the call runs.',
-      'tutorial.s2.title': 'Step 1: create your first profile',
-      'tutorial.s2.lead': 'A profile tells the agent who is filling the form. The same template, with a different profile, reads with a different voice and stance.',
-      'tutorial.s2.bullets': [
-        'Open the **Profiles** tab and click **New profile**. Or click **Import** and pick a .profile.json file to fill it in one go.',
-        '**Name** and **role** matter most, e.g. “Zhang San · General office” / “Deputy director”.',
-        '**Background** holds your experience and angle; **responsibilities** what you own; **style** your preferences (“data first, no first person”).',
-        '**Constraints** go one per line, e.g. “never invent data”, “amounts in 10k CNY”. They are hard requirements when generating.',
-      ],
-      'tutorial.s2.note': 'There is no separate name field: put “my name is Zhang San” into background or role and the reporter line gets filled.',
-      'tutorial.s3.title': 'Step 2: create a task and pick the profile',
-      'tutorial.s3.lead': 'Switch to the **Tasks** tab and click **New task**.',
-      'tutorial.s3.bullets': [
-        'The task name appears in the document and names the output file, e.g. “November 2026 department monthly report”.',
-        'The **category** decides which writing standard applies: general filling, daily statistics, or task-book writing.',
-        'The **profile** is the one you just created, and you can change it at any time.',
-        'The task then appears in the left list, with the four material sections on the right.',
-      ],
-      'tutorial.s3.note': 'Filling the same form twelve times a year? Create the task once and regenerate; only the data and intent change.',
-      'tutorial.s4.title': 'Step 3: point at the template',
-      'tutorial.s4.lead': 'The template is the form your unit sends out. Clicking **Browse** opens the system file dialog and takes effect immediately.',
-      'tutorial.s4.bullets': [
-        'Word (.docx) and Excel (.xlsx) are supported; **the first template is the main one** and sets the layout.',
-        'The plugin **only reads by path** — your template file is never copied or modified.',
-        'If the template has {{placeholders}}, they are listed and replaced one by one.',
-        'A template with **no placeholders at all** still works: the agent gets every paragraph and cell position and fills only the blanks — appending after a label, writing empty cells, adding rows when the form has too few.',
-      ],
-      'tutorial.s4.note': 'If a template is moved or renamed the task asks you to point at it again; existing versions are unaffected.',
-      'tutorial.s5.title': 'Step 4: add the requirements',
-      'tutorial.s5.lead': 'Requirements are the rules you must follow: the superior notice, the reporting standard, length limits, formatting notes.',
-      'tutorial.s5.bullets': [
-        'Click **Add → choose a file**, or **Paste text** to drop the notice body in.',
-        'Then click **Parse**: the model turns it into explicit requirements, format rules, constraints and risks.',
-        'You can open the parse result; parsed material weighs more heavily during generation.',
-      ],
-      'tutorial.s5.note': 'Stating “amounts in 10k CNY, one decimal” up front saves ten rounds of correction later.',
-      'tutorial.s6.title': 'Step 5: add reference material',
-      'tutorial.s6.lead': 'References are the facts to write from: last period’s report, this month’s data workbook, the project list.',
-      'tutorial.s6.bullets': [
-        'Add the data workbook and the previous report as reference files; the model takes figures and tone from them.',
-        'The previous report is especially useful: it teaches your unit’s section order and phrasing.',
-        'Pasted text works too; parsing extracts usable data and format conventions.',
-      ],
-      'tutorial.s6.note': 'Numbers in references win. Where the material has nothing, the model leaves a gap marker instead of inventing a figure.',
-      'tutorial.s7.title': 'Step 6: write the intent',
-      'tutorial.s7.lead': 'This box is your own words, and it lands harder than any file: **intent** says how this round should read, **principles** say what must never be violated.',
-      'tutorial.s7.bullets': [
-        'Intent example: “Match the tone of last month, add no new sections, lead with the inspection follow-up.”',
-        'Principle examples: “never present a plan as completed”, “never write AI or as-you-provided”.',
-        'Notes can hold context, e.g. “this is a late filing, data as of 28 November”.',
-      ],
-      'tutorial.s7.note': 'Materials and intent are snapshotted into each version, so months later you can see what was actually asked for.',
-      'tutorial.s8.title': 'Step 7: generate the first version',
-      'tutorial.s8.lead': 'When the materials are in place, click **Generate new version**. The first version comes from your template, so v1 on the timeline is the original form.',
-      'tutorial.s8.bullets': [
-        'Generation runs in two steps: write with the category skill and your intent, then **write back into the template** (or fill its blanks by position).',
-        'Stage and progress show in the task; the new version appears when it finishes.',
-        'Outputs are DOCX, DOC and PDF (XLSX and PDF for Excel templates).',
-        'Warnings are listed when something did not land, e.g. “these positions were not written” — worth a look.',
-      ],
-      'tutorial.s8.note': 'Not happy? Change the material or the intent and generate again. Old versions stay put for comparison.',
-      'tutorial.s9.title': 'Step 8: the render column',
-      'tutorial.s9.lead': 'The column on the right always shows **the version you are viewing**, so you can read the result without downloading anything.',
-      'tutorial.s9.bullets': [
-        'Its toolbar shows the format (DOCX/XLSX), the version number, how it was made, and a **download** link; with a PDF you also get **in-app preview**.',
-        'The body renders Word styling: heading levels, tables and numbered lists are visible.',
-        'Drag the **splitter** to make the column wider or narrower.',
-        'Select text inside the preview and a mark bar appears: information error, needs work, delete, formatting, table, image, and more.',
-      ],
-      'tutorial.s9.note': 'The column is always there: a version in Tasks, the recognised template in Recognition.',
-      'tutorial.s10.title': 'Step 9: reading the version timeline',
-      'tutorial.s10.lead': 'The row of chips above the column is the timeline: one chip per version, each with a date and time, the end marked latest.',
-      'tutorial.s10.bullets': [
-        '**Clicking an older version only browses it**: the column shows it and the next generation continues from it, but **the newer versions stay on the timeline**.',
-        'The version you are viewing is highlighted; latest marks the end of the current branch.',
-        'Generating from an older version **forks** here: the fork point shows how many branches it holds, and opening it lists each branch’s **requirements, references and intent** before you switch.',
-        'One timeline can hold several fork points; only the other side of a fork is hidden, and its data is kept.',
-      ],
-      'tutorial.s10.note': 'Next year’s version of the same form: reopen this task and generate; the whole history is still there.',
-      'tutorial.s11.title': 'Step 10: review marks and skills',
-      'tutorial.s11.lead': 'Marks are not just notes: they get distilled into a writing standard (a skill) for that category, applied on the next generation.',
-      'tutorial.s11.bullets': [
-        'When marking, say why it is wrong — that half sentence is what makes the standard useful.',
-        'Once a few marks are in, click **Distil into a skill** and the model turns them into reusable rules.',
-        'Open **Skills and categories** to read, edit, enable or disable them; each category keeps its own, with version history.',
-      ],
-      'tutorial.s11.note': 'The same mistake marked twice should be prevented by the skill the second time — that is what makes this get better with use.',
-      'tutorial.s12.title': 'Step 11: template recognition',
-      'tutorial.s12.lead': 'When all you have is a scan, a photo or a document with broken layout, **Template recognition** rebuilds it into a fillable template.',
-      'tutorial.s12.bullets': [
-        'Open **Recognition**, click **Add** and choose a file: images, image-only PDFs, DOC/DOCX and garbled documents all work.',
-        'Images and scans go through **local OCR** on your machine (the image is not uploaded); the model then rebuilds the structure with placeholders.',
-        'The render column shows the recognised template; re-run it if it is off, and every attempt is kept.',
-        'The result can be downloaded or used as a task template — save it locally, then pick it with Browse in the task.',
-      ],
-      'tutorial.s12.note': 'Treat recognition output as a draft: skim it in Word before using it for real filings.',
-      'tutorial.s13.title': 'Step 12: task management',
-      'tutorial.s13.lead': 'Tasks accumulate, so **Task management** turns them into one searchable table.',
-      'tutorial.s13.bullets': [
-        'Every task with its category, profile, version count, open marks, status and last update; click any row to open that task.',
-        'Search, filter by category, and sort by update time, version count or open marks.',
-        'Tick rows to **archive** or **delete** in bulk; archiving only hides a task, and restoring brings it back.',
-        'Deleting removes the task and its history from the database, but **files already generated stay on disk**.',
-      ],
-      'tutorial.s13.note': 'Archiving is much safer than deleting: hide it first, delete only when you are sure.',
-      'tutorial.s14.title': 'Finally: settings and data flow',
-      'tutorial.s14.lead': 'The **Settings** tab shows the current model route and the housekeeping actions.',
-      'tutorial.s14.bullets': [
-        'The yellow “sends data when calling a model” badge opens the **data flow** explanation: what stays local and what goes to the provider.',
-        'Profiles, skills, timelines and marks live in the local database; filling and parsing content is sent to the model while the call runs.',
-        'To keep everything on this machine, point the model at a locally served one.',
-        'Settings also shows the version and offers data clean-up.',
-      ],
-      'tutorial.s14.note': 'Reopen this tour any time from the Guide button at the top right, and use the arrow keys to move between steps.',
+      'tutorial.s1.title': 'One picture, the whole idea',
+      'tutorial.s1.line': 'Profile + template + materials → the agent writes in place.',
+      'tutorial.s1.hint': 'Now let us point at each part in order.',
+      'tutorial.s2.title': 'Start with a profile',
+      'tutorial.s2.line': 'It says who is filling: role, unit, style, rules.',
+      'tutorial.s2.hint': 'The highlight is New profile; you can also import JSON.',
+      'tutorial.s3.title': 'Then create a task',
+      'tutorial.s3.line': 'One task is one deliverable — pick the category and profile here.',
+      'tutorial.s3.hint': 'Same form every month? Create it once and swap the data.',
+      'tutorial.s4.title': 'Point at the template',
+      'tutorial.s4.line': 'The form your unit sends out; Browse takes effect immediately.',
+      'tutorial.s4.hint': 'No placeholders is fine: only the blanks are written.',
+      'tutorial.s5.title': 'Add the requirements',
+      'tutorial.s5.line': 'Hard rules go here — standards, length, formatting. Then Parse.',
+      'tutorial.s5.hint': '',
+      'tutorial.s6.title': 'Add references',
+      'tutorial.s6.line': 'Last report, data workbook. Its figures win; gaps stay marked.',
+      'tutorial.s6.hint': '',
+      'tutorial.s7.title': 'Write the intent',
+      'tutorial.s7.line': 'Your own words count most: how to write, what never to change.',
+      'tutorial.s7.hint': 'e.g. match last month, add no sections.',
+      'tutorial.s8.title': 'Generate',
+      'tutorial.s8.line': 'This produces the draft plus DOCX, DOC and PDF.',
+      'tutorial.s8.hint': 'Not happy? Change the material and generate again.',
+      'tutorial.s9.title': 'The render column',
+      'tutorial.s9.line': 'Read the current version without downloading; drag the splitter.',
+      'tutorial.s10.title': 'The version timeline',
+      'tutorial.s10.line': 'One chip per version with its time; viewing an old one keeps newer ones.',
+      'tutorial.s10.hint': 'Generating from an old version forks; open the fork to compare materials.',
+      'tutorial.s11.title': 'Marks become skills',
+      'tutorial.s11.line': 'Enough marks distil into the category’s writing standard.',
+      'tutorial.s11.hint': 'The same mistake should not come back.',
+      'tutorial.s12.title': 'Only a scan?',
+      'tutorial.s12.line': 'Recognition rebuilds images, scans and garbled files into a template.',
+      'tutorial.s12.hint': 'Images are OCR-ed locally, never uploaded.',
+      'tutorial.s13.title': 'Finding tasks later',
+      'tutorial.s13.line': 'One searchable table, with batch archive and delete.',
+      'tutorial.s13.hint': 'Archiving only hides; deleting keeps files on disk.',
+      'tutorial.s14.title': 'And the settings',
+      'tutorial.s14.line': 'Model route and data flow: what stays local, what is sent.',
+      'tutorial.s14.hint': 'For nothing to leave the machine, use a local model.',
+      'tutorial.s9.hint': 'Select text inside it to mark it up.',
       'app.localStore': 'Profiles and history stay local',
       'app.modelNotice': 'Data goes to the model provider when called',
       'app.modelNoticeHint': 'See what is sent and how to keep it on this machine',
@@ -1567,29 +1435,27 @@ window.__ModuleLoader__.load({
   .ff-splitter{display:none}
   .ff-split-pane{width:100%!important;max-width:none;border-left:0;border-top:1px solid var(--dsw-alias-border-l1);min-height:320px}
 }
-.ff-tutorial{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
-.ff-tutorial-nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:60vh;overflow:auto;border-right:var(--ff-border);padding-right:10px}
-.ff-tutorial-navitem{appearance:none;width:100%;font:inherit;font-size:13.5px;text-align:left;display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;line-height:1.35}
-.ff-tutorial-navitem:hover{background:var(--ff-surface-2);color:var(--dsw-alias-label-primary)}
-.ff-tutorial-navitem.is-active{background:var(--ff-tint-brand);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-weight:600}
-.ff-tutorial-navitem.is-done{color:var(--dsw-alias-label-primary)}
-.ff-tutorial-stepno{flex:0 0 auto;width:19px;height:19px;border-radius:999px;display:grid;place-items:center;font-size:11.5px;font-weight:650;background:var(--ff-surface-2);color:var(--dsw-alias-label-secondary)}
-.ff-tutorial-navitem.is-active .ff-tutorial-stepno{background:var(--dsw-alias-brand-primary);color:#fff}
-.ff-tutorial-navitem.is-done .ff-tutorial-stepno{background:var(--ff-tint-success);color:var(--dsw-alias-state-success-primary)}
-.ff-tutorial-body{min-width:0;display:flex;flex-direction:column;gap:10px}
-.ff-tutorial-heading{margin:0;font-size:17px;font-weight:650}
-.ff-tutorial-lead{margin:0;font-size:14px;color:var(--dsw-alias-label-primary);line-height:1.7}
-.ff-tutorial-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.65}
-.ff-tutorial-list li{color:var(--dsw-alias-label-primary)}
-.ff-tutorial-note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.6;padding:9px 11px;border-radius:9px;background:var(--ff-tint-warn);color:var(--dsw-alias-label-primary)}
-.ff-tutorial-note svg{flex:0 0 auto;margin-top:2px;color:var(--dsw-alias-state-warn-primary)}
-.ff-tutorial-progress{display:flex;align-items:center;gap:10px;margin-right:auto}
-.ff-tutorial-count{font-size:13.5px;color:var(--dsw-alias-label-secondary)}
-.ff-tutorial-dots{display:flex;gap:4px;align-items:center}
-.ff-tutorial-dot{appearance:none;width:7px;height:7px;padding:0;border:0;border-radius:999px;background:var(--dsw-alias-border-l2);cursor:pointer}
-.ff-tutorial-dot.is-done{background:var(--ff-tint-brand-strong)}
-.ff-tutorial-dot.is-active{background:var(--dsw-alias-brand-primary);width:16px}
-@media (max-width:720px){.ff-tutorial{grid-template-columns:1fr}.ff-tutorial-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:var(--ff-border);padding:0 0 8px;max-height:none}}
+.ff-tour{position:absolute;inset:0;z-index:60;display:block}
+.ff-tour-dim{position:absolute;border-radius:10px;pointer-events:auto;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:2px solid var(--dsw-alias-brand-primary);transition:all .18s ease}
+.ff-tour-dim.is-solid{inset:0;border:0;border-radius:0;box-shadow:none;background:rgba(0,0,0,.55)}
+.ff-tour-callout{position:absolute;display:flex;flex-direction:column;gap:8px;padding:14px 15px 12px;background:var(--dsw-alias-bg-overlay);border:1px solid var(--dsw-alias-brand-primary);border-radius:12px;box-shadow:0 18px 48px color-mix(in srgb,var(--dsw-alias-label-primary) 28%,transparent);z-index:2}
+.ff-tour-callout.is-centred{position:relative;width:min(420px,92%);margin:auto;top:auto;left:auto}
+.ff-tour-callout{max-height:calc(100% - 24px);overflow:auto}
+.ff-tour:has(.is-centred){display:flex;align-items:center;justify-content:center}
+.ff-tour-head{display:flex;align-items:center;gap:8px}
+.ff-tour-step{font-size:11.5px;font-weight:650;color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.ff-tour-title{font-size:15px;font-weight:650;flex:1;min-width:0}
+.ff-tour-close{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:2px;border-radius:6px;display:inline-flex}
+.ff-tour-close:hover{background:var(--ff-surface-2);color:var(--dsw-alias-label-primary)}
+.ff-tour-art{margin:2px 0;padding:6px;border-radius:10px;background:var(--ff-surface-2);border:var(--ff-border);display:flex;justify-content:center}
+.ff-tour-art svg{max-height:120px;width:auto;max-width:100%}
+.ff-tour-line{margin:0;font-size:14px;line-height:1.6;color:var(--dsw-alias-label-primary)}
+.ff-tour-hint{margin:0;font-size:12.5px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
+.ff-tour-actions{display:flex;align-items:center;gap:6px;margin-top:2px}
+.ff-tour-dots{display:flex;gap:5px;align-items:center;justify-content:center;padding:2px 0}
+.ff-tour-dot{appearance:none;width:7px;height:7px;padding:0;border:0;border-radius:999px;background:var(--dsw-alias-border-l2);cursor:pointer}
+.ff-tour-dot.is-done{background:var(--ff-tint-brand-strong)}
+.ff-tour-dot.is-active{background:var(--dsw-alias-brand-primary);width:18px}
 .ff-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:24px}
 .ff-modal{width:min(680px,94vw);max-height:88vh;background:var(--dsw-alias-bg-overlay);border:var(--ff-border-strong);border-radius:14px;box-shadow:0 24px 64px color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent);display:flex;flex-direction:column;overflow:hidden}
 .ff-modal.is-wide{width:min(960px,96vw)}
@@ -1910,158 +1776,355 @@ window.__ModuleLoader__.load({
       return h('div', { className: `ff-toast${toast.tone === 'error' ? ' is-error' : ''}`, role: 'status' }, toast.message)
     }
 
-    /** Render the **bold** markers the tour copy uses. */
-    function richText(value) {
-      const parts = String(value ?? '').split(/(\*\*[^*]+\*\*)/g).filter(Boolean)
-      return parts.map((part, index) => (part.startsWith('**') && part.endsWith('**') && part.length > 4
-        ? h('strong', { key: index }, part.slice(2, -2))
-        : h('span', { key: index }, part)))
-    }
-
     /**
-     * Guided tour. Content follows the order a new user actually needs it:
-     * a profile first, then a task (profile → template → materials → intent),
-     * then the render column and its timeline, then the other modules.
-     *
-     * Steps are data, so the list rail and the counter stay in sync for free.
+     * Illustrations for the tour. Each is a miniature of the real thing on a
+     * 200×112 grid: shapes carry the meaning, so a step reads before the sentence
+     * is finished. Only latin and digit labels appear inside, because a Chinese
+     * label sized for one callout width overflows another.
      */
-    function TutorialModal({ t, activeTab, onClose, onGo }) {
-      const steps = TUTORIAL_STEPS(t)
-      const [index, setIndex] = useState(0)
-      const step = steps[Math.min(index, steps.length - 1)]
-      const isLast = index === steps.length - 1
-      const go = (next) => setIndex(Math.max(0, Math.min(steps.length - 1, next)))
+    function TourArt({ name, t }) {
+      const frame = { viewBox: '0 0 200 112', width: '100%', height: 'auto', role: 'img', 'aria-label': t('tutorial.artLabel') }
+      const brand = 'var(--dsw-alias-brand-primary)'
+      const line = 'var(--dsw-alias-border-l2)'
+      const soft = 'var(--ff-surface-2)'
+      const tint = 'var(--ff-tint-brand)'
+      const warn = 'var(--dsw-alias-state-warn-primary)'
+      const warnTint = 'var(--ff-tint-warn)'
+      const ok = 'var(--dsw-alias-state-success-primary)'
+      const okTint = 'var(--ff-tint-success)'
+      const paper = 'var(--dsw-alias-bg-base)'
 
-      useEffect(() => {
-        const onKey = (event) => {
-          if (event.key === 'ArrowRight') { event.preventDefault(); setIndex(value => Math.min(steps.length - 1, value + 1)) }
-          if (event.key === 'ArrowLeft') { event.preventDefault(); setIndex(value => Math.max(0, value - 1)) }
-        }
-        document.addEventListener('keydown', onKey)
-        return () => document.removeEventListener('keydown', onKey)
-      }, [steps.length])
+      const body = h('rect', { x: 6, y: 6, width: 188, height: 100, rx: 9, fill: paper, stroke: line })
+      const bar = (x1, x2, y, width = 2.2, color = line) =>
+        h('path', { d: `M${x1} ${y}H${x2}`, stroke: color, strokeWidth: width, strokeLinecap: 'round' })
+      const box = (left, top, width, height, options = {}) => h('rect', {
+        x: left, y: top, width, height, rx: options.rx ?? 5,
+        fill: options.fill ?? soft,
+        stroke: options.stroke ?? line,
+        ...(options.dash === undefined ? {} : { strokeDasharray: options.dash }),
+        ...(options.sw === undefined ? {} : { strokeWidth: options.sw }),
+      })
+      const arrow = (x1, x2, y) => h('g', null,
+        h('path', { d: `M${x1} ${y}H${x2 - 5}`, stroke: brand, strokeWidth: 1.6, strokeLinecap: 'round' }),
+        h('path', { d: `m${x2 - 6} ${y - 3.4} 4 3.4-4 3.4`, stroke: brand, strokeWidth: 1.6, fill: 'none' }))
+      const tag = (x, y, value, size = 7.5, color = brand) => h('text', {
+        x, y, fontSize: size, fill: color, textAnchor: 'middle', dominantBaseline: 'middle',
+      }, value)
 
-      return h(Modal, {
-        title: t('tutorial.title'),
-        subtitle: t('tutorial.subtitle'),
-        onClose,
-        size: 'wide',
-        footer: [
-          h('div', { key: 'progress', className: 'ff-tutorial-progress' },
-            h('span', { className: 'ff-tutorial-count' }, fill(t('tutorial.progress'), { n: index + 1, total: steps.length })),
-            h('div', { className: 'ff-tutorial-dots' },
-              steps.map((item, position) => h('button', {
-                key: item.id,
-                type: 'button',
-                className: `ff-tutorial-dot${position === index ? ' is-active' : ''}${position < index ? ' is-done' : ''}`,
-                title: item.title,
-                'aria-label': item.title,
-                onClick: () => go(position),
-              })))),
-          h(Button, { key: 'prev', variant: 'ghost', icon: 'arrowLeft', disabled: index === 0, onClick: () => go(index - 1) }, t('tutorial.prev')),
-          isLast
-            ? h(Button, { key: 'done', variant: 'primary', icon: 'check', onClick: onClose }, t('tutorial.done'))
-            : h(Button, { key: 'next', variant: 'primary', onClick: () => go(index + 1) }, t('tutorial.next'), h(Icon, { name: 'chevronRight', size: 14 })),
-        ],
-      },
-      h('div', { className: 'ff-tutorial' },
-        h('ol', { className: 'ff-tutorial-nav' },
-          steps.map((item, position) => h('li', { key: item.id },
-            h('button', {
-              type: 'button',
-              className: `ff-tutorial-navitem${position === index ? ' is-active' : ''}${position < index ? ' is-done' : ''}`,
-              onClick: () => go(position),
-            },
-            h('span', { className: 'ff-tutorial-stepno' }, position < index ? h(Icon, { name: 'check', size: 12 }) : String(position + 1)),
-            h('span', null, item.title))))),
-        h('div', { className: 'ff-tutorial-body' },
-          h('h3', { className: 'ff-tutorial-heading' }, step.title),
-          step.lead !== '' ? h('p', { className: 'ff-tutorial-lead' }, richText(step.lead)) : null,
-          h('ol', { className: 'ff-tutorial-list' }, step.bullets.map((line, position) => h('li', { key: position }, richText(line)))),
-          step.note !== '' ? h('div', { className: 'ff-tutorial-note' }, h(Icon, { name: 'star', size: 13 }), h('span', null, richText(step.note))) : null,
-          step.tab !== null && step.tab !== activeTab
-            ? h('div', { className: 'ff-row' },
-              h(Button, { variant: 'soft', size: 'sm', icon: 'chevronRight', onClick: () => onGo(step.tab) }, step.actionLabel))
-            : null)))
+      switch (name) {
+        case 'flow':
+          return h('svg', frame, body,
+            box(16, 22, 52, 28, { rx: 6, fill: tint, stroke: brand }),
+            box(74, 22, 52, 28, { rx: 6 }),
+            box(132, 22, 52, 28, { rx: 6 }),
+            arrow(68, 74, 36),
+            arrow(126, 132, 36),
+            h('path', { d: 'M100 50V62', stroke: line, strokeWidth: 1.6 }),
+            box(58, 62, 84, 30, { rx: 7, fill: okTint, stroke: ok }),
+            bar(72, 92, 77, 2.4, ok),
+            bar(100, 128, 77, 2.4, ok))
+
+        case 'profile':
+          return h('svg', frame, body,
+            h('circle', { cx: 42, cy: 38, r: 13, fill: tint, stroke: brand }),
+            h('circle', { cx: 42, cy: 34, r: 4.6, fill: brand }),
+            h('path', { d: 'M33.5 46c2.4-5.4 14.6-5.4 17 0', stroke: brand, strokeWidth: 1.7, fill: 'none' }),
+            bar(62, 122, 28),
+            bar(62, 112, 38),
+            bar(62, 118, 48),
+            box(16, 62, 168, 34, { rx: 7 }),
+            bar(26, 96, 72, 2),
+            bar(26, 82, 84, 2),
+            box(108, 68, 64, 22, { rx: 11, fill: tint, stroke: brand }),
+            bar(120, 160, 79, 2.4, brand))
+
+        case 'task':
+          return h('svg', frame, body,
+            box(16, 18, 168, 22, { fill: tint, stroke: brand }),
+            bar(26, 84, 29, 2.6, brand),
+            box(16, 46, 80, 26),
+            box(104, 46, 80, 26),
+            bar(26, 72, 59, 2.2),
+            bar(114, 156, 59, 2.2),
+            bar(16, 184, 82),
+            bar(16, 148, 92),
+            bar(16, 116, 102))
+
+        case 'template':
+          return h('svg', frame, body,
+            box(20, 16, 96, 80, { fill: paper }),
+            bar(32, 104, 28),
+            bar(32, 96, 38),
+            box(32, 50, 40, 10, { rx: 3, fill: warnTint, stroke: warn, dash: '3 2.5' }),
+            box(78, 50, 26, 10, { rx: 3, fill: warnTint, stroke: warn, dash: '3 2.5' }),
+            box(32, 68, 72, 10, { rx: 3, fill: warnTint, stroke: warn, dash: '3 2.5' }),
+            arrow(120, 140, 56),
+            box(144, 28, 38, 56, { rx: 4, fill: tint, stroke: brand }),
+            bar(151, 175, 40, 2, brand),
+            bar(151, 175, 51, 2, brand),
+            bar(151, 168, 62, 2, brand))
+
+        case 'materials':
+          return h('svg', frame, body,
+            box(16, 22, 46, 60, { rx: 4 }),
+            bar(24, 54, 34, 2),
+            bar(24, 54, 44, 2),
+            bar(24, 44, 54, 2),
+            box(68, 22, 46, 60, { rx: 4 }),
+            bar(76, 106, 34, 2),
+            bar(76, 106, 44, 2),
+            bar(76, 96, 54, 2),
+            arrow(118, 136, 52),
+            box(140, 36, 44, 32, { rx: 7, fill: tint, stroke: brand }),
+            tag(162, 52, 'AI', 10))
+
+        case 'generate':
+          return h('svg', frame, body,
+            box(18, 22, 92, 68),
+            bar(30, 98, 36, 2),
+            bar(30, 98, 48, 2),
+            bar(30, 74, 60, 2),
+            h('path', { d: 'M110 56h12', stroke: line, strokeWidth: 1.6 }),
+            box(124, 40, 62, 32, { rx: 8, fill: brand, stroke: brand }),
+            h('path', { d: 'm142 56 6 6 10-12', stroke: '#fff', strokeWidth: 2.4, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }))
+
+        case 'split':
+          return h('svg', frame, body,
+            box(14, 18, 88, 76),
+            bar(26, 90, 34, 2),
+            bar(26, 90, 46, 2),
+            bar(26, 74, 58, 2),
+            h('path', { d: 'M108 18V94', stroke: brand, strokeWidth: 1.6, strokeDasharray: '3 3' }),
+            box(114, 18, 72, 76, { fill: paper, stroke: brand }),
+            box(120, 25, 60, 12, { rx: 3, fill: tint, stroke: tint }),
+            bar(120, 180, 50, 2),
+            bar(120, 180, 60, 2),
+            bar(120, 160, 70, 2),
+            bar(120, 172, 80, 2))
+
+        case 'timeline':
+          return h('svg', frame, body,
+            h('path', { d: 'M28 44H148', stroke: line, strokeWidth: 1.6 }),
+            box(28, 31, 34, 26, { fill: tint, stroke: brand }),
+            box(68, 31, 34, 26, { fill: tint, stroke: brand }),
+            box(108, 31, 34, 26, { fill: okTint, stroke: ok }),
+            tag(45, 44, 'v1'),
+            tag(85, 44, 'v2'),
+            tag(125, 44, 'v3', 7.5, ok),
+            h('circle', { cx: 85, cy: 57, r: 3, fill: warn }),
+            h('path', { d: 'M85 60v8h41', stroke: warn, strokeWidth: 1.6, fill: 'none', strokeLinejoin: 'round' }),
+            box(126, 60, 38, 24, { fill: warnTint, stroke: warn }),
+            tag(145, 72, 'v4', 7.5, warn),
+            h('circle', { cx: 168, cy: 36, r: 3.4, fill: ok }),
+            bar(174, 182, 36, 2, ok))
+
+        case 'review':
+          return h('svg', frame, body,
+            box(16, 20, 88, 72),
+            bar(28, 92, 34, 2),
+            box(28, 46, 56, 12, { rx: 3, fill: warnTint, stroke: warn }),
+            bar(28, 92, 70, 2),
+            bar(28, 76, 80, 2),
+            arrow(108, 120, 56),
+            box(124, 26, 62, 60, { fill: paper, stroke: brand }),
+            box(130, 32, 50, 11, { rx: 3, fill: tint, stroke: tint }),
+            bar(130, 180, 54, 2),
+            bar(130, 180, 64, 2),
+            bar(130, 162, 74, 2))
+
+        case 'scan':
+          return h('svg', frame, body,
+            box(16, 20, 62, 72, { rx: 4 }),
+            h('path', {
+              d: 'M26 34h20M52 34h16M26 44h30M64 44h4M26 54h14M46 54h22M26 64h26M58 64h10M26 74h34',
+              stroke: line, strokeWidth: 2, strokeLinecap: 'round',
+            }),
+            arrow(82, 100, 56),
+            box(104, 20, 80, 72, { rx: 4, fill: paper, stroke: brand }),
+            box(112, 30, 40, 11, { rx: 3, fill: tint, stroke: brand }),
+            box(112, 50, 62, 11, { rx: 3, fill: tint, stroke: brand }),
+            box(112, 70, 30, 11, { rx: 3, fill: tint, stroke: brand }))
+
+        default:
+          return h('svg', frame, body)
+      }
     }
 
     /**
-     * The tour content. Kept as data so the rail, the counter and the "take me
-     * there" buttons can never drift apart.
+     * The tour, shot by shot. Each step has a one-line point, a miniature of what
+     * it is talking about, and — when the real control is on screen — the anchor
+     * to spotlight, so the tour points rather than explains.
      */
     function TUTORIAL_STEPS(t) {
       return [
-        {
-          id: 'intro', tab: null, actionLabel: '',
-          title: t('tutorial.s1.title'), lead: t('tutorial.s1.lead'),
-          bullets: t('tutorial.s1.bullets'), note: t('tutorial.s1.note'),
-        },
-        {
-          id: 'profile', tab: 'profiles', actionLabel: t('tutorial.goProfiles'),
-          title: t('tutorial.s2.title'), lead: t('tutorial.s2.lead'),
-          bullets: t('tutorial.s2.bullets'), note: t('tutorial.s2.note'),
-        },
-        {
-          id: 'task', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s3.title'), lead: t('tutorial.s3.lead'),
-          bullets: t('tutorial.s3.bullets'), note: t('tutorial.s3.note'),
-        },
-        {
-          id: 'template', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s4.title'), lead: t('tutorial.s4.lead'),
-          bullets: t('tutorial.s4.bullets'), note: t('tutorial.s4.note'),
-        },
-        {
-          id: 'requirement', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s5.title'), lead: t('tutorial.s5.lead'),
-          bullets: t('tutorial.s5.bullets'), note: t('tutorial.s5.note'),
-        },
-        {
-          id: 'reference', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s6.title'), lead: t('tutorial.s6.lead'),
-          bullets: t('tutorial.s6.bullets'), note: t('tutorial.s6.note'),
-        },
-        {
-          id: 'intent', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s7.title'), lead: t('tutorial.s7.lead'),
-          bullets: t('tutorial.s7.bullets'), note: t('tutorial.s7.note'),
-        },
-        {
-          id: 'generate', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s8.title'), lead: t('tutorial.s8.lead'),
-          bullets: t('tutorial.s8.bullets'), note: t('tutorial.s8.note'),
-        },
-        {
-          id: 'pane', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s9.title'), lead: t('tutorial.s9.lead'),
-          bullets: t('tutorial.s9.bullets'), note: t('tutorial.s9.note'),
-        },
-        {
-          id: 'timeline', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
-          title: t('tutorial.s10.title'), lead: t('tutorial.s10.lead'),
-          bullets: t('tutorial.s10.bullets'), note: t('tutorial.s10.note'),
-        },
-        {
-          id: 'review', tab: 'skills', actionLabel: t('tutorial.goSkills'),
-          title: t('tutorial.s11.title'), lead: t('tutorial.s11.lead'),
-          bullets: t('tutorial.s11.bullets'), note: t('tutorial.s11.note'),
-        },
-        {
-          id: 'recognize', tab: 'recognize', actionLabel: t('tutorial.goRecognize'),
-          title: t('tutorial.s12.title'), lead: t('tutorial.s12.lead'),
-          bullets: t('tutorial.s12.bullets'), note: t('tutorial.s12.note'),
-        },
-        {
-          id: 'manager', tab: 'manager', actionLabel: t('tutorial.goManager'),
-          title: t('tutorial.s13.title'), lead: t('tutorial.s13.lead'),
-          bullets: t('tutorial.s13.bullets'), note: t('tutorial.s13.note'),
-        },
-        {
-          id: 'settings', tab: 'settings', actionLabel: t('tutorial.goSettings'),
-          title: t('tutorial.s14.title'), lead: t('tutorial.s14.lead'),
-          bullets: t('tutorial.s14.bullets'), note: t('tutorial.s14.note'),
-        },
+        { id: 'flow', art: 'flow', spot: null, tab: null, actionLabel: '',
+          title: t('tutorial.s1.title'), line: t('tutorial.s1.line'), hint: t('tutorial.s1.hint') },
+        { id: 'profile', art: 'profile', spot: 'new-profile', tab: 'profiles', actionLabel: t('tutorial.goProfiles'),
+          title: t('tutorial.s2.title'), line: t('tutorial.s2.line'), hint: t('tutorial.s2.hint') },
+        { id: 'task', art: 'task', spot: 'new-task', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s3.title'), line: t('tutorial.s3.line'), hint: t('tutorial.s3.hint') },
+        { id: 'template', art: 'template', spot: 'step-template', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s4.title'), line: t('tutorial.s4.line'), hint: t('tutorial.s4.hint') },
+        { id: 'requirement', art: 'materials', spot: 'step-requirement', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s5.title'), line: t('tutorial.s5.line'), hint: t('tutorial.s5.hint') },
+        { id: 'reference', art: 'materials', spot: 'step-reference', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s6.title'), line: t('tutorial.s6.line'), hint: t('tutorial.s6.hint') },
+        { id: 'intent', art: 'materials', spot: 'step-intent', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s7.title'), line: t('tutorial.s7.line'), hint: t('tutorial.s7.hint') },
+        { id: 'generate', art: 'generate', spot: 'step-generate', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s8.title'), line: t('tutorial.s8.line'), hint: t('tutorial.s8.hint') },
+        { id: 'pane', art: 'split', spot: 'pane', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s9.title'), line: t('tutorial.s9.line'), hint: t('tutorial.s9.hint') },
+        { id: 'timeline', art: 'timeline', spot: 'timeline', tab: 'tasks', actionLabel: t('tutorial.goTasks'),
+          title: t('tutorial.s10.title'), line: t('tutorial.s10.line'), hint: t('tutorial.s10.hint') },
+        { id: 'review', art: 'review', spot: null, tab: 'skills', actionLabel: t('tutorial.goSkills'),
+          title: t('tutorial.s11.title'), line: t('tutorial.s11.line'), hint: t('tutorial.s11.hint') },
+        { id: 'recognize', art: 'scan', spot: 'tab-recognize', tab: 'recognize', actionLabel: t('tutorial.goRecognize'),
+          title: t('tutorial.s12.title'), line: t('tutorial.s12.line'), hint: t('tutorial.s12.hint') },
+        { id: 'manager', art: 'task', spot: 'tab-manager', tab: 'manager', actionLabel: t('tutorial.goManager'),
+          title: t('tutorial.s13.title'), line: t('tutorial.s13.line'), hint: t('tutorial.s13.hint') },
+        { id: 'settings', art: 'split', spot: 'tab-settings', tab: 'settings', actionLabel: t('tutorial.goSettings'),
+          title: t('tutorial.s14.title'), line: t('tutorial.s14.line'), hint: t('tutorial.s14.hint') },
       ]
+    }
+
+    /**
+     * Coach-mark tour: dim the panel, cut a spotlight around the real control and
+     * put one short sentence next to it. Steps without a visible target show an
+     * illustration instead, so the tour is never a wall of text.
+     */
+    function TutorialModal({ t, activeTab, onGo, onClose }) {
+      const steps = TUTORIAL_STEPS(t)
+      const [index, setIndex] = useState(0)
+      const [rect, setRect] = useState(null)
+      const step = steps[Math.min(index, steps.length - 1)]
+      const isLast = index === steps.length - 1
+      const go = (next) => setIndex(Math.max(0, Math.min(steps.length - 1, next)))
+      const panel = useRef(null)
+      const calloutRef = useRef(null)
+      const [cardHeight, setCardHeight] = useState(320)
+
+      // Follow the target while the panel resizes or the content scrolls.
+      useEffect(() => {
+        let frame = 0
+        let alive = true
+        const measure = () => {
+          if (!alive) return
+          const root = document.querySelector('.ff-root')
+          const target = step.spot === null ? null : document.querySelector(`[data-tour="${step.spot}"]`)
+          if (root === null || target === null) { setRect(null); return }
+          const base = root.getBoundingClientRect()
+          const box = target.getBoundingClientRect()
+          if (box.width === 0 || box.height === 0) { setRect(null); return }
+          setRect({
+            left: box.left - base.left,
+            top: box.top - base.top,
+            width: box.width,
+            height: box.height,
+          })
+        }
+        // The target may appear only after the tab renders; poll briefly.
+        const tick = (count) => {
+          measure()
+          if (count > 0 && alive) frame = window.requestAnimationFrame(() => tick(count - 1))
+        }
+        tick(12)
+        const measureCard = () => {
+          const node = calloutRef.current
+          if (node !== null && node.offsetHeight > 0) setCardHeight(node.offsetHeight)
+        }
+        measureCard()
+        window.addEventListener('resize', measure)
+        window.addEventListener('resize', measureCard)
+        window.addEventListener('scroll', measure, true)
+        return () => {
+          alive = false
+          if (frame !== 0) window.cancelAnimationFrame(frame)
+          window.removeEventListener('resize', measure)
+          window.removeEventListener('resize', measureCard)
+          window.removeEventListener('scroll', measure, true)
+        }
+      }, [step.spot, activeTab, index])
+
+      useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'ArrowRight') { event.preventDefault(); go(index + 1) }
+          if (event.key === 'ArrowLeft') { event.preventDefault(); go(index - 1) }
+        }
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+      }, [index, steps.length])
+
+      const needsSwitch = step.tab !== null && step.tab !== activeTab
+      const callout = h('div', {
+        ref: calloutRef,
+        className: `ff-tour-callout${rect === null ? ' is-centred' : ''}`,
+        style: rect === null ? undefined : calloutStyle(rect, cardHeight),
+      },
+      h('div', { className: 'ff-tour-head' },
+        h('span', { className: 'ff-tour-step' }, `${index + 1}/${steps.length}`),
+        h('strong', { className: 'ff-tour-title' }, step.title),
+        h('button', { type: 'button', className: 'ff-tour-close', onClick: onClose, 'aria-label': t('app.close') }, h(Icon, { name: 'close', size: 13 }))),
+      rect === null ? h('div', { className: 'ff-tour-art' }, h(TourArt, { name: step.art, t })) : null,
+      h('p', { className: 'ff-tour-line' }, step.line),
+      step.hint ? h('p', { className: 'ff-tour-hint' }, step.hint) : null,
+      h('div', { className: 'ff-tour-dots' },
+        steps.map((item, position) => h('button', {
+          key: item.id,
+          type: 'button',
+          className: `ff-tour-dot${position === index ? ' is-active' : ''}${position < index ? ' is-done' : ''}`,
+          title: item.title,
+          'aria-label': item.title,
+          onClick: () => go(position),
+        }))),
+      h('div', { className: 'ff-tour-actions' },
+        needsSwitch ? h(Button, { variant: 'soft', size: 'sm', icon: 'chevronRight', onClick: () => onGo(step.tab) }, step.actionLabel) : null,
+        h('span', { className: 'ff-spacer' }),
+        h(Button, { variant: 'ghost', size: 'sm', disabled: index === 0, onClick: () => go(index - 1) }, t('tutorial.prev')),
+        isLast
+          ? h(Button, { variant: 'primary', size: 'sm', icon: 'check', onClick: onClose }, t('tutorial.done'))
+          : h(Button, { variant: 'primary', size: 'sm', onClick: () => go(index + 1) }, t('tutorial.next'))))
+
+      return h('div', { className: 'ff-tour', ref: panel, role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tutorial.title') },
+        rect === null
+          ? h('div', { className: 'ff-tour-dim is-solid' })
+          : h('div', {
+            className: 'ff-tour-dim',
+            style: {
+              left: rect.left - 6,
+              top: rect.top - 6,
+              width: rect.width + 12,
+              height: rect.height + 12,
+            },
+          }),
+        callout)
+    }
+
+    /**
+     * Place the callout beside the spotlight. Below if the card fits there, above
+     * if it only fits there, otherwise pinned inside the panel — the card is which
+     * ever side has room, never half outside the visible area.
+     */
+    function calloutStyle(rect, cardHeight) {
+      const gap = 14
+      const margin = 10
+      const height = cardHeight > 0 ? cardHeight : 320
+      const root = document.querySelector('.ff-root')
+      const panelWidth = root === null ? 900 : root.getBoundingClientRect().width
+      const panelHeight = root === null ? 700 : root.getBoundingClientRect().height
+      const width = Math.min(320, Math.max(260, panelWidth - 24))
+      const preferredLeft = rect.left + rect.width / 2 - width / 2
+      const left = Math.max(margin, Math.min(panelWidth - width - margin, preferredLeft))
+      const below = rect.top + rect.height + gap
+      const above = rect.top - height - gap
+      const fitsBelow = below + height <= panelHeight - margin
+      const fitsAbove = above >= margin
+      const top = fitsBelow
+        ? below
+        : fitsAbove
+          ? above
+          : Math.max(margin, Math.min(panelHeight - height - margin, below))
+      return { width, left, top }
     }
 
     // -------------------------------------------------------------- profile UI
@@ -2433,6 +2496,7 @@ window.__ModuleLoader__.load({
               role: 'tab',
               className: `ff-tab${tab === item.id ? ' is-active' : ''}`,
               'aria-selected': tab === item.id,
+              'data-tour': `tab-${item.id}`,
               onClick: () => setTab(item.id),
             }, item.label, item.count !== null ? h('span', { className: 'ff-tab-count' }, item.count) : null)))),
         h('div', { className: 'ff-split', ref: splitRef },
@@ -2516,7 +2580,7 @@ window.__ModuleLoader__.load({
           t,
           activeTab: tab,
           onClose: () => setShowTutorial(false),
-          onGo: (next) => { setShowTutorial(false); setTab(next) },
+          onGo: (next) => setTab(next),
         }) : null,
         showPrivacy ? h(DataFlowModal, {
           t,
@@ -2857,7 +2921,7 @@ window.__ModuleLoader__.load({
                 style: { paddingLeft: 30 },
               }),
               h('span', { style: { position: 'absolute', left: 9, top: 9, color: 'var(--dsw-alias-label-secondary)' } }, h(Icon, { name: 'search', size: 14 }))),
-            h(Button, { variant: 'primary', size: 'sm', icon: 'plus', onClick: () => setCreating(true) }, t('tasks.create'))),
+            h(Button, { 'data-tour': 'new-task', variant: 'primary', size: 'sm', icon: 'plus', onClick: () => setCreating(true) }, t('tasks.create'))),
           filtered.length === 0 ? h('div', { className: 'ff-empty', style: { padding: '18px 12px' } },
             h('strong', null, visibleTasks.length === 0 ? t('tasks.emptyTitle') : t('tasks.noMatch')),
             visibleTasks.length === 0 ? h('div', { className: 'ff-hint' }, t('tasks.emptyBody')) : null) : null,
@@ -2966,8 +3030,8 @@ window.__ModuleLoader__.load({
 
     // ------------------------------------------------------------ task detail
 
-    function StepCard({ index, title, desc, done, actions, children, t }) {
-      return h('section', { className: 'ff-card ff-step' },
+    function StepCard({ index, title, desc, done, actions, children, t, tour }) {
+      return h('section', { className: 'ff-card ff-step', 'data-tour': tour },
         h('div', { className: 'ff-step-head' },
           h('div', { className: `ff-step-index${done ? ' is-done' : ''}` }, done ? h(Icon, { name: 'check', size: 13 }) : index),
           h('div', { style: { flex: 1, minWidth: 0 } },
@@ -3041,7 +3105,7 @@ window.__ModuleLoader__.load({
           : h('div', { className: 'ff-list', style: { marginTop: 8 } }, list))
     }
 
-    function InputSection({ title, empty, inputs, t, busy, onAdd, onPaste, onParse, onView, onRemove }) {
+    function InputSection({ title, empty, inputs, t, busy, onAdd, onPaste, onParse, onView, onRemove, tour }) {
       const list = inputs.map(input => h(InputRow, {
         key: input.id,
         input,
@@ -3051,7 +3115,7 @@ window.__ModuleLoader__.load({
         onView: () => onView(input),
         onRemove: () => onRemove(input),
       }))
-      return h('div', { style: { marginTop: 14 } },
+      return h('div', { style: { marginTop: 14 }, 'data-tour': tour },
         h('div', { className: 'ff-row', style: { justifyContent: 'space-between' } },
           h('div', { className: 'ff-section-title', style: { marginBottom: 0 } },
             title,
@@ -3470,6 +3534,7 @@ window.__ModuleLoader__.load({
         h('div', { ref: prepareAnchor, className: 'ff-anchor-target' }),
 
         h(StepCard, {
+          tour: 'step-profile',
           index: 1,
           title: t('detail.step1'),
           desc: t('detail.step1Desc'),
@@ -3498,6 +3563,7 @@ window.__ModuleLoader__.load({
               profile.style ? h('div', { style: { marginTop: 4 } }, `${t('profiles.style')}：${profile.style}`) : null))),
 
         h(StepCard, {
+          tour: 'step-template',
           index: 2,
           title: t('detail.step2'),
           desc: t('detail.step2Desc'),
@@ -3513,6 +3579,7 @@ window.__ModuleLoader__.load({
           onRemove: removeTemplate,
         }),
         h(InputSection, {
+          tour: 'step-requirement',
           title: t('detail.requirements'),
           empty: t('detail.noRequirementBody'),
           inputs: requirements,
@@ -3538,6 +3605,7 @@ window.__ModuleLoader__.load({
           }),
         }),
         h(InputSection, {
+          tour: 'step-reference',
           title: t('detail.references'),
           empty: t('detail.noReferenceBody'),
           inputs: references,
@@ -3565,6 +3633,7 @@ window.__ModuleLoader__.load({
         requirements.length > 0 ? h(ParseAllRow, { t, busy, onParseAll: parseAll }) : null),
 
         h(StepCard, {
+          tour: 'step-intent',
           index: 3,
           title: t('detail.step3'),
           desc: t('detail.step3Desc'),
@@ -3599,6 +3668,7 @@ window.__ModuleLoader__.load({
           intentDirty ? h('div', { className: 'ff-row' }, h(Badge, { tone: 'warn' }, t('detail.intentDirty'))) : null)),
 
         h(StepCard, {
+          tour: 'step-generate',
           index: 4,
           title: t('detail.step4'),
           desc: isXlsx ? t('detail.step4DescXlsx') : t('detail.step4Desc'),
@@ -4527,7 +4597,7 @@ window.__ModuleLoader__.load({
             body: t('profiles.emptyBody'),
             icon: 'file',
             action: h('div', { className: 'ff-row', style: { justifyContent: 'center' } },
-              h(Button, { variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
+              h(Button, { 'data-tour': 'new-profile', variant: 'primary', icon: 'plus', onClick: () => openProfileEditor(null) }, t('profiles.add')),
               h(Button, { variant: 'soft', icon: 'upload', onClick: () => setImporting(true) }, t('profile.importAction'))),
           })
           : h('div', { className: 'ff-profile-grid' },
@@ -5117,7 +5187,7 @@ window.__ModuleLoader__.load({
             onClick: () => onBranch(fork),
           }, h(Icon, { name: 'branch', size: 11 }), String(fork.children.length))))
       }
-      return h('div', { className: 'ff-timeline', role: 'list', 'aria-label': t('pane.timeline') }, items)
+      return h('div', { className: 'ff-timeline', role: 'list', 'data-tour': 'timeline', 'aria-label': t('pane.timeline') }, items)
     }
 
     /**
@@ -5216,7 +5286,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      return h('section', { className: 'ff-pane', 'aria-label': title },
+      return h('section', { className: 'ff-pane', 'data-tour': 'pane', 'aria-label': title },
         h('div', { className: 'ff-pane-head' },
           h('div', { style: { minWidth: 0 } },
             h('div', { className: 'ff-pane-title' }, title),
