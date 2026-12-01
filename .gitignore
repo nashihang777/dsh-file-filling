@@ -19,6 +19,9 @@ db.json.tmp
 tasks/
 recognized/
 
+# Maintainer-only release guide (kept local, never committed)
+发布指引/
+
 # OS / editor
 .DS_Store
 Thumbs.db

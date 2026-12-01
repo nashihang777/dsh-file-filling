@@ -57,7 +57,7 @@ Then use **Plugins → Add plugin** and point it at the directory holding `packa
 - **Windows 10/11** (template recognition uses Windows OCR; PDF / DOC conversion uses local Microsoft Office or LibreOffice, and DOCX/XLSX are still produced without either).
 - A model provider configured in DSH — filling and parsing both call a model.
 
-Releasing (a tag triggers GitHub Actions → npm Trusted Publishing) is documented in [RELEASING.md](RELEASING.md).
+Releases are handled by the maintainer locally (a tag triggers GitHub Actions → npm Trusted Publishing); installing and using the plugin does not involve it.
 
 ## What it does
 

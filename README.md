@@ -57,7 +57,7 @@ git clone https://github.com/nashihang777/dsh-file-filling.git
 - **Windows 10/11**（模板识别依赖 Windows OCR；PDF / DOC 转换依赖本机 Microsoft Office 或 LibreOffice，缺失时仍生成 DOCX/XLSX）。
 - DSH 已配置可用的模型供应商——填写与解析都要调用模型。
 
-维护者发布流程（标签触发 GitHub Actions → npm Trusted Publishing）见 [RELEASING.md](RELEASING.md)。
+发布由维护者在本机按内部流程执行（标签触发 GitHub Actions → npm Trusted Publishing）；安装与使用插件不需要它。
 
 ## 功能一览
 
