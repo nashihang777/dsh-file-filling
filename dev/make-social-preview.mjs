@@ -239,7 +239,7 @@ if (browser === undefined) {
   process.exit(0)
 }
 
-const rawPng = resolve('dev/out/social/preview@2x.png')
+const rawPng = resolve('dev/out/social/preview-2x.png')
 execFileSync(browser, [
   '--headless=new',
   '--disable-gpu',

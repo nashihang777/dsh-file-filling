@@ -62,6 +62,9 @@ const ALLOW = [
   /shijiehanghai/,
   /Users[\\/]+<[^>]+>/,
   /Users[\\/]+%[^%]+%/,
+  // A reticle filename such as image@2x.png matches the mail pattern but is not
+  // an address; asset extensions are excluded explicitly.
+  /@\d+x\.(?:png|jpe?g|webp|gif|svg)$/i,
 ]
 
 function allowed(text) {
