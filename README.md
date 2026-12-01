@@ -1,10 +1,63 @@
-# 文件填写工作台（DSH 插件）
+# 文件填写工作台 · `@nashihang777/dsh-file-filling`
 
-[English](README.en.md) · [GitHub](https://github.com/nashihang777/dsh-file-filling) · [Gitee](https://gitee.com/shijiehanghai/dsh-file-filling)
+[![topic: dsh-plugin](https://img.shields.io/badge/topic-dsh--plugin-0b7285)](https://github.com/topics/dsh-plugin)
+[![npm](https://img.shields.io/npm/v/@nashihang777/dsh-file-filling?label=npm)](https://www.npmjs.com/package/@nashihang777/dsh-file-filling)
+[![license: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/nashihang777/dsh-file-filling/blob/main/LICENSE)
 
-本地优先的填写工作流插件：左侧导航栏入口、独立主页面，管理填写档案（Profile）、按类别维护的 Skill、模板识别与填写任务。右侧常驻**渲染分栏**实时显示智能体正在编辑的那份文件；版本以**单时间轴**呈现，支持从任意历史版本分叉。
+**简体中文** · [English](README.en.md) · [GitHub](https://github.com/nashihang777/dsh-file-filling) · [npm](https://www.npmjs.com/package/@nashihang777/dsh-file-filling)
+
+![文件填写工作台 for DeepSeek Harness](https://raw.githubusercontent.com/nashihang777/dsh-file-filling/main/assets/social-preview.png)
+
+> **DeepSeek Harness 插件**：把「每个月都要重填一遍的表格」变成一条流水线——智能体始终**原地改写你给的那份模板**，版本排成一条可回溯、可分叉的时间轴。
+> A local-first document filling workbench for DeepSeek Harness: the agent rewrites the very template you supplied, and every version lives on one forkable timeline.
+
+左侧导航栏入口、独立主页面，集中管理**填写档案（Profile）**、按类别维护的 **填写 Skill**、**模板识别**与**填写任务**。右侧常驻**渲染分栏**实时显示智能体正在编辑的那份文件；版本以**单时间轴**呈现，支持从任意历史版本分叉。
 
 **模板不导入、不复制、不保存**：任务只记录你用文件选择器指定的绝对路径。指定后插件把模板**复制成任务的工作副本**，之后智能体始终改写这份工作文件（不另存新文件）；原始模板永远留在时间轴起点，你指定的文件本身不被改动。
+
+## 安装
+
+### 在 DeepSeek Harness（Windows 桌面版）中安装
+
+1. 打开 **DeepSeek Harness**。
+2. 在左侧边栏底部（或「设置」里）打开 **「插件」**。
+3. 点击 **「添加插件」**。
+4. 在输入框中填入插件名：
+
+   ```text
+   @nashihang777/dsh-file-filling
+   ```
+
+5. 点击 **「安装」**，等待安装完成。
+6. 左侧导航栏出现 **「文件填写工作台」** 图标，点击即可进入。
+
+首次进入后建议先点右上角 **「新手教程」**，跟着高亮走一遍（约 2 分钟），它会依次指给你看：新建档案 → 新建任务 → 指定模板 → 添加填写要求与参考信息 → 写意向 → 生成 → 渲染分栏与时间轴。
+
+### 其他安装方式
+
+**命令行 / 智能体工具**：
+
+```text
+plugin_manager install_bundle  target=@nashihang777/dsh-file-filling@0.11.4
+```
+
+版本号可省略（默认 `latest`），或用 `@x.y.z` 固定版本。
+
+**从源码安装**（想改代码时）：
+
+```bash
+git clone https://github.com/nashihang777/dsh-file-filling.git
+# 或：git clone https://gitee.com/shijiehanghai/dsh-file-filling.git
+```
+
+然后在「插件 → 添加插件」里指向 `package.json` 所在目录。
+
+### 环境要求
+
+- **Windows 10/11**（模板识别依赖 Windows OCR；PDF / DOC 转换依赖本机 Microsoft Office 或 LibreOffice，缺失时仍生成 DOCX/XLSX）。
+- DSH 已配置可用的模型供应商——填写与解析都要调用模型。
+
+维护者发布流程（标签触发 GitHub Actions → npm Trusted Publishing）见 [RELEASING.md](RELEASING.md)。
 
 ## 功能一览
 
@@ -22,34 +75,12 @@
   - **有占位符**（`{{字段}}`）：逐项替换，模板其余内容与格式原样保留；
   - **没有任何占位符**（现实里绝大多数下发表格都是这样）：智能体拿到模板的可定位结构（每个段落、每个表格单元格的 id，空白处会标注"通常需要填写"），只按位置精确填写——「填报单位：」这种标签后追加内容，空段落整段替换，空白单元格逐个写入，行数不够时补行，章节不够时插入段落；标题、章节、表头、备注与版式一律不动，不会重写整篇文档；
   - **Excel**：按单元格回写，保留样式、合并与公式。
+
   默认附带 DOCX、DOC、PDF（Excel 为 XLSX、PDF）。
 - **批改**：在页内文字预览中选中内容，标记为信息错误、需要改进、需要删除、格式问题、表格错误、图片错误、内容缺失或其他，并写说明；可打开 PDF 核对版式。
 - **Skill 沉淀**：批改后由技能维护智能体把标记归纳为可迁移规则，写入该类别的 Skill 新版本；旧版本可回溯。类别可自建，内置「通用填写」「日常统计类填表」「任务书写作」。
 - **迭代**：换模板位置、补充要求/参考、更换 Profile 后再次生成；工作文件始终是同一份，历史在时间轴上累积。
 - **变更历史**：Profile 修改、Skill 版本、任务操作、版本生成、批改与 Skill 应用全部记录在本地数据库。
-
-## 安装
-
-**从 npm 安装（推荐）**：
-
-```text
-plugin_manager install_bundle  target=@nashihang777/dsh-file-filling@0.11.3
-```
-
-版本号可省略（默认 `latest`），或用 `@x.y.z` 固定版本。
-
-**从源码安装**（想改代码时）：
-
-```bash
-git clone https://github.com/nashihang777/dsh-file-filling.git
-# 或：git clone https://gitee.com/shijiehanghai/dsh-file-filling.git
-```
-
-然后在 DSH 的 **插件** 页面选择“添加插件”，指向 `package.json` 所在目录。
-
-安装后从左侧导航栏的“文件填写工作台”图标进入。首次使用点右上角“新手教程”跟着高亮走一遍，或先在“档案”里创建一个 Profile。
-
-发布相关（Trusted Publishing、版本标签、故障排查）见 [RELEASING.md](RELEASING.md)。
 
 ## 数据与隐私
 
@@ -67,6 +98,10 @@ git clone https://github.com/nashihang777/dsh-file-filling.git
 
 生成与解析使用 DSH 当前默认模型，也可在“设置”中固定 provider/model。PDF 与 DOC 依赖本机 Microsoft Word/Excel（Windows COM）或 LibreOffice；没有转换器时仍生成 DOCX/XLSX 并给出提示，DOC 会退化为 Word 可打开的 HTML `.doc`。
 
+## 研发与架构
+
+`index.js` 是宿主半边（服务、HTTP 路由、`file_filling` 工具）；`client.js` 是 Web 客户端半边（侧边栏入口 + 主页面 + 渲染分栏）；`lib/` 下是无第三方依赖的实现：`docx.js` / `xlsx.js` / `zip.js` 读写 OOXML，`docx-edit.js` 按段落与单元格 id 原位改写，`pdf-text.js` 抽取 PDF 文本，`ocr.js` 调 Windows OCR，`convert.js` 用 Office COM 或 LibreOffice 转换，`history.js` 维护版本 DAG，`store.js` 是本地库与迁移。
+
 ## 给主智能体的工具
 
 插件注册 `file_filling` 工具：`overview`、`list_tasks`、`get_task`、`list_skills`、`create_task`、`start_generation`、`job_status`、`submit_version`。`get_task` 返回任务简报（含模板路径与其结构）与输出目录，主智能体写完后用 `submit_version` 把文件登记为新版本。类别 Skill 注册为 `file-filling-*`。
@@ -80,13 +115,27 @@ node dev\docx-smoke.mjs
 node dev\xlsx-smoke.mjs
 node dev\pdf-smoke.mjs
 node dev\service-smoke.mjs
-node dev\timeline-smoke.mjs   # 工作副本、时间轴、分叉
-node dev\migrate-smoke.mjs    # 旧数据库升级
-node dev\leftover-smoke.mjs   # 遗留数据清理
-node dev\render-smoke.mjs     # 真实渲染每个组件
-node dev\ocr-smoke.mjs        # 本地 Windows OCR
-node dev\scope-check.cjs      # 未声明标识符
-node dev\scan-unbound-t.cjs   # t() 未绑定
+node dev\timeline-smoke.mjs     # 工作副本、时间轴、分叉
+node dev\timeline-view-smoke.mjs # 查看历史版本不影响可见版本
+node dev\migrate-smoke.mjs      # 旧数据库升级
+node dev\leftover-smoke.mjs     # 遗留数据清理
+node dev\render-smoke.mjs       # 真实渲染每个组件
+node dev\ocr-smoke.mjs          # 本地 Windows OCR
+node dev\dialog-smoke.mjs       # 系统文件窗口与中文路径
+node dev\docx-edit-smoke.mjs    # 无占位符模板原位填写
+node dev\batch-smoke.mjs        # 批量归档 / 删除
+node dev\branch-info-smoke.mjs  # 分支材料对比
+node dev\profile-smoke.mjs      # 档案 JSON 导入导出
+node dev\scope-check.cjs        # 未声明标识符
+node dev\scan-unbound-t.cjs     # t() 未绑定
+node dev\structure-check.cjs    # 渲染树结构与括号层级
+node dev\depth.cjs <from> <to>  # 打印指定行区间的括号深度（排查括号错位）
+node dev\i18n-check.cjs         # 中英文案键齐全
+node dev\layout-check.cjs       # 字号下限与控件可见性
+node dev\tutorial-check.cjs     # 新手教程内容与顺序
+node dev\tour-fit-check.cjs     # 引导在任意窗口尺寸可用
+node dev\privacy-check.cjs      # 隐私与敏感信息
+node dev\pack-check.cjs         # 发布内容不含私有文件
 ```
 
 手工测试用的模板、档案与测试文件由脚本生成，产物在 `manual-test/`（已忽略，不提交）：
@@ -97,6 +146,15 @@ node dev\fixtures-smoke.mjs          # 校验这些文件确实能打开
 ```
 
 生成后打开工作台，按 `manual-test/README-手动测试指南.md` 逐步操作。
+
+仓库里的示意图与渲染预览也由脚本生成（需要本机 Chrome 或 Edge，产物在 `dev/out/`）：
+
+```powershell
+node dev\make-social-preview.mjs   # 本 README 顶部的社交预览图 → assets/
+node dev\art-preview.mjs           # 新手教程的插图
+node dev\tour-preview.mjs          # 引导卡片布局
+node dev\tour-sizes.mjs            # 引导在四种窗口尺寸下的样子
+```
 
 ## 许可
 
