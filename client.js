@@ -6,7 +6,7 @@
  * in-page review marks, and renders entirely with host theme tokens.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-file-filling',
+  id: '@nashihang777/dsh-file-filling',
   factory(require) {
     const React = require('react')
     const h = React.createElement

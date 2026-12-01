@@ -1,0 +1,76 @@
+name: publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check JavaScript syntax
+        run: |
+          for file in index.js client.js lib/*.js; do
+            node --check "$file"
+          done
+
+      - name: Check the client bundle is a DSH client module
+        run: |
+          node -e "const s=require('node:fs').readFileSync('client.js','utf8'); if(!s.includes('__ModuleLoader__')){console.error('client.js is not a DSH client module');process.exit(1)} console.log('client module ok')"
+
+      - name: Privacy check
+        run: node dev/privacy-check.cjs
+
+      - name: Check package metadata and tag
+        run: |
+          node -e "const p=require('./package.json'); const ref=process.env.GITHUB_REF_NAME||''; if(!p.name.startsWith('@nashihang777/')){console.error('unexpected package name: '+p.name);process.exit(1)} if(p.private===true){console.error('package.json is private');process.exit(1)} if(ref.startsWith('v') && ref.slice(1)!==p.version){console.error('tag '+ref+' does not match package.json version '+p.version);process.exit(1)} console.log('package ok:',p.name,p.version)"
+
+      - name: Check what would be published
+        run: node dev/pack-check.cjs
+
+  publish:
+    name: Publish to npm (trusted publishing)
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # Trusted publishing needs npm >= 11.5; Node 24 bundles a compatible npm.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Show tool versions
+        run: |
+          node --version
+          npm --version
+
+      # No NODE_AUTH_TOKEN: npm exchanges the GitHub OIDC token for a
+      # short-lived publish credential (trusted publishing).
+      - name: Publish
+        if: github.event_name == 'push'
+        run: npm publish --access public --provenance
+
+      - name: Dry run (manual trigger only)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --access public

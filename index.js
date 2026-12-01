@@ -317,7 +317,7 @@ export function apply(ctx, config = {}) {
           content: skill.content,
           source: 'runtime',
           metadata: {
-            plugin: '@local/dsh-file-filling',
+            plugin: '@nashihang777/dsh-file-filling',
             skillId: skill.id,
             version: skill.version,
             localOnly: true,
@@ -383,7 +383,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.11.2', runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.11.3', runtime: 'local' })
               return
             }
             if (route === 'state') {

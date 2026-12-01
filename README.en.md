@@ -30,16 +30,26 @@ A local-first filing workflow plugin for DeepSeek Harness: one icon in the left 
 
 ## Install
 
-In DSH open **Plugins** → **Add plugin** and point it at this repository directory (the one containing `package.json`):
+**From npm (recommended)**:
+
+```text
+plugin_manager install_bundle  target=@nashihang777/dsh-file-filling@0.11.3
+```
+
+The version is optional (defaults to `latest`); pin it with `@x.y.z` when you need to.
+
+**From source** (when you want to change the code):
 
 ```bash
 git clone https://github.com/nashihang777/dsh-file-filling.git
-# or, when GitHub is unreachable: git clone https://gitee.com/shijiehanghai/dsh-file-filling.git
 ```
 
-Then open **File filling workbench** from the left rail. Create a profile first.
+Then use **Plugins → add plugin** in DSH and point it at the directory holding `package.json`.
 
-> The package name is `@local/dsh-file-filling`: this bundle is installed as a linked local directory and does not claim an npm namespace.
+The workbench then appears in the left sidebar. On first use, open the Guide button at the
+top right and follow the highlights, or create a profile under Profiles first.
+
+Releasing (trusted publishing, tags, troubleshooting) is documented in [RELEASING.md](RELEASING.md).
 
 ## Data and privacy
 

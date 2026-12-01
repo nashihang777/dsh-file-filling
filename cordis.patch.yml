@@ -1,6 +1,6 @@
 - insert:
     - id: file-filling
-      name: '@local/dsh-file-filling'
+      name: '@nashihang777/dsh-file-filling'
       config:
         dataDir: ''
         autoRegisterSkills: true

@@ -55,10 +55,13 @@ const RULES = [
   },
 ]
 
-// The maintainer's own account names are deliberately public in the README.
+// The maintainer's own account names are deliberately public in the README, and a
+// placeholder path (C:\Users\<name>\...) identifies nobody.
 const ALLOW = [
   /nashihang777/,
   /shijiehanghai/,
+  /Users[\\/]+<[^>]+>/,
+  /Users[\\/]+%[^%]+%/,
 ]
 
 function allowed(text) {

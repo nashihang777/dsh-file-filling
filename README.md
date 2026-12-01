@@ -30,16 +30,26 @@
 
 ## 安装
 
-在 DSH 的 **插件** 页面选择“添加插件”，指向本仓库目录（`package.json` 所在目录）：
+**从 npm 安装（推荐）**：
+
+```text
+plugin_manager install_bundle  target=@nashihang777/dsh-file-filling@0.11.3
+```
+
+版本号可省略（默认 `latest`），或用 `@x.y.z` 固定版本。
+
+**从源码安装**（想改代码时）：
 
 ```bash
 git clone https://github.com/nashihang777/dsh-file-filling.git
 # 或：git clone https://gitee.com/shijiehanghai/dsh-file-filling.git
 ```
 
-安装后从左侧导航栏的“文件填写工作台”图标进入。首次使用先在“档案”中创建一个 Profile。
+然后在 DSH 的 **插件** 页面选择“添加插件”，指向 `package.json` 所在目录。
 
-> 包名为 `@local/dsh-file-filling`：这是一个以本地目录链接方式安装的 bundle，不改动 npm 命名空间。
+安装后从左侧导航栏的“文件填写工作台”图标进入。首次使用点右上角“新手教程”跟着高亮走一遍，或先在“档案”里创建一个 Profile。
+
+发布相关（Trusted Publishing、版本标签、故障排查）见 [RELEASING.md](RELEASING.md)。
 
 ## 数据与隐私
 
