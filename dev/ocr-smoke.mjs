@@ -53,7 +53,15 @@ import { isImageFile, isPdfFile, ocrAvailability, ocrImage, ocrPdf } from '../li
 
 const PYTHON_CANDIDATES = [
   process.env.DSH_SMOKE_PYTHON,
-  'C:\\Users\\19134\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe',
+  process.env.DSH_PYTHON,
+  // The DSH runtime ships one; find it relative to the profile if it is set,
+  // rather than hard-coding somebody's home directory into the repository.
+  process.env.DSH_PROFILE_DIR
+    ? require('node:path').join(
+      process.env.DSH_PROFILE_DIR,
+      '..', '..', '..', 'dsh-runtimes', 'dsh-primary-runtime', 'dependencies', 'python', 'python.exe',
+    )
+    : '',
   'python',
   'py',
 ].filter(Boolean);

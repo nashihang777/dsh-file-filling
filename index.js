@@ -383,7 +383,7 @@ export function apply(ctx, config = {}) {
         try {
           if (request.method === 'GET' || request.method === 'HEAD') {
             if (route === 'health') {
-              sendJson(response, 200, { ok: true, version: '0.11.1', dataDir, runtime: 'local' })
+              sendJson(response, 200, { ok: true, version: '0.11.2', runtime: 'local' })
               return
             }
             if (route === 'state') {
@@ -392,7 +392,7 @@ export function apply(ctx, config = {}) {
               return
             }
             if (route.startsWith('file/')) {
-              const file = service.resolveVersionFile(route.slice('file/'.length))
+              const file = service.resolveNodeFile(route.slice('file/'.length))
               serveFile(request, response, file, { inline: url.searchParams.get('inline') === '1' })
               return
             }
