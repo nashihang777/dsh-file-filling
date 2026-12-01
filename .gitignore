@@ -19,6 +19,9 @@ db.json.tmp
 tasks/
 recognized/
 
+# Promo video, cover and staging assets (large binaries, kept local)
+other_video/
+
 # Maintainer-only release guide (kept local, never committed)
 发布指引/
 
