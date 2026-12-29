@@ -377,13 +377,18 @@ function main () {
     assert.equal(findCell(sheet, 3, 1).value, '{{total}}')
   })
 
-  check('formula cell exposes the stored formula', () => {
+  check('formula cell exposes the stored formula and its computed value', () => {
     const formulaCell = findCell(sheet, 2, 3)
     assert.equal(formulaCell.ref, 'D3')
     assert.equal(formulaCell.formula, 'B3*2')
     assert.equal(formulaCell.type, 'formula')
-    assert.equal(formulaCell.value, '')
-    assert.equal(findCell(sheet, 3, 3).formula, 'SUM(B3:B3)')
+    // Excel shows the result, so the reader computes it: B3 is 12, so D3 is 24.
+    assert.equal(formulaCell.value, 24)
+    assert.equal(formulaCell.computed, true)
+    assert.equal(formulaCell.display, '24')
+    const totalCell = findCell(sheet, 3, 3)
+    assert.equal(totalCell.formula, 'SUM(B3:B3)')
+    assert.equal(totalCell.value, 12)
   })
 
   check('merged range A1:D1 is reported', () => {
