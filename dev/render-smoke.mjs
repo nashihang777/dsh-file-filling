@@ -459,6 +459,7 @@ check('TasksTab', {
 }, task.name)
 check('TasksTab', { state: stateWithMark, t, selectedTaskId: task.taskId, onSelectTask: noop, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, taskSeed: null, onClearTaskSeed: noop, onSelectMark: noop, selectedMarkId: null })
 check('TaskDetail', { state: stateWithMark, task: taskWithMark, t, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, onSelectMark: noop, selectedMarkId: null }, '月报')
+check('TaskDetail', { state: stateWithMark, task: taskWithMark, t, reload: noop, notify: noop, openProfileEditor: noop, goProfiles: noop, uiWorkspace: undefined, liveJob: null, onSelectMark: noop, selectedMarkId: null }, t('gen.openDir'))
 check('ProfilesTab', { state, t, reload: noop, notify: noop, uiWorkspace: undefined, openProfileEditor: noop, onCreateTask: noop }, t('profile.importAction'))
 check('ProfilesTab', { state, t, reload: noop, notify: noop, uiWorkspace: undefined, openProfileEditor: noop, onCreateTask: noop }, t('profile.duplicateShort'))
 check('ProfileImportModal', { t, uiWorkspace: undefined, onClose: noop, onImported: async () => {}, notify: noop }, t('profile.importTitle'))

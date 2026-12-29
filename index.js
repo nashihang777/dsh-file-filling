@@ -254,6 +254,8 @@ function actionHandler(service) {
       case 'task.archive': return service.archiveTasks(payload.taskIds, true)
       case 'task.unarchive': return service.archiveTasks(payload.taskIds, false)
       case 'task.deleteMany': return service.deleteTasks(payload.taskIds)
+      case 'task.openDir': return service.openTaskDirectory(payload.taskId)
+      case 'data.openDir': return service.openDataDirectory()
       case 'task.template.add': return service.addTaskTemplate(payload.taskId, payload)
       case 'task.template.remove': return service.removeTaskTemplate(payload.taskId, payload.templateRefId)
       case 'task.template.primary': return service.setPrimaryTemplate(payload.taskId, payload.templateRefId)

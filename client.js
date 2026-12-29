@@ -351,6 +351,9 @@ window.__ModuleLoader__.load({
       'gen.failed': '上一次生成失败',
       'gen.cancelled': '上一次生成已取消',
       'gen.hint': '生成会调用你在 DSH 中配置的模型；Profile 与材料只保存在本地数据库。',
+      'gen.openDir': '打开工作目录',
+      'gen.openDirHint': '在文件管理器中打开这个任务的目录：里面有工作副本 work/ 与全部历史版本 history/',
+      'gen.openDirFailed': '无法打开目录',
       'gen.needProfile': '先选择档案',
       'gen.done': '已生成 v{n}',
       'gen.warnings': '生成提示',
@@ -967,6 +970,9 @@ window.__ModuleLoader__.load({
       'gen.failed': 'Last generation failed',
       'gen.cancelled': 'Last generation was cancelled',
       'gen.hint': 'Generation calls the model configured in DSH; profiles and materials stay in the local database.',
+      'gen.openDir': 'Open folder',
+      'gen.openDirHint': 'Reveal this task’s folder: it holds the working copy in work/ and every version in history/',
+      'gen.openDirFailed': 'Could not open the folder',
       'gen.needProfile': 'Choose a profile first',
       'gen.done': 'Generated v{n}',
       'gen.warnings': 'Generation notes',
@@ -3431,6 +3437,22 @@ window.__ModuleLoader__.load({
         }
       }, [addTemplateByPath, addInputByPath, notify])
 
+      /**
+       * Ask the Host to reveal this task's folder in Explorer. The generated files
+       * live under the DSH profile, not in a download folder, so without this the
+       * only way to reach them was to copy the path out of the Settings card.
+       */
+      const openTaskDirectory = async () => {
+        setBusy('open-dir')
+        try {
+          await callAction('task.openDir', { taskId: task.id })
+        } catch (failure) {
+          notify(String(failure?.message ?? failure), 'error')
+        } finally {
+          setBusy('')
+        }
+      }
+
       const parseAll = async () => {
         setBusy('parse-all')
         try {
@@ -3728,6 +3750,18 @@ window.__ModuleLoader__.load({
           desc: isXlsx ? t('detail.step4DescXlsx') : t('detail.step4Desc'),
           done: node !== null,
           t,
+          actions: [
+            h(Button, {
+              key: 'open-dir',
+              variant: 'ghost',
+              size: 'sm',
+              icon: 'folder',
+              title: t('gen.openDirHint'),
+              'aria-label': t('gen.openDir'),
+              disabled: busy === 'open-dir',
+              onClick: openTaskDirectory,
+            }, busy === 'open-dir' ? h(Spinner) : null, t('gen.openDir')),
+          ],
         },
         h('div', { className: 'ff-row' },
           h('span', { className: 'ff-label' }, t('gen.formats')),
