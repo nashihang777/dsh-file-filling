@@ -241,6 +241,8 @@ window.__ModuleLoader__.load({
       'pane.noHistory': '还没有版本',
       'pane.timeline': '版本时间轴',
       'pane.nodes': '个版本',
+      'xlsx.sheets': '工作表',
+      'xlsx.sheetOf': '工作表 {index}/{total} · {name}',
       'pane.branch': '分支',
       'pane.branches': '分支',
       'pane.branchTitle': '这个分叉点的分支',
@@ -829,6 +831,8 @@ window.__ModuleLoader__.load({
       'pane.noHistory': 'No version yet',
       'pane.timeline': 'Version timeline',
       'pane.nodes': 'versions',
+      'xlsx.sheets': 'Worksheets',
+      'xlsx.sheetOf': 'Sheet {index} of {total} · {name}',
       'pane.branch': 'Branch',
       'pane.branches': 'Branches',
       'pane.branchTitle': 'Branches from this fork point',
@@ -1379,9 +1383,18 @@ window.__ModuleLoader__.load({
 .ff-mark-actions{display:flex;gap:4px;flex-wrap:wrap}
 .ff-marks-panel{display:flex;flex-direction:column;gap:8px;position:sticky;top:0;max-height:760px}
 .ff-marks-list{overflow:auto;padding-right:2px;display:flex;flex-direction:column;gap:7px}
-.ff-sheet-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
-.ff-sheet-tab{font-size:13px;border:var(--ff-border);border-radius:6px;padding:3px 8px;background:var(--ff-surface-2);cursor:pointer;color:var(--dsw-alias-label-secondary)}
-.ff-sheet-tab.is-active{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand)}
+.ff-sheet-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.ff-sheet-tab{display:inline-flex;align-items:center;gap:5px;font-size:13px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;padding:4px 10px;background:var(--ff-surface-2);cursor:pointer;color:var(--dsw-alias-label-secondary);font-weight:550}
+.ff-sheet-tab:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-brand-primary)}
+.ff-sheet-tab.is-active{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:var(--ff-tint-brand);font-weight:650}
+.ff-sheet-label{display:flex;align-items:baseline;gap:4px;margin:2px 0 8px;font-size:13px;font-weight:650;color:var(--dsw-alias-label-primary)}
+/* A preview grid has to look like a spreadsheet: every cell framed, header shaded,
+   and numbers right-aligned so a row cannot be misread. */
+.ff-preview-doc table.ff-grid{border-collapse:collapse;width:auto;min-width:100%;margin:0 0 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.ff-preview-doc table.ff-grid th,.ff-preview-doc table.ff-grid td{border:1px solid var(--dsw-alias-border-l2);padding:6px 9px;text-align:left;vertical-align:top;word-break:break-word;min-width:72px}
+.ff-preview-doc table.ff-grid th{background:var(--ff-surface-2);font-weight:650;text-align:center}
+.ff-preview-doc table.ff-grid td:only-child{min-width:180px}
+.ff-preview-doc table.ff-grid tr:hover td{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 4%,transparent)}
 .ff-picker-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:6px;border-bottom:var(--ff-border)}
 .ff-picker-path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary)}
 .ff-picker-list{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:4px 0}
@@ -4079,14 +4092,27 @@ window.__ModuleLoader__.load({
           })))
         }
         return h('div', null,
-          (preview.sheets ?? []).length > 1 ? h('div', { className: 'ff-sheet-tabs' },
+          (preview.sheets ?? []).length > 1 ? h('div', { className: 'ff-sheet-tabs', role: 'tablist', 'aria-label': t('xlsx.sheets') },
             (preview.sheets ?? []).map((item, index) => h('button', {
               key: item.name ?? index,
               type: 'button',
+              role: 'tab',
+              'aria-selected': index === sheetIndex,
               className: `ff-sheet-tab${index === sheetIndex ? ' is-active' : ''}`,
               onClick: () => setSheetIndex(index),
-            }, item.name))) : null,
-          h('table', null,
+            }, h(Icon, { name: 'layers', size: 11 }), item.name))) : null,
+          // Name the sheet in words as well as tabs: a bare table below a tab strip
+          // reads as one continuous sheet, which is exactly the confusion here.
+          h('div', { className: 'ff-sheet-label' },
+            fill(t('xlsx.sheetOf'), {
+              index: sheetIndex + 1,
+              total: (preview.sheets ?? []).length,
+              name: sheet.name ?? '',
+            }),
+            (sheet.rowCount ?? 0) > 0
+              ? h('span', { className: 'ff-small ff-muted' }, ` · ${sheet.rowCount} 行 × ${sheet.colCount} 列`)
+              : null),
+          h('table', { className: 'ff-grid' },
             h('tbody', null, rows.map((row, rowIndex) => h('tr', { key: rowIndex },
               row.map((cell, colIndex) => {
                 if (cell === null || cell === undefined) return h('td', { key: colIndex })

@@ -394,6 +394,44 @@ check('RenderPane', {
 check('RecognizeTab', { state: stateWithMark, t, selectedId: null, onSelect: noop, detail: null, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.empty'))
 check('RecognizeTab', { state: stateWithMark, t, selectedId: recognition.recognitionId, onSelect: noop, detail: recognitionDetail, liveJob: null, reload: noop, notify: noop, uiWorkspace: undefined, onSelectAttempt: noop }, t('recognize.run'))
 
+// An xlsx preview must render ONE worksheet as a bordered grid, with the sheet
+// named in words. Losing preview.kind made the client dump every sheet as flat
+// text, which read as one sheet with no borders.
+{
+  const xlsxPreview = {
+    kind: 'xlsx',
+    sheets: [
+      { name: '封面', index: 0, merges: [], blocks: [{ id: 's0-r0', cells: [{ id: 's0-r0-c0', ref: 'A1', text: '封面标题甲' }] }] },
+      { name: '预算明细', index: 1, merges: [], blocks: [{ id: 's1-r0', cells: [{ id: 's1-r0-c0', ref: 'A1', text: '明细标题乙' }] }] },
+    ],
+    text: '',
+  }
+  const start = strings.length
+  render(React.createElement(components.PreviewPane, {
+    preview: xlsxPreview,
+    marks: [],
+    files: [],
+    t,
+    version: { id: 'n1', number: 1, mode: '' },
+    onAddMark: async () => ({ ok: true }),
+    selectedMarkId: null,
+    onSelectMark: noop,
+    notify: noop,
+    readOnly: true,
+  }))
+  const shown = strings.slice(start).join(' ')
+  const checks = [
+    ['renders the active sheet', shown.includes('封面标题甲')],
+    ['does not render the other sheet', !shown.includes('明细标题乙')],
+    ['names the sheet in words', shown.includes(t('xlsx.sheetOf').split('{')[0])],
+    ['offers a tab per sheet', shown.includes('封面') && shown.includes('预算明细')],
+  ]
+  for (const [label, ok] of checks) {
+    console.log(ok ? `PASS PreviewPane xlsx ${label}` : `FAIL PreviewPane xlsx ${label}: ${shown.slice(0, 200)}`)
+    if (!ok) failures += 1
+  }
+}
+
 // The tour: illustrations must render, and the copy must stay short.
 for (const art of ['flow', 'profile', 'task', 'template', 'materials', 'generate', 'split', 'timeline', 'review', 'scan']) {
   const start = strings.length

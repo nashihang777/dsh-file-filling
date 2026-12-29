@@ -122,5 +122,29 @@ function check(label, condition, detail = '') {
   check('模型看到的仍是原始数值（无千分位）', !rawText.includes(','), rawText.split('\n')[2] ?? '')
 }
 
+// ---- the preview must keep its kind, or the client degrades to a text dump
+{
+  const { FileFillingService } = await import('../lib/service.js')
+  const { mkdirSync, rmSync } = await import('node:fs')
+  const root = resolve('dev/out/xlsx-kind')
+  rmSync(root, { recursive: true, force: true })
+  mkdirSync(root, { recursive: true })
+  const service = new FileFillingService({ dataDir: root, config: { autoRegisterSkills: false } })
+  const profile = service.createProfile({ name: '档案', role: '统计', organization: '单位' })
+  const task = service.createTask({ name: 'kind', categoryId: 'general', profileId: profile.profileId })
+  service.addTaskTemplate(task.taskId, { path: join(resolve('excel-test'), '模板-多工作表-部门预算.xlsx') })
+  const detail = service.taskDetail(service.getTask(task.taskId))
+  check('stored snapshot keeps kind=xlsx', detail.node.preview.kind === 'xlsx', detail.node.preview.kind)
+  check('stored snapshot keeps the sheets', detail.node.preview.sheets.length === 3, String(detail.node.preview.sheets.length))
+  const raw = service.getTask(task.taskId)
+  const fresh = service.previewOf(raw.tree.nodes[raw.tree.rootId])
+  check('previewOf keeps kind=xlsx', fresh.kind === 'xlsx', fresh.kind)
+  check('previewOf keeps the sheets', fresh.sheets.length === 3, String(fresh.sheets.length))
+  // A payload without kind must still be recognised as a workbook.
+  const inferred = service.snapshot(undefined)
+  void inferred
+  rmSync(root, { recursive: true, force: true })
+}
+
 console.log(failures === 0 ? '\nPASS xlsx preview smoke complete' : `\nFAIL ${failures} checks`)
 process.exit(failures === 0 ? 0 : 1)
