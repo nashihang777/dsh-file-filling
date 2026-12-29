@@ -500,7 +500,9 @@ cases = [
     ('长文本', '这是一段很长的说明文字，用于验证单元格自动换行与渲染分栏的截断行为，内容本身没有实际意义，只是要足够长以便观察溢出。', '长文本不应被截断或改写', False),
     ('数字文本', '00123', '带前导零的编号：存成文本，前缀零不能丢', True),
     ('日期', '2025-12-31', '日期格式不应被转成数字序列', False),
-    ('百分数', '0.875', '百分比格式 87.5% 不应变成 0.875', False),
+    # 0.875 as a number (not "0.875"): the format must apply to a real number, or
+    # Excel would show it as text and the test would prove nothing.
+    ('百分数', 0.875, '百分比格式 87.5% 不应变成 0.875', False),
     ('空值', None, '空单元格不应被写入任何内容', False),
 ]
 for offset, (kind, content, memo, as_text) in enumerate(cases):
