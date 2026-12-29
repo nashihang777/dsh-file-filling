@@ -115,6 +115,11 @@ function cellAt(sheet, ref) {
   check('carries the 合计 label', text.includes('合计'))
   check('SUM formulas are live cells', formulaCount(sheet) >= 2, String(formulaCount(sheet)))
   check('header labels are present', text.includes('指标名称') && text.includes('备注'))
+  check('uses 环比, which the reference data can support',
+    text.includes('环比(%)') && !text.includes('同比'),
+    text.includes('同比') ? 'still says 同比' : 'ok')
+  check('stock indicators are not summed', text.includes('存量指标，不累加'))
+  check('合计 only covers the additive rows', text.includes('仅事项数'))
 }
 
 // ---- 2. no-placeholder template
@@ -125,8 +130,15 @@ function cellAt(sheet, ref) {
   const sheet = book.sheets[0]
   const text = sheetText(sheet)
   check('keeps its header row', text.includes('项目名称') && text.includes('进度(%)'))
-  check('keeps numbered rows', text.includes('1') && text.includes('7'))
+  check('keeps numbered rows 1..6', text.includes('1') && text.includes('6'))
   check('keeps the SUM totals as live formulas', formulaCount(sheet) >= 3, String(formulaCount(sheet)))
+  // 进度 must be computed, not written by the agent.
+  const progress = cellAt(sheet, 'G4')
+  check('进度 column is a formula',
+    progress !== null && progress.type === 'formula' && /F4\/D4/.test(String(progress.formula ?? '')),
+    JSON.stringify(progress))
+  check('progress formulas cover every data row',
+    ['G4', 'G5', 'G6', 'G7', 'G8', 'G9'].every(ref => (cellAt(sheet, ref) ?? {}).type === 'formula'))
   check('has addressable blank cells', Array.isArray(sheet.blocks) && sheet.blocks.length > 0)
   const blankish = sheet.blocks.flatMap(block => block.cells ?? []).filter(cell => String(cell.text ?? '') === '')
   check('blank cells exist to fill', blankish.length > 10, String(blankish.length))
@@ -140,24 +152,56 @@ function cellAt(sheet, ref) {
     book.sheets.map(s => s.name).join(',') === '封面,预算明细,填表说明',
     book.sheets.map(s => s.name).join(','))
   const detail = book.sheets.find(s => s.name === '预算明细')
-  check('detail sheet keeps its SUM formulas', formulaCount(detail) >= 3, String(formulaCount(detail)))
+  check('detail sheet keeps its SUM formulas', formulaCount(detail) >= 5, String(formulaCount(detail)))
   check('detail sheet keeps the 执行率 IF()', (() => {
-    const cell = cellAt(detail, 'E6')
+    const cell = cellAt(detail, 'F6')
     return cell !== null && cell.type === 'formula'
-  })(), JSON.stringify(cellAt(detail, 'E6')))
+  })(), JSON.stringify(cellAt(detail, 'F6')))
+  // 本年累计 is 上月累计 + 本月支出: this is what makes the column derivable.
+  const cumulative = cellAt(detail, 'E3')
+  check('本年累计 is 上月累计 + 本月支出',
+    cumulative !== null && cumulative.type === 'formula' && /C3\+D3/.test(String(cumulative.formula ?? '')),
+    JSON.stringify(cumulative))
+  check('上月累计支出 is given, so the cumulative can be computed',
+    String((cellAt(detail, 'C3') ?? {}).value ?? '') === '744', JSON.stringify(cellAt(detail, 'C3')))
+  check('本月支出 is the only column to fill',
+    ['D3', 'D4', 'D5'].every(ref => String((cellAt(detail, ref) ?? {}).value ?? '') === ''))
   check('detail sheet has merges', detail.merges.length >= 1, JSON.stringify(detail.merges))
   check('cover sheet has placeholders', placeholderCount({ sheets: [book.sheets[0]] }) >= 5)
 }
 
-// ---- 4. reference data
+// ---- 4. reference data, and that it actually feeds the three templates
 {
   const book = open('参考数据-12月.xlsx')
-  check('参考数据 has two sheets', book.sheets.length === 2, String(book.sheets.length))
-  check('indicator sheet is named 指标', book.sheets[0].name === '指标', book.sheets[0].name)
-  const metrics = sheetText(book.sheets[0])
-  check('indicator numbers are present', metrics.includes('960.2') || metrics.includes('960.20'), metrics.split('\n')[1] ?? '')
-  check('percentage values are present', metrics.includes('14.3') || metrics.includes('87.5'))
-  const texts = sheetText(book.sheets[1])
+  check('参考数据 has four sheets', book.sheets.length === 4, book.sheets.map(s => s.name).join(','))
+  check('sheet names are intact',
+    book.sheets.map(s => s.name).join(',') === '指标,科目支出,项目,文字材料',
+    book.sheets.map(s => s.name).join(','))
+
+  const metrics = book.sheets.find(s => s.name === '指标')
+  const metricText = sheetText(metrics)
+  check('指标 supplies 上月数 and 本月数', /上月数/.test(metricText) && /本月数/.test(metricText))
+  check('指标 does NOT hand over 环比 (it must be derived)',
+    !/环比/.test(metricText) && !/同比/.test(metricText))
+  check('指标 carries every indicator the template asks for',
+    ['受理事项', '办结事项', '在办事项', '合同金额', '期末在岗人数'].every(name => metricText.includes(name)))
+  check('指标 numbers are present', metricText.includes('960.2') || metricText.includes('960.20'))
+
+  const budgetSheet = book.sheets.find(s => s.name === '科目支出')
+  const budgetText = sheetText(budgetSheet)
+  check('科目支出 covers the three budget subjects',
+    ['人员经费', '公用经费', '专项经费'].every(name => budgetText.includes(name)))
+  check('科目支出 supplies 本月支出 values', budgetText.includes('96.5') && budgetText.includes('42.3'))
+  check('科目支出 上月累计 matches the template',
+    String((cellAt(budgetSheet, 'B2') ?? {}).value ?? '') === '744')
+
+  const projectSheet = book.sheets.find(s => s.name === '项目')
+  const projectText = sheetText(projectSheet)
+  check('项目 supplies six projects', (projectText.match(/^\d\t/gm) ?? []).length === 6, String((projectText.match(/^\d\t/gm) ?? []).length))
+  check('项目 covers the six template rows', ['设备安装调试', '档案数字化'].every(name => projectText.includes(name)))
+  check('项目 supplies 负责人 and 金额', projectText.includes('王强') && projectText.includes('320'))
+
+  const texts = sheetText(book.sheets.find(s => s.name === '文字材料'))
   check('long text material is present', texts.includes('专项检查') && texts.length > 80)
   check('reference data has no placeholders', placeholderCount(book) === 0)
 }
@@ -192,8 +236,8 @@ function cellAt(sheet, ref) {
     'out = {}',
     'for name, sheet, cell in [',
     '    ("模板-月度统计报表.xlsx", "月度统计报表", "B9"),',
-    '    ("模板-项目台账（无占位符）.xlsx", "项目台账", "D11"),',
-    '    ("模板-多工作表-部门预算.xlsx", "预算明细", "E6"),',
+    '    ("模板-项目台账（无占位符）.xlsx", "项目台账", "D10"),',
+    '    ("模板-多工作表-部门预算.xlsx", "预算明细", "F6"),',
     '    ("边界情况-不可改写.xlsx", "不可改写区", "B3"),',
     ']:',
     '    wb = load_workbook(sys.argv[1] + "/" + name)',

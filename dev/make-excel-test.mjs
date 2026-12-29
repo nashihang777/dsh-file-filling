@@ -10,15 +10,56 @@
  * Usage: node dev/make-excel-test.mjs
  * Requires Python with openpyxl (set DSH_PYTHON if `python` is not it).
  */
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const OUT = resolve('excel-test')
 const PYTHON = process.env.DSH_PYTHON || process.env.PYTHON || 'python'
 
-rmSync(OUT, { recursive: true, force: true })
-mkdirSync(OUT, { recursive: true })
+/**
+ * Refuse to start if something in the target folder is open in Excel/WPS.
+ *
+ * Regenerating deletes the old files first, so a single locked workbook would leave
+ * a half-written set and a confusing EPERM halfway through. This checks every
+ * existing file before touching anything and says which one to close.
+ */
+function assertNothingLocked() {
+  if (!existsSync(OUT)) return
+  const locked = []
+  for (const name of readdirSync(OUT)) {
+    const path = join(OUT, name)
+    try {
+      if (!statSync(path).isFile()) continue
+      closeSync(openSync(path, 'r+'))
+    } catch {
+      locked.push(name)
+    }
+  }
+  if (locked.length > 0) {
+    console.error('这些文件正被其他程序打开（Excel / WPS），请先关闭再重跑：')
+    for (const name of locked) console.error(`  - ${name}`)
+    process.exit(2)
+  }
+}
+
+assertNothingLocked()
+
+// Clear the folder file by file so a stray subdirectory cannot abort the run.
+if (existsSync(OUT)) {
+  for (const name of readdirSync(OUT)) {
+    const path = join(OUT, name)
+    try {
+      if (statSync(path).isDirectory()) rmSync(path, { recursive: true, force: true })
+      else unlinkSync(path)
+    } catch (error) {
+      console.error(`无法删除 ${name}：${String(error?.message ?? error)}`)
+      process.exit(2)
+    }
+  }
+} else {
+  mkdirSync(OUT, { recursive: true })
+}
 
 const written = []
 
@@ -157,35 +198,42 @@ ws.merge_cells('D2:F2')
 ws['D2'] = '统计期间：{{统计期间}}'
 ws['D2'].font = Font(name='微软雅黑', size=10)
 
-header_row(ws, 3, ['指标名称', '本月数', '上月数', '本年累计', '同比(%)', '备注'])
+header_row(ws, 3, ['指标名称', '本月数', '上月数', '本年累计', '环比(%)', '备注'])
+# 环比 can be derived from 上月数, which the reference workbook supplies; 同比 would
+# need last year's same month, which nothing provides, so the column would be
+# unanswerable.
 rows = [
-    ('受理事项（项）', '{{本月受理}}', '{{上月受理}}', '{{本年受理}}', '{{受理同比}}', ''),
-    ('办结事项（项）', '{{本月办结}}', '{{上月办结}}', '{{本年办结}}', '{{办结同比}}', ''),
-    ('在办事项（项）', '{{本月在办}}', '{{上月在办}}', '{{本年在办}}', '{{在办同比}}', ''),
-    ('合同金额（万元）', '{{本月金额}}', '{{上月金额}}', '{{本年金额}}', '{{金额同比}}', ''),
-    ('期末在岗人数（人）', '{{本月人数}}', '{{上月人数}}', '', '{{人数同比}}', ''),
+    ('受理事项（项）', '{{本月受理}}', '{{上月受理}}', '{{本年受理}}', '{{受理环比}}', ''),
+    ('办结事项（项）', '{{本月办结}}', '{{上月办结}}', '{{本年办结}}', '{{办结环比}}', ''),
+    ('在办事项（项）', '{{本月在办}}', '{{上月在办}}', '—', '{{在办环比}}', '存量指标，不累加'),
+    ('合同金额（万元）', '{{本月金额}}', '{{上月金额}}', '{{本年金额}}', '{{金额环比}}', ''),
+    ('期末在岗人数（人）', '{{本月人数}}', '{{上月人数}}', '—', '{{人数环比}}', '期末数，不累加'),
 ]
 for offset, values in enumerate(rows):
     row = 4 + offset
     for index, value in enumerate(values, start=1):
         cell = ws.cell(row=row, column=index, value=value)
         cell.border = BOX
-        cell.alignment = LEFT if index == 1 else CENTER
+        cell.alignment = LEFT if index in (1, 6) else CENTER
         cell.font = Font(name='微软雅黑', size=10)
-        if index in (2, 3, 4, 5) and value != '':
+        if index in (2, 3, 4):
             cell.number_format = '#,##0.00'
+        if index == 5:
+            cell.number_format = '0.0'
 
 total_row = 9
-ws.cell(row=total_row, column=1, value='合计')
-ws.cell(row=total_row, column=2, value='=SUM(B4:B8)')
-ws.cell(row=total_row, column=4, value='=SUM(D4:D8)')
+# Only the 项 rows are additive: summing 项 with 万元 and 人 would be meaningless.
+ws.cell(row=total_row, column=1, value='合计（仅事项数）')
+ws.cell(row=total_row, column=2, value='=SUM(B4:B6)')
+ws.cell(row=total_row, column=3, value='=SUM(C4:C6)')
+ws.cell(row=total_row, column=6, value='金额与人数不参与合计')
 for col in range(1, 7):
     cell = ws.cell(row=total_row, column=col)
     cell.border = BOX
     cell.font = Font(name='微软雅黑', size=10, bold=True)
     cell.fill = HEAD_FILL
-    cell.alignment = CENTER
-    if col in (2, 4):
+    cell.alignment = CENTER if col in (2, 3, 4, 5) else LEFT
+    if col in (2, 3):
         cell.number_format = '#,##0.00'
 
 note = ws.cell(row=11, column=1, value='填表说明：金额单位为万元，保留两位小数；百分比保留一位小数；人员数为期末在岗数。')
@@ -217,8 +265,10 @@ ws.cell(row=2, column=8, value='').number_format = 'yyyy-mm-dd'
 
 header_row(ws, 3, ['序号', '项目名称', '项目负责人', '合同金额（万元）', '本月完成额', '本年累计完成额', '进度(%)', '备注'])
 
-# Deliberately blank data rows: this is what a down-stream form looks like.
-for row in range(4, 11):
+# Six blank data rows, one per project in the reference workbook. 进度 is a formula,
+# so it must be computed by Excel rather than written by the agent.
+DATA_ROWS = range(4, 10)
+for row in DATA_ROWS:
     ws.cell(row=row, column=1, value=row - 3).alignment = CENTER
     for col in range(1, 9):
         cell = ws.cell(row=row, column=col)
@@ -228,17 +278,19 @@ for row in range(4, 11):
             cell.number_format = '#,##0.00'
             cell.alignment = CENTER
         elif col == 7:
+            # (本年累计完成额 / 合同金额) * 100, guarded against a zero contract.
+            cell.value = f'=IF(D{row}=0,0,F{row}/D{row}*100)'
             cell.number_format = '0.0'
             cell.alignment = CENTER
         elif col in (2, 8):
             cell.alignment = LEFT
 
-ws.cell(row=11, column=1, value='合计')
-ws.cell(row=11, column=4, value='=SUM(D4:D10)')
-ws.cell(row=11, column=5, value='=SUM(E4:E10)')
-ws.cell(row=11, column=6, value='=SUM(F4:F10)')
+ws.cell(row=10, column=1, value='合计')
+ws.cell(row=10, column=4, value='=SUM(D4:D9)')
+ws.cell(row=10, column=5, value='=SUM(E4:E9)')
+ws.cell(row=10, column=6, value='=SUM(F4:F9)')
 for col in range(1, 9):
-    cell = ws.cell(row=11, column=col)
+    cell = ws.cell(row=10, column=col)
     cell.border = BOX
     cell.fill = HEAD_FILL
     cell.font = Font(name='微软雅黑', size=10, bold=True)
@@ -246,8 +298,8 @@ for col in range(1, 9):
     if col in (4, 5, 6):
         cell.number_format = '#,##0.00'
 
-ws.cell(row=13, column=1, value='说明：序号、表头、合计行不要改动；只在空白的明细单元格填写；上游未提供的数据填「待补充」。').font = Font(name='微软雅黑', size=9, color='FF6B7280')
-ws.merge_cells('A13:H13')
+ws.cell(row=12, column=1, value='说明：序号、表头、合计行与「进度」列都不要改动；只在空白的明细单元格填写；上游未提供的数据填「待补充」。').font = Font(name='微软雅黑', size=9, color='FF6B7280')
+ws.merge_cells('A12:H12')
 
 widths(ws, {'A': 6, 'B': 26, 'C': 12, 'D': 16, 'E': 14, 'F': 16, 'G': 10, 'H': 20})
 ws.freeze_panes = 'A4'
@@ -285,11 +337,13 @@ widths(cover, {'A': 18, 'B': 18, 'C': 12, 'D': 14, 'E': 28})
 
 detail = wb.create_sheet('预算明细')
 title_row(detail, 1, '部门预算执行明细', 6)
-header_row(detail, 2, ['预算科目', '年初预算', '本月支出', '本年累计支出', '执行率(%)', '备注'])
+header_row(detail, 2, ['预算科目', '年初预算', '上月累计支出', '本月支出', '本年累计支出', '执行率(%)', '备注'])
+# 年初预算 and 上月累计支出 are given; the agent fills 本月支出; the last two columns
+# are real formulas so the sheet stays consistent when the filled values change.
 detail_rows = [
-    ('人员经费', 1200.00, '', '=B3*0.62', '', ''),
-    ('公用经费', 480.50, '', '=B4*0.55', '', ''),
-    ('专项经费', 960.00, '', '=B5*0.41', '', ''),
+    ('人员经费', 1200.00, 744.00, '', '=C3+D3', '=IF(B3=0,0,E3/B3*100)', ''),
+    ('公用经费', 480.50, 264.28, '', '=C4+D4', '=IF(B4=0,0,E4/B4*100)', ''),
+    ('专项经费', 960.00, 393.60, '', '=C5+D5', '=IF(B5=0,0,E5/B5*100)', ''),
 ]
 for offset, values in enumerate(detail_rows):
     row = 3 + offset
@@ -297,26 +351,27 @@ for offset, values in enumerate(detail_rows):
         cell = detail.cell(row=row, column=index, value=value)
         cell.border = BOX
         cell.font = Font(name='微软雅黑', size=10)
-        cell.alignment = LEFT if index in (1, 6) else CENTER
-        if index in (2, 3, 4):
+        cell.alignment = LEFT if index in (1, 7) else CENTER
+        if index in (2, 3, 4, 5):
             cell.number_format = '#,##0.00'
-        if index == 5:
+        if index == 6:
             cell.number_format = '0.0'
 
 detail.cell(row=6, column=1, value='合计')
 detail.cell(row=6, column=2, value='=SUM(B3:B5)')
 detail.cell(row=6, column=3, value='=SUM(C3:C5)')
 detail.cell(row=6, column=4, value='=SUM(D3:D5)')
-detail.cell(row=6, column=5, value='=IF(B6=0,0,D6/B6*100)')
-for col in range(1, 7):
+detail.cell(row=6, column=5, value='=SUM(E3:E5)')
+detail.cell(row=6, column=6, value='=IF(B6=0,0,E6/B6*100)')
+for col in range(1, 8):
     cell = detail.cell(row=6, column=col)
     cell.border = BOX
     cell.fill = HEAD_FILL
     cell.font = Font(name='微软雅黑', size=10, bold=True)
     cell.alignment = CENTER
-    if col in (2, 3, 4):
+    if col in (2, 3, 4, 5):
         cell.number_format = '#,##0.00'
-    if col == 5:
+    if col == 6:
         cell.number_format = '0.0'
 
 widths(detail, {'A': 18, 'B': 14, 'C': 14, 'D': 16, 'E': 12, 'F': 24})
@@ -325,30 +380,33 @@ detail.freeze_panes = 'A3'
 notes = wb.create_sheet('填表说明')
 for index, line in enumerate([
     '一、金额单位一律为万元，保留两位小数。',
-    '二、执行率 = 本年累计支出 / 年初预算 × 100，保留一位小数。',
-    '三、本月支出请按实际发生额填写，不得倒推。',
-    '四、只在「本月支出」与「备注」列填写，其余单元格由公式计算。',
+    '二、执行率 = 本年累计支出 / 年初预算 × 100，保留一位小数，由公式自动计算。',
+    '三、本年累计支出 = 上月累计支出 + 本月支出，由公式自动计算，不要手工改写。',
+    '四、只需填写「本月支出」列；其余单元格由公式计算或已由下发方填好。',
 ], start=1):
     cell = notes.cell(row=index, column=1, value=line)
     cell.font = Font(name='微软雅黑', size=10)
     cell.alignment = LEFT
-notes.column_dimensions['A'].width = 72
+notes.column_dimensions['A'].width = 78
 
 wb.save(os.path.join(out, '模板-多工作表-部门预算.xlsx'))
 
 # =====================================================================
-# 4. 参考数据：纯数据工作簿，两个 sheet，数字/日期/长文本
+# 4. 参考数据：三个数据 sheet，每个模板都能从这里取到所需数据
 # =====================================================================
 wb = Workbook()
+
 metrics = wb.active
 metrics.title = '指标'
-header_row(metrics, 1, ['指标名称', '本月数', '上月数', '本年累计', '同比(%)'])
+# Deliberately no 环比 column: it must be derived from 上月数, which is the point of
+# testing derivation rather than copying.
+header_row(metrics, 1, ['指标名称', '上月数', '本月数', '本年累计'])
 metric_rows = [
-    ('受理事项（项）', 128, 112, 1436, 14.3),
-    ('办结事项（项）', 79, 71, 1205, 11.3),
-    ('在办事项（项）', 3, 5, 3, -40.0),
-    ('合同金额（万元）', 960.20, 812.40, 10892.10, 18.2),
-    ('期末在岗人数（人）', 128, 127, 128, 0.8),
+    ('受理事项（项）', 112, 128, 1436),
+    ('办结事项（项）', 71, 79, 1205),
+    ('在办事项（项）', 5, 3, '—'),
+    ('合同金额（万元）', 812.40, 960.20, 10892.10),
+    ('期末在岗人数（人）', 127, 128, '—'),
 ]
 for offset, values in enumerate(metric_rows):
     row = 2 + offset
@@ -357,11 +415,51 @@ for offset, values in enumerate(metric_rows):
         cell.border = BOX
         cell.font = Font(name='微软雅黑', size=10)
         cell.alignment = LEFT if index == 1 else CENTER
-        if index in (2, 3, 4):
+        if index in (2, 3, 4) and isinstance(value, (int, float)):
             cell.number_format = '#,##0.00'
-        if index == 5:
-            cell.number_format = '0.0'
-widths(metrics, {'A': 22, 'B': 14, 'C': 14, 'D': 16, 'E': 12})
+widths(metrics, {'A': 22, 'B': 14, 'C': 14, 'D': 16})
+
+budget = wb.create_sheet('科目支出')
+# Matches 模板-多工作表-部门预算: 上年累计 is given so 本年累计 = 上月累计 + 本月支出
+# can be computed, and 年初预算 lives in the template itself.
+header_row(budget, 1, ['预算科目', '上月累计支出', '本月支出', '备注'])
+budget_rows = [
+    ('人员经费', 744.00, 96.50, ''),
+    ('公用经费', 264.28, 42.30, ''),
+    ('专项经费', 393.60, 78.40, ''),
+]
+for offset, values in enumerate(budget_rows):
+    row = 2 + offset
+    for index, value in enumerate(values, start=1):
+        cell = budget.cell(row=row, column=index, value=value)
+        cell.border = BOX
+        cell.font = Font(name='微软雅黑', size=10)
+        cell.alignment = LEFT if index in (1, 4) else CENTER
+        if index in (2, 3):
+            cell.number_format = '#,##0.00'
+widths(budget, {'A': 18, 'B': 16, 'C': 14, 'D': 24})
+
+projects = wb.create_sheet('项目')
+# Six projects, matching the six blank rows of 模板-项目台账（无占位符）.
+header_row(projects, 1, ['序号', '项目名称', '项目负责人', '合同金额（万元）', '本月完成额', '本年累计完成额'])
+project_rows = [
+    (1, '设备安装调试', '王强', 320.00, 46.80, 268.40),
+    (2, '专项检查整改', '李敏', 85.50, 12.30, 79.10),
+    (3, '业务培训', '赵磊', 24.00, 4.00, 21.50),
+    (4, '年度预算调整', '陈静', 46.20, 8.60, 38.90),
+    (5, '信息化平台升级', '周涛', 188.00, 31.40, 152.70),
+    (6, '档案数字化', '孙悦', 62.50, 9.80, 51.30),
+]
+for offset, values in enumerate(project_rows):
+    row = 2 + offset
+    for index, value in enumerate(values, start=1):
+        cell = projects.cell(row=row, column=index, value=value)
+        cell.border = BOX
+        cell.font = Font(name='微软雅黑', size=10)
+        cell.alignment = LEFT if index == 2 else CENTER
+        if index in (4, 5, 6):
+            cell.number_format = '#,##0.00'
+widths(projects, {'A': 6, 'B': 22, 'C': 12, 'D': 16, 'E': 14, 'F': 16})
 
 texts = wb.create_sheet('文字材料')
 header_row(texts, 1, ['栏目', '内容'])
@@ -487,14 +585,27 @@ const guide = `# Excel 测试用例 · 手工测试指南
 
 | 文件 | 用途 |
 | --- | --- |
-| 模板-月度统计报表.xlsx | 占位符模板：合并标题、表头底色、合计行 \`=SUM\` 公式、数字格式 |
-| 模板-项目台账（无占位符）.xlsx | **没有任何占位符**的真实台账：只有空白明细格要填，合计行是公式 |
+| 模板-月度统计报表.xlsx | 占位符模板：合并标题、表头底色、合计行 \`=SUM\` 公式、数字格式；「环比」需自己算 |
+| 模板-项目台账（无占位符）.xlsx | **没有任何占位符**的真实台账：六行空白明细要填，「进度」是公式 |
 | 模板-多工作表-部门预算.xlsx | 三个工作表：封面 / 预算明细（合并单元格 + 公式）/ 填表说明 |
-| 参考数据-12月.xlsx | 纯参考数据：指标 sheet（数字）+ 文字材料 sheet（长文本） |
+| 参考数据-12月.xlsx | 四个 sheet：指标、科目支出、项目、文字材料——三个模板的数据都从这里取 |
 | 边界情况-不可改写.xlsx | 陷阱：公式、以等号开头的文本、前导零编号、日期、百分数、空表、只有合并单元格、数据从 C5 开始的表 |
 | 填写要求-12月报表通知.txt | 上级通知：口径、单位、小数位、时间 |
 | profile-统计员.md / .profile.json | 测试档案（可直接导入） |
 | README-Excel测试指南.md | 本文件 |
+
+## 数据从哪来（模板 ↔ 参考数据对应表）
+
+| 模板要填的东西 | 参考数据里的来源 |
+| --- | --- |
+| 月度统计报表：本月数 / 上月数 / 本年累计 | \`参考数据\` → **指标** sheet（同名指标行） |
+| 月度统计报表：环比(%) | **算出来**：(本月数 − 上月数) ÷ 上月数 × 100，保留一位小数；参考数据里没有这一列 |
+| 部门预算：本月支出（三个科目） | \`参考数据\` → **科目支出** sheet 的「本月支出」列 |
+| 部门预算：本年累计支出 / 执行率 | **模板里的公式**，会自动算；不要手工写 |
+| 项目台账：项目名称 / 负责人 / 合同金额 / 本月完成额 / 本年累计完成额 | \`参考数据\` → **项目** sheet，六行一一对应 |
+| 项目台账：进度(%) | **模板里的公式**：本年累计完成额 ÷ 合同金额 × 100 |
+
+> 参考数据里缺的数据，正确做法是写「待补充」，不要估算——这一点也在用例里验证。
 
 ## 准备
 
@@ -516,7 +627,9 @@ const guide = `# Excel 测试用例 · 手工测试指南
 - 渲染分栏以**表格**形式显示工作表，而不是纯文本；
 - 所有 \`{{…}}\` 被替换，预览里搜不到 \`{{\`；
 - 「填报单位 / 统计期间」这两个合并单元格里的文字被替换，**合并关系没有被拆开**；
-- **合计行的 \`=SUM(...)\` 仍然是公式**，不是被写成一个数字；
+- **环比一列是自己算的**：受理 14.3、办结 11.3、在办 −40.0、金额 18.2、人数 0.8（一位小数）；
+- 「本年累计」与「备注」列里的 \`—\` 和「存量指标，不累加」**保持原样**，没有被改写成数字；
+- 合计行仍是 \`=SUM(B4:B6)\` 与 \`=SUM(C4:C6)\`（只合计事项数），预览里显示公式文本而不是空白；
 - 金额列仍按两位小数显示，表头底色与边框还在。
 
 ## 用例二：无占位符模板（重点）
@@ -532,23 +645,31 @@ const guide = `# Excel 测试用例 · 手工测试指南
 - 这份模板**一个占位符都没有**，点「检查」应显示 0 个占位符，但仍能填写；
 - 智能体拿到的是每个单元格的位置（\`s0-r4-c2\` 这类 id），只写空白格；
 - 「填报单位」「填报人」「报送日期」在标签右侧的空白格被填入；
-- 序号列 1–7、表头、以及底部说明文字**没有被改动**；
-- 合计行公式保留，且数值等于明细之和；
-- 没给到的数据是「待补充」，不是编出来的数。
+- 序号列 1–6、表头、以及底部说明文字**没有被改动**；
+- **六个空白行正好对应参考数据「项目」sheet 的六行**：项目名称、负责人、合同金额、本月完成额、本年累计完成额都要对上；
+- 「进度」列是公式（\`=IF(D4=0,0,F4/D4*100)\`），**不要被写成数字**；预览里显示公式文本；
+- 合计行公式保留，且数值等于明细之和（合同 726.20 / 本月 112.90 / 本年 611.90）；
+- 没给到的数据（例如某个项目缺负责人）是「待补充」，不是编出来的名字。
 
 ## 用例三：多工作表
 
 新建任务「部门预算执行」。
 
 1. 模板：\`模板-多工作表-部门预算.xlsx\`
-2. 意向：「只填封面与本月的空白格，明细表里公式不要动。」
+2. 参考信息：\`参考数据-12月.xlsx\`（用到其中的「科目支出」sheet）
+3. 意向：「只填「本月支出」这一列，其余公式与说明不要动。」
 
 **预期**
 
 - 渲染分栏顶部出现 **sheet 切换**（封面 / 预算明细 / 填表说明）；
 - 每个工作表都能单独预览，表格宽度自适应；
-- 预算明细里「本年累计支出」与「执行率」仍是公式；
+- 「本月支出」填成 人员 96.50 / 公用 42.30 / 专项 78.40（来自参考数据）；
+- 「本年累计支出」仍是 \`=C3+D3\` 这样的公式，预览里显示公式文本（不是空白，也不是被写死的数字）；
+- 「执行率」仍是 \`=IF(B3=0,0,E3/B3*100)\` 公式；
+- 合计行公式保留：年初预算 2640.50、上月累计 1401.88、本月支出 217.20、本年累计 1619.08、执行率 61.3；
 - 填表说明这一页的文字原样保留。
+
+> 如果你在生成前先用 Excel 打开模板并保存过，公式格就有了缓存值，预览会显示**计算结果**而不是公式文本——两种都对。
 
 ## 用例四：边界情况（不可改写区）
 
@@ -579,9 +700,10 @@ const guide = `# Excel 测试用例 · 手工测试指南
 ## 验收要点
 
 1. **公式、合并单元格、样式、工作表名称**这四样，任何一次生成后都必须保持。
-2. 只写空白格，不覆盖标签、表头、说明文字。
+2. 只写空白格，不覆盖标签、表头、公式、说明文字。
 3. 上游缺数据时写「待补充」，绝不估数。
-4. 生成的 XLSX 用 Excel 打开无「需要修复」提示。
+4. 需要推导的（环比、进度、执行率）要么由公式算，要么按表头口径算，不能凭空给数。
+5. 生成的 XLSX 用 Excel 打开无「需要修复」提示。
 `
 
 write('README-Excel测试指南.md', guide)
